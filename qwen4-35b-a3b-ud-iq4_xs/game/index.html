@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dino Dash — Low-Poly Runner</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: #ffd9a0; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 18px; left: 22px; z-index: 10;
+    font-family: 'Courier New', monospace; font-weight: bold;
+    color: #4a3b2a; font-size: 26px; letter-spacing: 2px;
+    text-shadow: 0 2px 0 rgba(255,255,255,.55);
+    user-select: none; pointer-events: none;
+  }
+  #hi { font-size: 14px; opacity: .75; letter-spacing: 1px; }
+  #hint {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    font-family: 'Courier New', monospace; color: #6b5335; font-size: 14px;
+    letter-spacing: 1px; opacity: .8; user-select: none; pointer-events: none;
+  }
+  #overlay {
+    position: fixed; inset: 0; z-index: 20; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(74, 45, 20, .35); backdrop-filter: blur(3px);
+    font-family: 'Courier New', monospace; color: #fff7e8; text-align: center;
+  }
+  #overlay h1 { font-size: 52px; margin: 0 0 8px; letter-spacing: 4px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #overlay p { font-size: 20px; margin: 6px 0; }
+  #overlay .blink { animation: blink 1.1s steps(2) infinite; font-size: 16px; margin-top: 18px; opacity: .9; }
+  @keyframes blink { 50% { opacity: .15; } }
+</style>
+</head>
+<body>
+<div id="hud">SCORE 00000<div id="hi">HI 00000</div></div>
+<div id="hint">SPACE / TAP — jump</div>
+<div id="overlay">
+  <h1>GAME OVER</h1>
+  <p id="finalScore">SCORE 00000</p>
+  <div class="blink">PRESS SPACE TO RUN AGAIN</div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// ---------- palette ----------
+const C = {
+  sky:      0xffd9a0,
+  fog:      0xffcf94,
+  ground:   0xf2c078,
+  ground2:  0xe8ad60,
+  mountain: 0xb98bb5,
+  mountain2:0xa277a8,
+  cactus:   0x3fa66a,
+  cactusD:  0x2f8a56,
+  rock:     0x9c8577,
+  rock2:    0x8a7365,
+  rex:      0x58c07a,
+  rexDark:  0x3e9c60,
+  belly:    0xd8f0c8,
+  cloud:    0xfff3df,
+  pebble:   0xd99a55,
+  bush:     0x7fb85c,
+};
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.sky);
+scene.fog = new THREE.Fog(C.fog, 30, 110);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 4.2, 9.5);
+camera.lookAt(0, 1.6, -6);
+
+// ---------- soft lighting ----------
+scene.add(new THREE.HemisphereLight(0xfff2d8, 0xc98a4b, 0.9));
+const sun = new THREE.DirectionalLight(0xfff0d0, 1.35);
+sun.position.set(8, 14, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -25; sun.shadow.camera.right = 25;
+sun.shadow.camera.top = 25;   sun.shadow.camera.bottom = -25;
+sun.shadow.camera.far = 60;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const mat = (color, flat = true) =>
+  new THREE.MeshStandardMaterial({ color, flatShading: flat, roughness: .95, metalness: 0 });
+
+// ---------- ground (scrolling strips + recycled decor) ----------
+const GROUND_W = 60, SEG = 20;
+const groundGroup = new THREE.Group();
+scene.add(groundGroup);
+
+const tileLen = 20, tileCount = 8;
+for (let i = 0; i < tileCount; i++) {
+  const t = new THREE.Mesh(
+    new THREE.PlaneGeometry(GROUND_W, tileLen),
+    mat(i % 2 ? C.ground : C.ground2)
+  );
+  t.rotation.x = -Math.PI / 2;
+  t.position.z = -i * tileLen + tileLen / 2;
+  t.receiveShadow = true;
+  groundGroup.add(t);
+}
+
+// ---------- helpers ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function makeMountains() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 10; i++) {
+    const h = rand(6, 16);
+    const m = new THREE.Mesh(
+      new THREE.ConeGeometry(rand(4, 9), h, Math.floor(rand(4, 7))),
+      mat(i % 2 ? C.mountain : C.mountain2)
+    );
+    const side = i % 2 ? 1 : -1;
+    m.position.set(side * rand(22, 45), h / 2 - 0.5, -i * 22 + rand(-5, 5));
+    m.rotation.y = rand(0, Math.PI);
+    g.add(m);
+  }
+  return g;
+}
+const mountains = makeMountains();
+scene.add(mountains);
+
+function makeCloud() {
+  const g = new THREE.Group();
+  const n = Math.floor(rand(2, 5));
+  for (let i = 0; i < n; i++) {
+    const s = rand(.8, 2);
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), mat(C.cloud));
+    b.position.set(rand(-2, 2), rand(-.4, .4), rand(-1, 1));
+    g.add(b);
+  }
+  return g;
+}
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const c = makeCloud();
+  c.position.set(rand(-30, 30), rand(10, 18), -rand(20, 100));
+  scene.add(c); clouds.push(c);
+}
+
+// side decor: pebbles & bushes near the track
+const decor = [];
+function spawnDecor(z) {
+  const g = new THREE.Group();
+  const n = Math.floor(rand(1, 4));
+  for (let i = 0; i < n; i++) {
+    const side = Math.random() < .5 ? -1 : 1;
+    const x = side * rand(3.5, 14);
+    if (Math.random() < .5) {
+      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.15, .45), 0), mat(pick([C.pebble, C.rock2])));
+      p.position.set(x, .15, 0);
+      g.add(p);
+    } else {
+      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(.3, .6), 0), mat(C.bush));
+      b.position.set(x, .3, 0); b.scale.y = .7;
+      g.add(b);
+    }
+  }
+  g.position.z = z;
+  scene.add(g); decor.push(g);
+}
+
+// ---------- obstacles ----------
+const SPAWN_Z = -90, KILL_Z = 14;
+const obstacles = [];
+
+function makeCactus() {
+  const g = new THREE.Group();
+  const h = rand(1.4, 2.1);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.32, .4, h, 6), mat(C.cactus));
+  trunk.position.y = h / 2;
+  g.add(trunk);
+  const armH = h * rand(.35, .5);
+  for (const side of [-1, 1]) {
+    if (Math.random() < .3) continue;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, armH, 6), mat(C.cactusD));
+    arm.position.set(side * .55, h * rand(.45, .6), 0);
+    g.add(arm);
+    const joint = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, .5, 6), mat(C.cactusD));
+    joint.rotation.z = Math.PI / 2;
+    joint.position.set(side * .38, arm.position.y - armH / 2, 0);
+    g.add(joint);
+  }
+  g.userData = { kind: 'cactus', w: .8, h };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  return g;
+}
+
+function makeRock() {
+  const g = new THREE.Group();
+  const n = Math.random() < .4 ? 2 : 1;
+  let h = 0;
+  for (let i = 0; i < n; i++) {
+    const s = rand(.5, .9);
+    const r = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), mat(pick([C.rock, C.rock2])));
+    r.position.set(rand(-.3, .3), s * .55, rand(-.3, .3));
+    r.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+    r.scale.y = rand(.6, .9);
+    g.add(r);
+    h = Math.max(h, s);
+  }
+  g.userData = { kind: 'rock', w: 1.1, h };
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+function spawnObstacle() {
+  const o = Math.random() < .6 ? makeCactus() : makeRock();
+  o.position.set(rand(-1.2, 1.2), 0, SPAWN_Z);
+  o.rotation.y = rand(0, Math.PI * 2);
+  scene.add(o); obstacles.push(o);
+}
+
+// ---------- T-Rex ----------
+const rex = new THREE.Group();
+scene.add(rex);
+
+function box(w, h, d, color, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  (parent || rex).add(m);
+  return m;
+}
+
+// body
+box(.85, .85, 1.3, C.rex, 0, 1.05, 0);
+box(.7, .5, 1.0, C.belly, 0, .92, .05).scale.set(1.02, .9, .95);
+// head
+const head = new THREE.Group();
+head.position.set(0, 1.65, -.55);
+rex.add(head);
+box(.55, .5, .65, C.rex, 0, .15, -.1, head);
+box(.45, .22, .35, C.rexDark, 0, -.05, -.45, head);   // snout/jaw
+box(.12, .12, .05, 0xffffff, .29, .22, -.32, head);   // eye L
+box(.12, .12, .05, 0xffffff, -.29, .22, -.32, head);  // eye R
+box(.05, .07, .02, 0x222222, .3, .22, -.36, head);
+box(.05, .07, .02, 0x222222, -.3, .22, -.36, head);
+box(.3, .12, .3, C.belly, 0, -.2, -.35, head);        // lower jaw
+// tail
+const tail = box(.35, .35, 1.0, C.rex, 0, 1.05, 1.0);
+tail.rotation.x = -.25;
+const tailTip = box(.2, .2, .7, C.rexDark, 0, 1.25, 1.7);
+tailTip.rotation.x = -.45;
+// arms
+box(.12, .3, .12, C.rexDark, .48, 1.15, -.35).rotation.x = .5;
+box(.12, .3, .12, C.rexDark, -.48, 1.15, -.35).rotation.x = .5;
+
+// legs with pivots for the run cycle
+function makeLeg(side) {
+  const hip = new THREE.Group();
+  hip.position.set(side * .3, .75, .25);
+  rex.add(hip);
+  const thigh = new THREE.Mesh(new THREE.BoxGeometry(.3, .5, .4), mat(C.rex));
+  thigh.position.y = -.22; thigh.castShadow = true; hip.add(thigh);
+  const shin = new THREE.Mesh(new THREE.BoxGeometry(.22, .4, .24), mat(C.rexDark));
+  shin.position.y = -.62; shin.castShadow = true; hip.add(shin);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(.26, .14, .45), mat(C.rexDark));
+  foot.position.set(0, -.83, -.08); foot.castShadow = true; hip.add(foot);
+  return hip;
+}
+const legL = makeLeg(1), legR = makeLeg(-1);
+
+rex.position.set(0, 0, 0);
+
+// ---------- game state ----------
+let speed, score, hiScore = +(localStorage.getItem('dinoHi') || 0);
+let vy = 0, rexY = 0, grounded = true;
+let running = true, dead = false;
+let spawnTimer = 0, nextGap, runPhase = 0, camShake = 0;
+
+const hud = document.getElementById('hud');
+const hiEl = document.getElementById('hi');
+const overlay = document.getElementById('overlay');
+const finalScore = document.getElementById('finalScore');
+const pad = n => String(Math.floor(n)).padStart(5, '0');
+hiEl.textContent = 'HI ' + pad(hiScore);
+
+const GRAVITY = -30, JUMP_V = 11.5;
+
+function reset() {
+  for (const o of obstacles) scene.remove(o);
+  obstacles.length = 0;
+  for (const d of decor) scene.remove(d);
+  decor.length = 0;
+  speed = 12; score = 0; vy = 0; rexY = 0; grounded = true;
+  spawnTimer = 0; nextGap = 1.6; dead = false;
+  overlay.style.display = 'none';
+  hud.style.display = 'block';
+}
+reset();
+
+function gameOver() {
+  dead = true;
+  camShake = .6;
+  if (score > hiScore) { hiScore = Math.floor(score); localStorage.setItem('dinoHi', hiScore); }
+  finalScore.textContent = 'SCORE ' + pad(score);
+  hiEl.textContent = 'HI ' + pad(hiScore);
+  overlay.style.display = 'flex';
+}
+
+function jump() {
+  if (!running) return;
+  if (dead) { reset(); return; }
+  if (grounded) { vy = JUMP_V; grounded = false; }
+}
+
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+});
+addEventListener('pointerdown', jump);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+
+  if (!dead) {
+    speed += dt * .35;                    // endless acceleration
+    score += speed * dt * 1.6;
+    hud.firstChild.textContent = 'SCORE ' + pad(score);
+
+    // world scroll
+    const move = speed * dt;
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.position.z += move;
+      if (o.position.z > KILL_Z) { scene.remove(o); obstacles.splice(i, 1); }
+    }
+    for (let i = decor.length - 1; i >= 0; i--) {
+      const d = decor[i];
+      d.position.z += move;
+      if (d.position.z > KILL_Z) { scene.remove(d); decor.splice(i, 1); }
+    }
+    for (const t of groundGroup.children) {
+      t.position.z += move;
+      if (t.position.z > tileLen * 1.5) t.position.z -= tileLen * tileCount;
+    }
+    for (const m of mountains.children) {
+      m.position.z += move * .25;
+      if (m.position.z > 20) m.position.z -= 220;
+    }
+    for (const c of clouds) {
+      c.position.z += move * .12;
+      c.position.x += dt * .3;
+      if (c.position.z > 10) { c.position.z = -rand(70, 100); c.position.x = rand(-30, 30); }
+    }
+
+    // spawning — gap shrinks with speed
+    spawnTimer += dt;
+    if (spawnTimer >= nextGap) {
+      spawnTimer = 0;
+      spawnObstacle();
+      nextGap = Math.max(.55, rand(1.2, 2.2) - speed * .02);
+    }
+    if (Math.random() < dt * 2.5) spawnDecor(-rand(60, 90));
+
+    // jump physics
+    if (!grounded) {
+      vy += GRAVITY * dt;
+      rexY += vy * dt;
+      if (rexY <= 0) { rexY = 0; vy = 0; grounded = true; }
+    }
+    rex.position.y = rexY;
+    rex.rotation.x = grounded ? 0 : THREE.MathUtils.clamp(vy * .03, -.3, .35);
+
+    // run cycle
+    runPhase += dt * (6 + speed * .6);
+    const swing = grounded ? Math.sin(runPhase) * .8 : .3;
+    legL.rotation.x = swing;
+    legR.rotation.x = -swing;
+    head.position.y = 1.65 + (grounded ? Math.abs(Math.sin(runPhase)) * .06 : 0);
+    tail.rotation.y = Math.sin(runPhase * .5) * .25;
+
+    // collisions
+    for (const o of obstacles) {
+      const dz = Math.abs(o.position.z - 0);
+      const dx = Math.abs(o.position.x - rex.position.x);
+      if (dz < o.userData.w * .6 + .3 && dx < o.userData.w * .5 + .35 &&
+          rexY < o.userData.h * .75) {
+        gameOver();
+        break;
+      }
+    }
+  }
+
+  // camera shake on death
+  if (camShake > 0) {
+    camShake -= dt;
+    camera.position.x = (Math.random() - .5) * camShake * .8;
+    camera.position.y = 4.2 + (Math.random() - .5) * camShake * .8;
+    if (camShake <= 0) { camera.position.set(0, 4.2, 9.5); }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

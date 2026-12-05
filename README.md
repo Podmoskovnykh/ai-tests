@@ -41,16 +41,16 @@
 
 ## Промпты
 
-Перед запуском замени `<model-slug>` в выбранном промпте на имя папки модели. После запуска добавь или обнови в таблице соответствующей задачи только название модели и ссылку на результат.
+В промптах модель сама определяет свой идентификатор по метаданным текущего запуска и использует соответствующее имя папки. Если точный идентификатор недоступен, она должна уточнить его у оператора, а не угадывать.
 
 ### SVG: растущее растение
 
 ```text
 Build a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to simulate a plant growing: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly forever.
 
-Save the complete result as `<model-slug>/svg/index.html` in this repository. Replace `<model-slug>` with this model's folder name and create the task directory if needed. Keep all HTML, CSS, JavaScript, and SVG in that one file. Do not create separate prompt, report, asset, or build files.
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `svg/index.html`. Do not ask the operator to replace a placeholder. Keep all HTML, CSS, JavaScript, and SVG in that one file. Do not create separate prompt, report, asset, or build files.
 
-Update the SVG table in the root `README.md` in the same change. Add one row containing only the model slug and this result link: `https://podmoskovnykh.github.io/ai-tests/<model-slug>/svg/index.html`. If a row for this model and task already exists, update it instead of adding a duplicate. Preserve all other rows.
+Update the SVG table in the root `README.md` in the same change. Add one row containing only the derived model folder name and a link to the result at that exact path. If rerunning the same test for this model, update its existing row instead of adding a duplicate. Preserve all other rows.
 
 When finished, report the paths to the result file and the updated README.
 ```
@@ -60,9 +60,9 @@ When finished, report the paths to the result file and the updated README.
 ```text
 Create a single-file HTML game using Three.js that is a 3D low-poly interpretation of the Google Chrome Dinosaur endless runner. Use a procedurally generated, stylized environment such as a low-poly desert or prehistoric landscape. Build the T-Rex from basic shapes and make it run forward automatically. Let the player jump with the spacebar to avoid low-poly cacti or rocks. Increase the speed as the game progresses and show the score in a corner. Use a vibrant palette and soft lighting, and handle window resizing. Load Three.js from a CDN.
 
-Save the complete result as `<model-slug>/game/index.html` in this repository. Replace `<model-slug>` with this model's folder name and create the task directory if needed. Keep all game HTML, CSS, and JavaScript in that one file. Do not create separate prompt, report, asset, or build files.
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `game/index.html`. Do not ask the operator to replace a placeholder. Keep all game HTML, CSS, and JavaScript in that one file. Do not create separate prompt, report, asset, or build files.
 
-Update the game table in the root `README.md` in the same change. Add one row containing only the model slug and this result link: `https://podmoskovnykh.github.io/ai-tests/<model-slug>/game/index.html`. If a row for this model and task already exists, update it instead of adding a duplicate. Preserve all other rows.
+Update the game table in the root `README.md` in the same change. Add one row containing only the derived model folder name and a link to the result at that exact path. If rerunning the same test for this model, update its existing row instead of adding a duplicate. Preserve all other rows.
 
 When finished, report the paths to the result file and the updated README.
 ```

@@ -38,6 +38,7 @@
 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html) |
 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html) |
 | `qwen4-35b-a3b-ud-iq4_xs` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html) |
+| `hy4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html) |
 
 ## Промпты
 

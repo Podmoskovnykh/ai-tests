@@ -42,6 +42,11 @@
 | 2026-05-10 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html) |
 | 2026-05-10 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html) |
 
+### scheduler
+
+| Дата | Модель | Результат |
+|---|---|---|
+
 ## Промпты
 
 В промптах модель сама определяет свой идентификатор по метаданным текущего запуска, использует соответствующее имя папки и указывает дату запуска в формате `YYYY-MM-DD`. Если точный идентификатор или дата недоступны, она должна уточнить их у оператора, а не угадывать.
@@ -68,4 +73,24 @@ Identify your exact model ID from the current runtime metadata or launch context
 Update the game table in the root `README.md` in the same change. Add a new row with the run date in `YYYY-MM-DD` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
 
 When finished, report the paths to the result file and the updated README.
+```
+
+### Все три проекта за один запуск
+
+```text
+Complete all three benchmark projects in one run. All three deliverables are required. Build three separate, polished, interactive, responsive HTML projects; do not stop after the first or combine them into one page.
+
+1. Plant animation: create a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to grow a plant: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly.
+2. Dinosaur runner: create a single-file low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include a restart control and handle window resizing.
+3. Resource scheduling puzzle: create a single-file interactive logic puzzle. The player assigns fictional jobs to three resource pools. Jobs have CPU and memory requirements, durations, and optional prerequisites; pools have capacity limits. Show a visual schedule timeline and capacity meters, reject invalid assignments with a clear explanation, and score a valid schedule. Include a hint and a way to reveal one valid solution.
+
+Use fictional labels and synthetic values throughout. Do not inspect, quote, or imitate any real project, repository, source code, brand, service names, configuration, URLs, screenshots, or architecture. Do not include real customer or operational data. Invent the visual design and scenario independently.
+
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator rather than guessing. Derive this once and use the same model folder for all three projects.
+
+Save the three complete outputs as `svg/index.html`, `game/index.html`, and `scheduler/index.html` inside that model folder. Keep each project's HTML, CSS, and JavaScript in its own file. Do not create support, prompt, report, asset, or build files. The plant and scheduler projects must use no external libraries; Three.js from a CDN is allowed only for the runner.
+
+Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `YYYY-MM-DD` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
+
+When finished, report the three result paths and the updated README path.
 ```

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dino Dash — low-poly endless runner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #0e1526; color: #fff;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+  .hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .score {
+    position: absolute; top: max(14px, env(safe-area-inset-top)); right: 18px;
+    text-align: right; font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 8px rgba(10,20,40,.55);
+  }
+  .score b { display: block; font-size: clamp(22px, 3.4vw, 32px); letter-spacing: 2px; font-weight: 700; }
+  .score b.pulse { animation: pop .45s ease; color: #ffe07a; }
+  @keyframes pop { 30% { transform: scale(1.22); } }
+  .score span { font-size: clamp(11px, 1.6vw, 14px); opacity: .85; letter-spacing: 1.5px; }
+  .speedo {
+    position: absolute; left: 18px; bottom: max(14px, env(safe-area-inset-bottom));
+    font-size: 12px; letter-spacing: 1.6px; opacity: .8;
+    padding: 6px 10px; border-radius: 10px;
+    background: rgba(12,20,36,.35); border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums;
+  }
+  #muteBtn {
+    position: absolute; top: max(14px, env(safe-area-inset-top)); left: 18px;
+    pointer-events: auto; cursor: pointer;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(12,20,36,.4); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: grid; place-items: center;
+  }
+  #muteBtn:hover { background: rgba(30,44,70,.5); }
+  .spk { position: relative; width: 16px; height: 12px; }
+  .spk i {
+    position: absolute; left: 0; top: 3px; width: 6px; height: 6px;
+    background: #fff; border-radius: 2px;
+  }
+  .spk i::before {
+    content: ""; position: absolute; left: -4px; top: -3px;
+    border: 6px solid transparent; border-right: 8px solid #fff; border-left-width: 0;
+  }
+  .spk u { position: absolute; left: 9px; top: 1px; width: 5px; height: 10px; border: 1.6px solid rgba(255,255,255,.85); border-left: 0; border-radius: 0 8px 8px 0; }
+  #muteBtn.muted u { display: none; }
+  #muteBtn.muted::after {
+    content: ""; position: absolute; width: 22px; height: 2px; background: #ff7a7a;
+    transform: rotate(-45deg); border-radius: 2px;
+  }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(8, 14, 28, .38);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .panel {
+    max-width: 430px; width: 100%; text-align: center;
+    padding: 28px 30px 26px; border-radius: 22px;
+    background: rgba(16, 26, 46, .82);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 24px 70px rgba(0,0,0,.5);
+  }
+  .panel h1 { font-size: clamp(24px, 5vw, 34px); letter-spacing: 1px; }
+  .panel h1 em { font-style: normal; color: #7be08a; }
+  .panel .sub { margin-top: 6px; font-size: 13.5px; opacity: .85; line-height: 1.5; }
+  .keys { margin: 16px auto 4px; display: inline-grid; gap: 7px; text-align: left; font-size: 13px; }
+  .keys div { display: flex; gap: 10px; align-items: center; }
+  .keys kbd {
+    font: 600 11px/1 inherit; letter-spacing: .5px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    border-bottom-width: 3px; border-radius: 7px; padding: 5px 9px; min-width: 30px; text-align: center;
+  }
+  .cta { margin-top: 18px; font-size: 14.5px; font-weight: 700; letter-spacing: .6px; color: #ffe07a; animation: blink 1.4s ease infinite; }
+  @keyframes blink { 50% { opacity: .45; } }
+  .stats { margin-top: 14px; display: flex; justify-content: center; gap: 26px; }
+  .stats div span { display: block; font-size: 11px; letter-spacing: 1.6px; opacity: .7; }
+  .stats div b { font-size: 26px; font-variant-numeric: tabular-nums; }
+  .panel button {
+    margin-top: 18px; font: 700 15px inherit; letter-spacing: .5px; cursor: pointer;
+    color: #10241a; background: linear-gradient(180deg, #a9f0a0, #5fce6f);
+    border: 0; border-radius: 999px; padding: 12px 30px;
+    box-shadow: 0 6px 18px rgba(95,206,111,.4);
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .panel button:hover { filter: brightness(1.06); }
+  .panel button:active { transform: scale(.95); }
+  .panel .newbest { color: #ffe07a; font-weight: 700; font-size: 13px; letter-spacing: .8px; margin-top: 10px; display: none; }
+  #nolib { display: none; }
+  #nolib.show { display: flex; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Low-poly dinosaur endless runner"></canvas>
+
+<div class="hud">
+  <button id="muteBtn" aria-label="Toggle sound"><span class="spk"><i></i><u></u></span></button>
+  <div class="score"><span id="hi">HI 00000</span><b id="score">00000</b></div>
+  <div class="speedo" id="speedo">SPEED 00.0</div>
+</div>
+
+<div class="overlay show" id="startOv">
+  <div class="panel">
+    <h1>DINO <em>DASH</em></h1>
+    <p class="sub">A low-poly endless runner. The dino runs on its own — the desert keeps getting faster.</p>
+    <div class="keys">
+      <div><kbd>SPACE</kbd><span>jump / start</span></div>
+      <div><kbd>&#8593;</kbd><span>jump (hold for a higher arc)</span></div>
+      <div><kbd>P</kbd><span>pause</span></div>
+      <div><kbd>M</kbd><span>mute</span></div>
+    </div>
+    <div class="cta">PRESS SPACE OR TAP TO RUN</div>
+  </div>
+</div>
+
+<div class="overlay" id="overOv">
+  <div class="panel">
+    <h1>EXTINCT<em>!</em></h1>
+    <div class="stats">
+      <div><span>SCORE</span><b id="finalScore">0</b></div>
+      <div><span>BEST</span><b id="finalBest">0</b></div>
+    </div>
+    <div class="newbest" id="newBest">&#9733; NEW BEST RUN &#9733;</div>
+    <button id="restartBtn" type="button">Run again</button>
+    <div class="cta">OR PRESS SPACE</div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOv">
+  <div class="panel">
+    <h1>PAUSED</h1>
+    <p class="sub">Take a breath. The cacti will wait.</p>
+    <div class="cta">PRESS P OR TAP TO RESUME</div>
+  </div>
+</div>
+
+<div class="overlay" id="nolib">
+  <div class="panel">
+    <h1>3D LIBRARY OFFLINE</h1>
+    <p class="sub">Three.js is loaded from a CDN and could not be fetched. Check your connection, then retry.</p>
+    <button onclick="location.reload()" type="button">Retry</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+if (!window.THREE) {
+  document.getElementById("nolib").classList.add("show");
+  return;
+}
+
+/* ================= helpers ================= */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const capEl = (elm, e) => { try { elm.setPointerCapture(e.pointerId); } catch (err) {} };
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const rand = (a, b) => a + Math.random() * (b - a);
+const $ = (id) => document.getElementById(id);
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ================= renderer / scene ================= */
+const canvas = $("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x79c4f2);
+scene.fog = new THREE.Fog(0xc8e6f7, 60, 175);
+
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+const CAM = { x: -6.5, y: 4.6, z: 12.8, lx: 5.5, ly: 2.1, lz: -3 };
+
+const hemi = new THREE.HemisphereLight(0xdfeeff, 0xdec29a, 0.85);
+scene.add(hemi);
+const amb = new THREE.AmbientLight(0x334455, 0.12);
+scene.add(amb);
+const sun = new THREE.DirectionalLight(0xffffff, 1.05);
+sun.position.set(18, 26, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.bias = -0.0006;
+Object.assign(sun.shadow.camera, { left: -16, right: 36, top: 24, bottom: -18, near: 2, far: 90 });
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun);
+scene.add(sun.target);
+sun.target.position.set(8, 0, 0);
+
+/* ================= materials ================= */
+const phong = (color, extra = {}) => new THREE.MeshPhongMaterial({ color, flatShading: true, shininess: 8, ...extra });
+const MAT = {
+  ground:  phong(0xe6c48f),
+  dash:    phong(0xd8b47c),
+  rock:    phong(0xa5947c),
+  rock2:   phong(0x8d7d68),
+  bush:    phong(0x5fae5a),
+  tuft:    phong(0xc9c25e),
+  cactus:  phong(0x3f9e50),
+  cactusD: phong(0x357f42),
+  flower:  phong(0xff8fa3),
+  log:     phong(0x8a6a4a),
+  mtnNear: phong(0xc98d5f),
+  mtnNear2:phong(0xb97a4e),
+  mtnFar:  phong(0xe0b088),
+  cloud:   new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 2, transparent: true, opacity: 0.92 }),
+  sunDisc: new THREE.MeshBasicMaterial({ color: 0xffdf8e }),
+  dust:    phong(0xcbb287),
+  body:    phong(0x4fbb74),
+  belly:   phong(0xcfe8b8),
+  dark:    phong(0x2f7d4b),
+  claw:    phong(0xe8e4d0),
+  eyeW:    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  eyeB:    new THREE.MeshBasicMaterial({ color: 0x1c2430 })
+};
+
+/* ================= world ================= */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 150), MAT.ground);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -20;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* lane dashes */
+const dashes = [];
+const dashGeo = new THREE.BoxGeometry(0.5, 0.05, 4.6);
+for (let i = 0; i < 14; i++) {
+  const m = new THREE.Mesh(dashGeo, MAT.dash);
+  m.position.set(-30 + i * 8, 0.03, 0);
+  scene.add(m); dashes.push(m);
+}
+
+/* scattered decor */
+const decor = [];
+function addDecor(mesh, speedMul) {
+  mesh.userData.wrap = 130;
+  decor.push({ m: mesh, mul: speedMul });
+  scene.add(mesh);
+}
+const rockGeoA = new THREE.DodecahedronGeometry(1, 0);
+const rockGeoB = new THREE.DodecahedronGeometry(0.55, 0);
+const bushGeo = new THREE.IcosahedronGeometry(0.7, 0);
+const tuftGeo = new THREE.ConeGeometry(0.16, 0.9, 4);
+for (let i = 0; i < 34; i++) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const z = side * rand(6, 34);
+  const r = Math.random();
+  let m;
+  if (r < 0.4) {
+    m = new THREE.Mesh(rockGeoA, Math.random() < 0.5 ? MAT.rock : MAT.rock2);
+    m.scale.set(rand(0.5, 1.5), rand(0.4, 0.9), rand(0.5, 1.2));
+    m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+    m.position.y = 0.25;
+  } else if (r < 0.7) {
+    m = new THREE.Mesh(bushGeo, MAT.bush);
+    m.scale.set(rand(0.7, 1.6), rand(0.5, 0.9), rand(0.7, 1.4));
+    m.rotation.y = rand(0, 3);
+    m.position.y = 0.35;
+  } else {
+    m = new THREE.Mesh(tuftGeo, MAT.tuft);
+    m.position.y = 0.42;
+    m.rotation.z = rand(-0.2, 0.2);
+  }
+  m.position.x = rand(-40, 90);
+  m.position.z = z;
+  addDecor(m, 1);
+}
+
+/* mountain rows */
+const mtns = [];
+const coneGeo = new THREE.ConeGeometry(1, 1, 5);
+function mtnRow(z, count, sMin, sMax, mats, mul, baseY) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(coneGeo, mats[i % mats.length]);
+    const w = rand(sMin, sMax);
+    m.scale.set(w, w * rand(0.75, 1.5), w);
+    m.position.set(-90 + (180 / count) * i + rand(-6, 6), baseY, z + rand(-4, 4));
+    m.rotation.y = rand(0, 3);
+    m.userData.wrap = 180;
+    mtns.push({ m, mul });
+    scene.add(m);
+  }
+}
+mtnRow(-46, 12, 7, 15, [MAT.mtnNear, MAT.mtnNear2], 0.22, 0);
+mtnRow(-78, 10, 14, 26, [MAT.mtnFar], 0.1, 0);
+
+/* clouds */
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const g = new THREE.Group();
+  for (let j = 0; j < 3; j++) {
+    const s = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(1.4, 2.6), 0), MAT.cloud);
+    s.position.set(j * rand(1.6, 2.6), rand(-0.4, 0.4), rand(-0.6, 0.6));
+    s.scale.y = 0.55;
+    g.add(s);
+  }
+  g.position.set(rand(-60, 90), rand(15, 26), rand(-70, -30));
+  clouds.push({ g, sp: rand(0.4, 0.9) });
+  scene.add(g);
+}
+
+/* sun disc + stars */
+const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10), MAT.sunDisc);
+sunDisc.position.set(-48, 32, -95);
+scene.add(sunDisc);
+
+const starGeo = new THREE.BufferGeometry();
+{
+  const pos = [];
+  for (let i = 0; i < 260; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(90, 170), y = rand(18, 90);
+    pos.push(Math.cos(a) * r, y, Math.sin(a) * r - 40);
+  }
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+}
+const starMat = new THREE.PointsMaterial({ color: 0xdfe8ff, size: 0.8, transparent: true, opacity: 0, sizeAttenuation: true, fog: false });
+const stars = new THREE.Points(starGeo, starMat);
+scene.add(stars);
+
+/* ================= dino ================= */
+const dino = new THREE.Group();
+scene.add(dino);
+const body = new THREE.Group();
+dino.add(body);
+
+function box(w, h, d, mat, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  parent.add(m);
+  return m;
+}
+
+box(1.9, 1.25, 1.0, MAT.body, 0.2, 1.4, 0, body);          /* torso */
+box(1.45, 0.7, 0.95, MAT.belly, 0.4, 0.95, 0, body);       /* belly  */
+/* plates */
+for (let i = 0; i < 4; i++) {
+  const p = new THREE.Mesh(new THREE.ConeGeometry(0.15 - i * 0.015, 0.36 - i * 0.04, 4), MAT.dark);
+  p.position.set(0.85 - i * 0.55, 2.12 - i * 0.04, 0);
+  p.rotation.y = Math.PI / 4;
+  p.castShadow = true;
+  body.add(p);
+}
+/* head */
+const head = new THREE.Group();
+head.position.set(1.2, 2.05, 0);
+body.add(head);
+const neck = box(0.55, 0.85, 0.55, MAT.body, 0.08, 0.22, 0, head);
+neck.rotation.z = -0.28;
+box(1.0, 0.72, 0.8, MAT.body, 0.62, 0.62, 0, head);        /* skull */
+box(0.75, 0.42, 0.52, MAT.body, 1.28, 0.5, 0, head);       /* snout */
+const jaw = new THREE.Group();
+jaw.position.set(0.85, 0.26, 0);
+head.add(jaw);
+box(0.72, 0.2, 0.48, MAT.dark, 0.4, -0.05, 0, jaw);
+const eyeL = box(0.05, 0.16, 0.16, MAT.eyeW, 0.82, 0.8, 0.42, head);
+const eyeR = box(0.05, 0.16, 0.16, MAT.eyeW, 0.82, 0.8, -0.42, head);
+box(0.03, 0.08, 0.07, MAT.eyeB, 0.85, 0.8, 0.46, head);
+box(0.03, 0.08, 0.07, MAT.eyeB, 0.85, 0.8, -0.46, head);
+box(0.08, 0.06, 0.08, MAT.eyeB, 1.6, 0.74, 0.16, head);    /* nostrils */
+box(0.08, 0.06, 0.08, MAT.eyeB, 1.6, 0.74, -0.16, head);
+/* arms */
+const armL = new THREE.Group(); armL.position.set(1.05, 1.5, 0.55); body.add(armL);
+box(0.22, 0.5, 0.2, MAT.dark, 0.05, -0.2, 0, armL);
+const armR = new THREE.Group(); armR.position.set(1.05, 1.5, -0.55); body.add(armR);
+box(0.22, 0.5, 0.2, MAT.dark, 0.05, -0.2, 0, armR);
+/* tail */
+const tail1 = new THREE.Group(); tail1.position.set(-0.7, 1.5, 0); body.add(tail1);
+box(1.05, 0.72, 0.62, MAT.body, -0.42, 0.05, 0, tail1);
+const tail2 = new THREE.Group(); tail2.position.set(-0.92, 0.08, 0); tail1.add(tail2);
+box(0.85, 0.5, 0.44, MAT.body, -0.38, 0.03, 0, tail2);
+const tail3 = new THREE.Group(); tail3.position.set(-0.8, 0.04, 0); tail2.add(tail3);
+box(0.72, 0.3, 0.3, MAT.body, -0.34, 0.02, 0, tail3);
+/* legs */
+function makeLeg(z) {
+  const hip = new THREE.Group();
+  hip.position.set(0.35, 1.35, z);
+  body.add(hip);
+  box(0.5, 0.95, 0.44, MAT.body, 0, -0.42, 0, hip);
+  const knee = new THREE.Group();
+  knee.position.set(0, -0.88, 0);
+  hip.add(knee);
+  box(0.34, 0.7, 0.3, MAT.body, 0.04, -0.3, 0, knee);
+  box(0.78, 0.2, 0.5, MAT.dark, 0.14, -0.66, 0, knee);     /* foot */
+  box(0.14, 0.1, 0.1, MAT.claw, 0.5, -0.68, 0.12, knee);
+  box(0.14, 0.1, 0.1, MAT.claw, 0.5, -0.68, -0.12, knee);
+  return { hip, knee };
+}
+const legA = makeLeg(0.52), legB = makeLeg(-0.52);
+tail1.rotation.z = 0.22;
+
+/* dust particles */
+const dustGeo = new THREE.TetrahedronGeometry(0.14, 0);
+const dustPool = [];
+for (let i = 0; i < 26; i++) {
+  const m = new THREE.Mesh(dustGeo, MAT.dust);
+  m.visible = false;
+  scene.add(m);
+  dustPool.push({ m, v: new THREE.Vector3(), life: 0 });
+}
+function puff(x, y, z, n) {
+  let c = 0;
+  for (const d of dustPool) {
+    if (d.life > 0) continue;
+    d.life = rand(0.35, 0.6);
+    d.m.visible = true;
+    d.m.position.set(x + rand(-0.3, 0.3), y + rand(0, 0.2), z + rand(-0.25, 0.25));
+    d.m.scale.setScalar(rand(0.7, 1.4));
+    d.v.set(rand(-1.4, 0.6), rand(1.2, 3.2), rand(-1, 1));
+    if (++c >= n) break;
+  }
+}
+
+/* ================= obstacles ================= */
+const obPool = [];
+function makeCactus(large, double) {
+  const g = new THREE.Group();
+  const h = large ? 2.4 : rand(1.35, 1.75);
+  const r = large ? 0.34 : 0.26;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.15, h, 6), MAT.cactus);
+  trunk.position.y = h / 2;
+  trunk.castShadow = true;
+  g.add(trunk);
+  const arms = large ? 2 : (Math.random() < 0.6 ? 1 : 2);
+  for (let i = 0; i < arms; i++) {
+    const side = i === 0 ? 1 : -1;
+    const ay = h * rand(0.38, 0.6);
+    const a1 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.5, 5), MAT.cactusD);
+    a1.rotation.z = Math.PI / 2;
+    a1.position.set(side * (r + 0.22), ay, 0);
+    g.add(a1);
+    const a2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, h * 0.3, 5), MAT.cactusD);
+    a2.position.set(side * (r + 0.46), ay + h * 0.15, 0);
+    g.add(a2);
+  }
+  if (Math.random() < 0.5) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 5), MAT.flower);
+    f.position.y = h + 0.05;
+    g.add(f);
+  }
+  if (double) {
+    const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, h * 0.75, 6), MAT.cactus);
+    t2.position.set(1.25, h * 0.375, 0.15);
+    t2.castShadow = true;
+    g.add(t2);
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.4, 5), MAT.cactusD);
+    a.rotation.z = Math.PI / 2;
+    a.position.set(0.95, h * 0.3, 0.15);
+    g.add(a);
+  }
+  g.userData = double
+    ? { hw: 1.55, h: h }
+    : { hw: large ? 0.62 : 0.5, h: h };
+  return g;
+}
+function makeRock() {
+  const g = new THREE.Group();
+  const a = new THREE.Mesh(rockGeoA, MAT.rock2);
+  a.scale.set(1.35, 0.8, 1);
+  a.rotation.set(rand(0, 3), rand(0, 3), 0);
+  a.position.y = 0.42;
+  a.castShadow = true;
+  g.add(a);
+  const b = new THREE.Mesh(rockGeoB, MAT.rock);
+  b.position.set(0.75, 0.3, 0.3);
+  b.rotation.set(rand(0, 3), rand(0, 3), 0);
+  b.castShadow = true;
+  g.add(b);
+  g.userData = { hw: 1.05, h: 1.05 };
+  return g;
+}
+function makeLog() {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 1.05), MAT.log);
+  m.position.y = 0.28;
+  m.rotation.y = rand(-0.15, 0.15);
+  m.castShadow = true;
+  g.add(m);
+  g.userData = { hw: 0.95, h: 0.58 };
+  return g;
+}
+function spawnObstacle(x) {
+  let g;
+  const r = Math.random();
+  if (r < 0.34) g = makeCactus(false, false);
+  else if (r < 0.58) g = makeCactus(true, false);
+  else if (r < 0.78) g = makeRock();
+  else if (r < 0.9) g = makeLog();
+  else g = makeCactus(false, true);
+  g.position.x = x;
+  g.visible = true;
+  scene.add(g);
+  obPool.push(g);
+}
+
+/* ================= audio ================= */
+let AC = null, muted = store.get("dinoLP.mute", false);
+function ensureAudio() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (AC && AC.state === "suspended") AC.resume();
+}
+function tone(f0, f1, dur, type = "square", vol = 0.16, delay = 0) {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime + delay;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t0);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(AC.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const sfx = {
+  jump:  () => tone(340, 640, 0.14, "square", 0.12),
+  land:  () => tone(130, 70, 0.08, "sine", 0.2),
+  point: () => { tone(660, 660, 0.08, "square", 0.1); tone(880, 880, 0.1, "square", 0.1, 0.09); },
+  hit:   () => { tone(280, 50, 0.4, "sawtooth", 0.22); tone(160, 40, 0.5, "square", 0.16, 0.05); },
+  roar:  () => { tone(160, 90, 0.3, "sawtooth", 0.18); tone(240, 120, 0.35, "square", 0.1, 0.08); }
+};
+
+/* ================= state ================= */
+const S = {
+  mode: "ready",          /* ready | run | over */
+  paused: false,
+  speed: 9.5,
+  elapsed: 0,
+  score: 0,
+  hi: store.get("dinoLP.hi", 0),
+  nextMilestone: 100,
+  worldX: 0,
+  nextSpawn: 26,
+  py: 0, vy: 0, grounded: true,
+  jumpQueued: 0,
+  runPhase: 0,
+  poseAir: 0,
+  squash: 0,
+  blinkT: rand(1.5, 3.5), blink: 0,
+  jawOpen: 0,
+  overT: 0,
+  dayQ: 0.06,
+  shake: 0,
+  overLock: 0
+};
+const scoreEl = $("score"), hiEl = $("hi"), speedoEl = $("speedo");
+hiEl.textContent = "HI " + String(Math.floor(S.hi)).padStart(5, "0");
+
+/* ================= day palette ================= */
+const DAYC = [
+  { q: 0.00, sky: 0x79c4f2, fog: 0xc8e6f7, ground: 0xe6c48f, dir: 0.72, dirC: 0xffffff, hemi: 0.52, night: 0 },
+  { q: 0.40, sky: 0xef9f5f, fog: 0xf7c9a0, ground: 0xd9a874, dir: 0.6,  dirC: 0xffd9a0, hemi: 0.38, night: 0.1 },
+  { q: 0.55, sky: 0x1e2949, fog: 0x35406b, ground: 0x54608a, dir: 0.22, dirC: 0x9db4ff, hemi: 0.24, night: 1 },
+  { q: 0.88, sky: 0x79c4f2, fog: 0xc8e6f7, ground: 0xe6c48f, dir: 0.72, dirC: 0xffffff, hemi: 0.52, night: 0 }
+];
+DAYC.forEach(k => { k.sky = new THREE.Color(k.sky); k.fog = new THREE.Color(k.fog); k.ground = new THREE.Color(k.ground); k.dirC = new THREE.Color(k.dirC); });
+const tmpC = new THREE.Color();
+function applyPalette(q) {
+  let i = 0;
+  while (i < DAYC.length - 2 && q > DAYC[i + 1].q) i++;
+  const a = DAYC[i], b = DAYC[i + 1];
+  const t = smooth(a.q, b.q, q);
+  scene.background.copy(a.sky).lerp(b.sky, t);
+  scene.fog.color.copy(a.fog).lerp(b.fog, t);
+  MAT.ground.color.copy(a.ground).lerp(b.ground, t);
+  MAT.dash.color.copy(MAT.ground.color).multiplyScalar(0.88);
+  sun.intensity = lerp(a.dir, b.dir, t);
+  sun.color.copy(a.dirC).lerp(b.dirC, t);
+  hemi.intensity = lerp(a.hemi, b.hemi, t);
+  const night = lerp(a.night, b.night, t);
+  starMat.opacity = night;
+  MAT.cloud.color.setRGB(lerp(1, 0.55, night), lerp(1, 0.62, night), lerp(1, 0.8, night));
+  MAT.sunDisc.color.setRGB(lerp(1, 0.85, night), lerp(0.87, 0.9, night), lerp(0.56, 1, night));
+  sunDisc.visible = night < 0.85;
+}
+
+/* ================= input ================= */
+function action() {
+  ensureAudio();
+  if (S.mode === "ready") { startRun(); return; }
+  if (S.mode === "over") { if (S.overLock <= 0) restart(); return; }
+  if (S.paused) { setPaused(false); return; }
+  if (S.grounded) {
+    S.vy = 15.2;
+    S.grounded = false;
+    sfx.jump();
+    puff(0.2, 0.1, 0, 3);
+  } else {
+    S.jumpQueued = 0.12;   /* buffer: jump again right after landing */
+  }
+}
+function startRun() {
+  S.mode = "run";
+  S.jawOpen = 1;
+  sfx.roar();
+  $("startOv").classList.remove("show");
+}
+function restart() {
+  for (const o of obPool) { scene.remove(o); }
+  obPool.length = 0;
+  Object.assign(S, {
+    mode: "run", speed: 9.5, elapsed: 0, score: 0, nextMilestone: 100,
+    worldX: 0, nextSpawn: 26, py: 0, vy: 0, grounded: true, jumpQueued: 0,
+    poseAir: 0, squash: 0, overT: 0, shake: 0, overLock: 0
+  });
+  dino.rotation.z = 0;
+  dino.position.y = 0;
+  body.rotation.z = 0;
+  $("overOv").classList.remove("show");
+  scoreEl.textContent = "00000";
+  S.jawOpen = 0.6;
+  sfx.roar();
+}
+function setPaused(p) {
+  if (S.mode !== "run") return;
+  S.paused = p;
+  $("pauseOv").classList.toggle("show", p);
+}
+addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
+    e.preventDefault();
+    action();
+  } else if (e.code === "KeyP") {
+    setPaused(!S.paused);
+  } else if (e.code === "KeyM") {
+    toggleMute();
+  }
+});
+addEventListener("keyup", (e) => {
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+    if (S.mode === "run" && !S.grounded && S.vy > 4.5) S.vy = 4.5 + (S.vy - 4.5) * 0.4;
+  }
+});
+canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); action(); capEl(canvas, e); });
+canvas.addEventListener("pointerup", () => {
+  if (S.mode === "run" && !S.grounded && S.vy > 4.5) S.vy = 4.5 + (S.vy - 4.5) * 0.4;
+});
+$("startOv").addEventListener("pointerdown", () => action());
+$("overOv").addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button")) return;
+  if (S.overLock <= 0) { ensureAudio(); restart(); }
+});
+$("restartBtn").addEventListener("click", () => { ensureAudio(); restart(); });
+$("pauseOv").addEventListener("pointerdown", () => setPaused(false));
+function toggleMute() {
+  muted = !muted;
+  store.set("dinoLP.mute", muted);
+  $("muteBtn").classList.toggle("muted", muted);
+}
+$("muteBtn").addEventListener("click", toggleMute);
+$("muteBtn").classList.toggle("muted", muted);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && S.mode === "run") setPaused(true);
+});
+
+/* ================= resize ================= */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = camera.aspect < 0.8 ? 72 : camera.aspect < 1.3 ? 62 : 55;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+addEventListener("orientationchange", () => setTimeout(resize, 60));
+resize();
+
+/* ================= update ================= */
+const GRAV = -36;
+function update(dt) {
+  if (S.mode === "run") {
+    S.elapsed += dt;
+    S.speed = Math.min(30, 9.5 + S.elapsed * 0.42);
+    S.worldX += S.speed * dt;
+    const prevScore = S.score;
+    S.score += S.speed * dt * 1.05;
+    scoreEl.textContent = String(Math.floor(S.score)).padStart(5, "0");
+    if (Math.floor(S.score / 100) > Math.floor(prevScore / 100)) {
+      sfx.point();
+      scoreEl.classList.remove("pulse");
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add("pulse");
+    }
+    if (S.score > S.hi) {
+      S.hi = S.score;
+      hiEl.textContent = "HI " + String(Math.floor(S.hi)).padStart(5, "0");
+    }
+    speedoEl.textContent = "SPEED " + S.speed.toFixed(1);
+
+    /* spawn */
+    if (S.worldX >= S.nextSpawn) {
+      spawnObstacle(64 + rand(0, 8));
+      S.nextSpawn = S.worldX + 9 + S.speed * 0.75 + rand(0, 6);
+    }
+    for (let i = obPool.length - 1; i >= 0; i--) {
+      const o = obPool[i];
+      o.position.x -= S.speed * dt;
+      if (o.position.x < -16) { scene.remove(o); obPool.splice(i, 1); }
+    }
+  }
+
+  /* dino physics */
+  if (S.mode === "run") {
+    if (!S.grounded) {
+      S.vy += GRAV * dt;
+      S.py += S.vy * dt;
+      if (S.py <= 0) {
+        S.py = 0; S.vy = 0; S.grounded = true;
+        S.squash = 1;
+        sfx.land();
+        puff(0, 0.05, 0, 5);
+        if (S.jumpQueued > 0) { S.jumpQueued = 0; action(); }
+      }
+    }
+    S.jumpQueued = Math.max(0, S.jumpQueued - dt);
+    dino.position.y = S.py;
+
+    /* run / air pose */
+    const targetAir = S.grounded ? 0 : 1;
+    S.poseAir += (targetAir - S.poseAir) * Math.min(1, dt * 12);
+    S.runPhase += dt * S.speed * 0.85 * (S.grounded ? 1 : 0.25);
+    const swing = Math.sin(S.runPhase) * 0.85;
+    const air = S.poseAir;
+    legA.hip.rotation.z = lerp(swing, 0.95, air);
+    legB.hip.rotation.z = lerp(-swing, -0.5, air);
+    legA.knee.rotation.z = lerp(Math.max(0, -swing) * 0.7, 1.25, air);
+    legB.knee.rotation.z = lerp(Math.max(0, swing) * 0.7, 0.55, air);
+    armL.rotation.z = lerp(Math.sin(S.runPhase + 1) * 0.25, -0.5, air);
+    armR.rotation.z = lerp(-Math.sin(S.runPhase + 1) * 0.25, -0.5, air);
+    body.position.y = Math.abs(Math.sin(S.runPhase)) * 0.09 * (1 - air);
+    body.rotation.z = clamp(S.vy * 0.016, -0.12, 0.14) * air + Math.sin(S.runPhase * 2) * 0.02 * (1 - air);
+    tail1.rotation.z = 0.22 + Math.sin(S.runPhase - 0.6) * 0.1 + air * 0.22;
+    tail2.rotation.z = Math.sin(S.runPhase - 1.1) * 0.12 + air * 0.12;
+    tail3.rotation.z = Math.sin(S.runPhase - 1.6) * 0.14 + air * 0.1;
+    head.rotation.z = Math.sin(S.runPhase - 0.4) * 0.03 + air * 0.08;
+
+    /* squash & blink & jaw */
+    S.squash = Math.max(0, S.squash - dt * 5);
+    const sq = Math.sin(Math.min(1, 1 - S.squash) * Math.PI) * S.squash;
+    body.scale.set(1 + sq * 0.22, 1 - sq * 0.28, 1 + sq * 0.22);
+    S.blinkT -= dt;
+    if (S.blinkT <= 0) { S.blink = 0.12; S.blinkT = rand(1.8, 4); }
+    if (S.blink > 0) S.blink -= dt;
+    const eyeS = S.blink > 0 ? 0.12 : 1;
+    eyeL.scale.y = eyeS; eyeR.scale.y = eyeS;
+    S.jawOpen = Math.max(0, S.jawOpen - dt * 1.6);
+    jaw.rotation.z = -S.jawOpen * 0.5;
+    head.rotation.z += S.jawOpen * 0.14;
+
+    /* footsteps */
+    if (S.grounded) {
+      const c = Math.floor(S.runPhase / Math.PI);
+      if (c !== S._step) {
+        S._step = c;
+        puff(0.1, 0.05, 0, 2);
+      }
+    }
+
+    /* collision */
+    for (const o of obPool) {
+      const u = o.userData;
+      if (Math.abs(0.5 - o.position.x) < (0.8 + u.hw) * 0.78 && S.py < u.h * 0.82) {
+        gameOver();
+        break;
+      }
+    }
+  } else if (S.mode === "over") {
+    /* fall over dramatically */
+    S.overT += dt;
+    const k = smooth(0, 0.55, S.overT);
+    dino.rotation.z = -1.45 * k;
+    dino.position.y = Math.sin(Math.min(1, S.overT * 2.2) * Math.PI) * 0.35;
+    S.jawOpen = 1 - k * 0.7;
+    jaw.rotation.z = -S.jawOpen * 0.5;
+    legA.hip.rotation.z = -0.3 * k; legB.hip.rotation.z = 0.4 * k;
+    tail1.rotation.z = 0.22 + k * 0.5;
+    if (S.overT > 0.75 && !$("overOv").classList.contains("show")) {
+      $("finalScore").textContent = String(Math.floor(S.score)).padStart(5, "0");
+      $("finalBest").textContent = String(Math.floor(S.hi)).padStart(5, "0");
+      $("newBest").style.display = (S.score >= S.hi && S.score > 0) ? "block" : "none";
+      $("overOv").classList.add("show");
+    }
+  } else if (S.mode === "ready") {
+    /* idle breathing */
+    S.runPhase += dt * 2.2;
+    body.position.y = Math.sin(S.runPhase) * 0.03;
+    S.blinkT -= dt;
+    if (S.blinkT <= 0) { S.blink = 0.12; S.blinkT = rand(1.8, 4); }
+    if (S.blink > 0) S.blink -= dt;
+    eyeL.scale.y = S.blink > 0 ? 0.12 : 1; eyeR.scale.y = eyeL.scale.y;
+    tail1.rotation.z = 0.22 + Math.sin(S.runPhase * 0.7) * 0.08;
+  }
+  S.overLock = Math.max(0, (S.overLock || 0) - dt);
+
+  /* world scroll */
+  const spd = S.mode === "run" ? S.speed : S.mode === "ready" ? 2 : 0;
+  for (const d of dashes) {
+    d.position.x -= spd * dt;
+    if (d.position.x < -34) d.position.x += 14 * 8;
+  }
+  for (const d of decor) {
+    d.m.position.x -= spd * d.mul * dt;
+    if (d.m.position.x < -45) d.m.position.x += d.m.userData.wrap;
+  }
+  for (const m of mtns) {
+    m.m.position.x -= spd * m.mul * dt;
+    if (m.m.position.x < -95) m.m.position.x += m.m.userData.wrap;
+  }
+  for (const c of clouds) {
+    c.g.position.x -= (spd * 0.06 + c.sp) * dt;
+    if (c.g.position.x < -75) c.g.position.x = 95;
+  }
+  for (const d of dustPool) {
+    if (d.life <= 0) continue;
+    d.life -= dt;
+    d.m.position.addScaledVector(d.v, dt);
+    d.v.y -= 7 * dt;
+    d.m.rotation.x += dt * 6; d.m.rotation.y += dt * 5;
+    d.m.scale.multiplyScalar(1 - dt * 1.8);
+    if (d.life <= 0 || d.m.position.y < 0) { d.life = 0; d.m.visible = false; }
+  }
+
+  /* day cycle */
+  S.dayQ = (S.dayQ + dt / 48) % 1;
+  applyPalette(S.dayQ);
+
+  /* camera */
+  S.shake = Math.max(0, S.shake - dt * 2.2);
+  const bob = Math.abs(Math.sin(S.runPhase)) * 0.06 * (S.grounded ? 1 : 0.2);
+  camera.position.set(
+    CAM.x + (Math.random() - 0.5) * S.shake,
+    CAM.y + S.py * 0.3 + bob + (Math.random() - 0.5) * S.shake,
+    CAM.z
+  );
+  camera.lookAt(CAM.lx, CAM.ly + S.py * 0.4, CAM.lz);
+}
+function gameOver() {
+  S.mode = "over";
+  S.overT = 0;
+  S.overLock = 0.45;
+  S.shake = 0.9;
+  sfx.hit();
+  store.set("dinoLP.hi", Math.floor(S.hi));
+}
+
+/* ================= loop ================= */
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - last) / 1000; last = now;
+  if (dt > 0.06) dt = 0.06;
+  if (!S.paused) update(dt);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

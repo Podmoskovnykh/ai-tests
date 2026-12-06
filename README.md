@@ -14,6 +14,7 @@
 
 | Дата | Модель | Результат |
 |---|---|---|
+| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html) |
 | 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html) |
 | 12-06-2026 | `qwen3.6-35b-a3b-q8_0` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html) |
 | 12-06-2026 | `claude-opus-4.8` | [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html) |
@@ -33,6 +34,7 @@
 
 | Дата | Модель | Результат |
 |---|---|---|
+| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html) |
 | 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html) |
 | 05-12-2026 | `hy4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html) |
 | 05-12-2026 | `qwen4-35b-a3b-ud-iq4_xs` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html) |
@@ -48,6 +50,7 @@
 
 | Дата | Модель | Результат |
 |---|---|---|
+| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html) |
 | 06-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html) |
 
 ## Промпты

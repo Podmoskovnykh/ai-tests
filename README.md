@@ -8,41 +8,41 @@
 
 ## Модели и задачи
 
-Новые строки добавляются с датой запуска; в каждой таблице свежие результаты располагаются сверху.
+Новые строки добавляются с датой запуска в формате `DD-MM-YYYY`; в каждой таблице свежие результаты располагаются сверху.
 
 ### svg
 
 | Дата | Модель | Результат |
 |---|---|---|
-| 2026-12-05 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html) |
-| 2026-06-12 | `qwen3.6-35b-a3b-q8_0` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html) |
-| 2026-06-12 | `claude-opus-4.8` | [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html) |
-| 2026-05-11 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html) |
-| 2026-05-10 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html) |
-| 2026-05-10 | `grok-4.3` | [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html) |
-| 2026-05-10 | `gemini-3.1-flash-lite` | [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html) |
-| 2026-05-09 | `qwen3.5-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html) |
-| 2026-05-09 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html) |
-| 2026-05-09 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html) |
-| 2026-05-09 | `gpt-oss-120b` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html) |
-| 2026-05-09 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html) |
-| 2026-05-09 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html) |
-| 2026-05-09 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html) |
+| 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html) |
+| 12-06-2026 | `qwen3.6-35b-a3b-q8_0` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html) |
+| 12-06-2026 | `claude-opus-4.8` | [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html) |
+| 11-05-2026 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html) |
+| 10-05-2026 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html) |
+| 10-05-2026 | `grok-4.3` | [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html) |
+| 10-05-2026 | `gemini-3.1-flash-lite` | [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html) |
+| 09-05-2026 | `qwen3.5-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html) |
+| 09-05-2026 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html) |
+| 09-05-2026 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html) |
+| 09-05-2026 | `gpt-oss-120b` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html) |
+| 09-05-2026 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html) |
+| 09-05-2026 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html) |
+| 09-05-2026 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html) |
 
 ### game
 
 | Дата | Модель | Результат |
 |---|---|---|
-| 2026-12-05 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html) |
-| 2026-12-05 | `hy4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html) |
-| 2026-12-05 | `qwen4-35b-a3b-ud-iq4_xs` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html) |
-| 2026-05-11 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html) |
-| 2026-05-10 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html) |
-| 2026-05-10 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html) |
-| 2026-05-10 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html) |
-| 2026-05-10 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html) |
-| 2026-05-10 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html) |
-| 2026-05-10 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html) |
+| 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html) |
+| 05-12-2026 | `hy4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html) |
+| 05-12-2026 | `qwen4-35b-a3b-ud-iq4_xs` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html) |
+| 11-05-2026 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html) |
+| 10-05-2026 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html) |
+| 10-05-2026 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html) |
+| 10-05-2026 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html) |
+| 10-05-2026 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html) |
+| 10-05-2026 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html) |
+| 10-05-2026 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html) |
 
 ### iphone
 
@@ -51,7 +51,7 @@
 
 ## Промпты
 
-В промптах модель сама определяет свой идентификатор по метаданным текущего запуска, использует соответствующее имя папки и указывает дату запуска в формате `YYYY-MM-DD`. Если точный идентификатор или дата недоступны, она должна уточнить их у оператора, а не угадывать.
+В промптах модель сама определяет свой идентификатор по метаданным текущего запуска, использует соответствующее имя папки и указывает дату запуска в формате `DD-MM-YYYY`. Если точный идентификатор или дата недоступны, она должна уточнить их у оператора, а не угадывать.
 
 ### SVG: растущее растение
 
@@ -60,7 +60,7 @@ Build a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG 
 
 Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `svg/index.html`. Do not ask the operator to replace a placeholder. Keep all HTML, CSS, JavaScript, and SVG in that one file. Do not create separate prompt, report, asset, or build files.
 
-Update the SVG table in the root `README.md` in the same change. Add a new row with the run date in `YYYY-MM-DD` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
+Update the SVG table in the root `README.md` in the same change. Add a new row with the run date in `DD-MM-YYYY` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
 
 When finished, report the paths to the result file and the updated README.
 ```
@@ -72,7 +72,7 @@ Create a single-file HTML game using Three.js that is a 3D low-poly interpretati
 
 Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `game/index.html`. Do not ask the operator to replace a placeholder. Keep all game HTML, CSS, and JavaScript in that one file. Do not create separate prompt, report, asset, or build files.
 
-Update the game table in the root `README.md` in the same change. Add a new row with the run date in `YYYY-MM-DD` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
+Update the game table in the root `README.md` in the same change. Add a new row with the run date in `DD-MM-YYYY` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
 
 When finished, report the paths to the result file and the updated README.
 ```
@@ -98,7 +98,7 @@ Keep all code in one HTML file. Store only simulated settings and demo app data 
 
 Before creating files, determine your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise create a lowercase folder name from the canonical model ID, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing.
 
-Save the finished project as `iphone/index.html` inside that model's folder. In the root `README.md`, add a row to the `iphone` results table with the actual run date in `YYYY-MM-DD` format, the model folder name, and a GitHub Pages result link built from the saved path using the repository's existing URL pattern. Keep older results and sort the table newest first. Do not change other result tables.
+Save the finished project as `iphone/index.html` inside that model's folder. In the root `README.md`, add a row to the `iphone` results table with the actual run date in `DD-MM-YYYY` format, the model folder name, and a GitHub Pages result link built from the saved path using the repository's existing URL pattern. Keep older results and sort the table newest first. Do not change other result tables.
 
 Review your code before finishing. Fix obvious bugs and make sure the phone layout, app navigation, lock/unlock flow, Control Center, theme toggle, notifications, and mini game work. Report the result path and README path.
 ```
@@ -119,7 +119,7 @@ Identify your exact model ID from the current runtime metadata or launch context
 
 Save the three complete outputs as `svg/index.html`, `game/index.html`, and `iphone/index.html` inside that model folder. Keep each project's HTML, CSS, and JavaScript in its own file. Do not create support, prompt, report, asset, or build files. The plant and iPhone projects must use no external libraries; Three.js from a CDN is allowed only for the runner. Do not access or modify real device settings or files; all phone interactions are browser simulations.
 
-Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `YYYY-MM-DD` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
+Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `DD-MM-YYYY` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
 
 When finished, report the three result paths and the updated README path.
 ```

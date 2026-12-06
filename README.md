@@ -4,85 +4,545 @@
 
 ## Структура репозитория
 
-Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. В таблицах ниже указаны дата, название модели и ссылка на результат.
+Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. Результаты сгруппированы по моделям и раскрываются по нажатию.
 
-## Модели и задачи
+## Результаты по моделям
 
-Новые строки добавляются с датой запуска в формате `DD-MM-YYYY`; в каждой таблице свежие результаты располагаются сверху.
+Результаты сгруппированы по моделям. Нажмите на имя модели, чтобы раскрыть список; блоки закрыты по умолчанию.
+Старые результаты анимации растения сохранены как архивные. Текущий промпт SVG заменён аквариумом.
 
-### svg
+<details>
+<summary><code>glm-5.3-flash</code></summary>
 
-| Дата | Модель | Результат |
-|---|---|---|
-| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html) |
-| 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html) |
-| 12-06-2026 | `qwen3.6-35b-a3b-q8_0` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html) |
-| 12-06-2026 | `claude-opus-4.8` | [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html) |
-| 11-05-2026 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html) |
-| 10-05-2026 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html) |
-| 10-05-2026 | `grok-4.3` | [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html) |
-| 10-05-2026 | `gemini-3.1-flash-lite` | [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html) |
-| 09-05-2026 | `qwen3.5-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html) |
-| 09-05-2026 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html) |
-| 09-05-2026 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html) |
-| 09-05-2026 | `gpt-oss-120b` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html) |
-| 09-05-2026 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html) |
-| 09-05-2026 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html) |
-| 09-05-2026 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html) |
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html)
+- **06-12-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html)
 
-### game
+</details>
 
-| Дата | Модель | Результат |
-|---|---|---|
-| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html) |
-| 05-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html) |
-| 05-12-2026 | `hy4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html) |
-| 05-12-2026 | `qwen4-35b-a3b-ud-iq4_xs` | [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html) |
-| 11-05-2026 | `omnicoder-9b@q6_k` | [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html) |
-| 10-05-2026 | `gpt-5.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html) |
-| 10-05-2026 | `nemotron-3-super-free` | [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html) |
-| 10-05-2026 | `glm-4.5-air` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html) |
-| 10-05-2026 | `kimi-k2.6` | [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html) |
-| 10-05-2026 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html) |
-| 10-05-2026 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html) |
+<details>
+<summary><code>deepseek-v4.1-flash</code></summary>
 
-### iphone
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html)
+- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html)
+- **05-12-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html)
 
-| Дата | Модель | Результат |
-|---|---|---|
-| 06-12-2026 | `glm-5.3-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html) |
-| 06-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html) |
+</details>
+
+<details>
+<summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
+
+- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
+
+</details>
+
+<details>
+<summary><code>hy4-flash</code></summary>
+
+- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html)
+
+</details>
+
+<details>
+<summary><code>qwen3.6-35b-a3b-q8_0</code></summary>
+
+- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>claude-opus-4.8</code></summary>
+
+- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>omnicoder-9b@q6_k</code></summary>
+
+- **11-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html)
+- **11-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>nemotron-3-super-free</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>minimax-m2.5</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>kimi-k2.6</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>grok-4.3</code></summary>
+
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>gpt-5.5</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html)
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>glm-4.5-air</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>gemini-3.1-flash-lite</code></summary>
+
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>deepseek-v4-flash</code></summary>
+
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>qwen3.5-flash</code></summary>
+
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html)
+
+</details>
+
+<details>
+<summary><code>gpt-oss-120b</code></summary>
+
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html)
+
+</details>
 
 ## Промпты
 
-В промптах модель сама определяет свой идентификатор по метаданным текущего запуска, использует соответствующее имя папки и указывает дату запуска в формате `DD-MM-YYYY`. Если точный идентификатор или дата недоступны, она должна уточнить их у оператора, а не угадывать.
+Модель автоматически определяет свой идентификатор из метаданных запуска. Новые результаты добавляются списком внутри свернутого по умолчанию блока модели. Дата — `DD-MM-YYYY`; сортировать нужно хронологически, от новых к старым.
 
-### SVG: растущее растение
+### Living Glass Aquarium — аквариум на Three.js
 
-```text
-Build a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to simulate a plant growing: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly forever.
+<details>
+<summary>Показать полный текст промпта</summary>
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `svg/index.html`. Do not ask the operator to replace a placeholder. Keep all HTML, CSS, JavaScript, and SVG in that one file. Do not create separate prompt, report, asset, or build files.
+````text
+# Prompt: Living Glass Aquarium — A Detailed Procedural Three.js Experience
 
-Update the SVG table in the root `README.md` in the same change. Add a new row with the run date in `DD-MM-YYYY` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
+## Integration with the benchmark repository
 
-When finished, report the paths to the result file and the updated README.
-```
+This benchmark replaces the previous plant-animation prompt. Save the aquarium at `aquarium/index.html` inside the model's folder. Keep existing plant-animation results in the README as archived results; add the aquarium as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
+
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
+
+Save the finished project as `aquarium/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `Аквариум`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+
+## Goal
+
+Create a beautiful, interactive 3D aquarium in **one complete HTML file**, using **Three.js** for all 3D rendering. Build a miniature underwater world with convincing glass, visibly refracting water, delicate lighting, four individually designed fish, a working bubble filter, a pebble bed, a miniature castle, four distinct aquatic plants, one walking crab, and two crawling snails.
+
+The result should feel like a carefully composed aquarium filmed with a cinematic camera: clear water, rich natural colors, detailed creatures, and continuous gentle movement. It must remain impressive both as a wide composition and when the viewer zooms in.
+
+This is an artistic mixed-species aquarium. Preserve the specified freshwater and marine characters together as a deliberate visual choice.
+
+**Implement the stages below in order.** Develop and inspect each model separately before integrating its behavior into the scene. Complete every stage; do not stop after making a tank and a few placeholder fish. The final deliverable is the working HTML implementation, not a plan or pseudocode.
+
+## Exact Scene Inventory
+
+| Object | Required quantity | Identity |
+|---|---:|---|
+| Glass aquarium | 1 | Rectangular, open top, visible wall thickness |
+| Water body | 1 | Animated surface, visible refraction, moving caustics |
+| Internal bubble filter | 1 | Black sponge filter with an airlift outlet and airline tube |
+| Fish | Exactly 4 | One fancy guppy, one clownfish, one freshwater angelfish, one betta |
+| Aquatic plants | Exactly 4 rooted specimens/clusters | Vallisneria, Anubias, Java fern, Cabomba |
+| Castle | 1 | Detailed weathered aquarium ornament |
+| Crab | Exactly 1 | Articulated, actively walking across the bottom |
+| Snails | Exactly 2 | One on the bottom, one attached to the inside of the front glass |
+| Pebbles | A dense bed | Hundreds of small stones with a few larger accents |
+
+Do not add extra fish, crabs, snails, or additional plant clusters. Each of the four plants may contain multiple leaves or stems belonging to that one rooted specimen.
+
+## Technical Boundaries
+
+- Deliver one HTML file containing the CSS, JavaScript, shader code, and procedural asset generation.
+- Use Three.js and its addons through CDN ES module imports. Pin the core and all addons to the same version; use an import map when needed to resolve addon imports.
+- No downloaded models, image textures, HDR files, videos, sprites, or external asset packs. Generate geometry, surface patterns, and any environment lighting textures at runtime.
+- Organize the code into clear creation functions and update systems even though it lives in one file.
+- Give each fish, plant, crab, snail, and major decoration its own named group and construction function. Sharing utilities is encouraged; replacing different species with recolored copies is not.
+- Use elapsed time and delta time in seconds for all animation. Keep behavior independent of frame rate and clamp large deltas after a hidden tab resumes.
+- Fill the browser viewport, support resizing and touch, and keep the camera outside the tank.
+
+---
+
+## Stage 1 — Construct the Aquarium and Establish the Composition
+
+1. Create the renderer, scene, perspective camera, basic lighting, and orbit controls.
+2. Use a tank approximately **8 units wide × 4 units deep × 5 units high**, with Y as the vertical axis. Place its bottom near Y = 0 and its waterline near Y = 4.55.
+3. Construct five glass panels: front, back, left, right, and bottom. Give them believable thickness, subtle edge tint, small seams, and clean highlights. Keep the top open.
+4. Add a restrained matte-black bottom frame and narrow upper rim. Mount the tank on a simple dark pedestal with a soft contact shadow.
+5. Use a deep navy-to-teal studio background. Keep it calm so the aquarium remains the focal point.
+6. Start with a slightly elevated three-quarter front view that reveals the front, one side, the water surface, and the bottom.
+7. Reserve the back-center for the castle, the back-right for the filter, and separate spaces around them for the four plants. Leave a broad central swimming area and a readable foreground route for the crab and bottom snail.
+
+Use physically based glass shading with low roughness and an appropriate glass IOR around 1.5. Tune transmission, reflections, thickness, and transparency together: the panes must read as glass without hiding the inhabitants behind a milky overlay.
+
+**Stage acceptance:** the empty tank already looks like a real transparent container, with stable edges and reflections from front, side, and elevated viewpoints.
+
+## Stage 2 — Build the Water, Surface Movement, and Optical Refraction
+
+Treat water as a major visual system, not a transparent blue cube.
+
+### Surface movement
+
+- Create a sufficiently subdivided water surface just below the rim.
+- Combine several small waves with different directions, wavelengths, speeds, and phases. Use restrained amplitudes: this is an indoor aquarium, not an ocean.
+- Compute surface normals consistently with the displacement so highlights and refraction respond to the actual wave shapes.
+- Support localized, expanding, fading ripple rings where bubbles reach the surface. Connect their positions and timing to the bubble simulation in Stage 3.
+- Include a thin waterline and a subtle meniscus-like edge along the glass.
+- Keep the water surface contained inside the tank throughout the animation.
+
+### Mandatory refraction and reflections
+
+- Show **visible distortion of submerged objects when viewed through the rippling surface**. Pebble edges, fish silhouettes, and the castle must subtly bend and shift with the changing surface normals.
+- Water should use an IOR near 1.333, distinct from the glass.
+- Combine angle-dependent reflections with transmission: the surface becomes more reflective at grazing angles while remaining clear from above.
+- Add restrained depth-dependent color absorption. Nearby fish retain vivid colors; longer paths through water gain a faint cool tint.
+- Preserve clear visibility through the front and side panes, with subtle view-dependent glass refraction.
+- Implement a suitable transmission/refraction rendering solution, using dedicated scene-color/depth render targets or additional passes if needed. Do not assume that stacking several transparent meshes automatically renders nested glass and water correctly.
+- Prevent recursive feedback when capturing the scene for refraction. Handle screen edges, depth discontinuities, and transparent objects without black holes or unstable outlines.
+- Restrict underwater distortion to the appropriate water/glass surfaces; do not wobble the entire screen or the interface.
+
+### Shared current
+
+Define one gentle spatial current field that can influence bubbles, plant leaves, suspended particles, and trailing fins. Introduce a localized upward flow around the future bubble plume. Different objects should respond according to their stiffness and position rather than swaying with identical sine waves.
+
+**Stage acceptance:** use temporary submerged shapes to verify optical distortion and remove them afterward. Tilting the camera above the water must clearly reveal refraction, surface reflections, and a moving waterline. A static blue tint does not satisfy this stage.
+
+## Stage 3 — Model the Black Filter and Animate Its Bubble Plume
+
+Build a recognizable **black internal sponge filter with aeration**, mounted near the back-right bottom.
+
+### Separate filter model
+
+- A weighted dark base resting on the substrate.
+- A cylindrical or rounded rectangular black sponge body with grooves and a subtle procedural porous surface.
+- A dark vertical airlift tube and a clearly visible outlet.
+- A thin airline hose routed discreetly toward and over the rear rim. The external air pump may remain outside the composition.
+- Small mounting details or suction cups where appropriate.
+
+Keep the filter visible enough to understand where the bubbles originate, while allowing the fish and castle to remain the main visual subjects.
+
+### Bubbles
+
+- Emit a continuous, irregular stream from the actual filter outlet. Start around 10–20 small bubbles per second and tune for elegance and performance.
+- Vary bubble radius, rise speed, release timing, and lateral drift. Use mostly small bubbles with occasional slightly larger ones.
+- Render bubbles as clear forms with bright curved highlights and subtle refraction, not opaque white balls.
+- Let them rise with buoyancy, gentle wobble, and the shared current. Their size may remain nearly constant or expand subtly; do not visibly shrink them on the way up.
+- Give the plume a narrow source and a gently widening upper region.
+- Detect arrival at the animated water surface. Remove each bubble there and trigger a short-lived surface ripple; aggregate nearby arrivals when necessary for performance.
+- Recycle bubble objects or instance data rather than continuously allocating geometry and materials.
+
+**Stage acceptance:** the black device, bubble source, rising plume, and surface disturbance form one visibly connected system.
+
+## Stage 4 — Create the Pebble Bed
+
+- Cover the bottom with a continuous shallow substrate layer and approximately 350–700 instanced pebbles. Avoid a bare plane with a few scattered balls.
+- Generate several rounded, irregular stone shapes and vary their scale, flattening, rotation, and color.
+- Use a balanced palette of warm beige, slate gray, charcoal, muted brown, and occasional pale stones.
+- Slightly slope the bed upward toward the back, with small local height variations around plants and the castle.
+- Add a few larger stones as compositional accents without blocking creature routes.
+- Use rough stone surfaces, subtle procedural mottling, and contact shadows. Pebbles must feel settled rather than suspended.
+- Expose a substrate-height query or equivalent simplified collision surface for the bottom animals. Avoid forcing them to follow every tiny pebble vertex.
+
+**Stage acceptance:** the floor reads as a dense, tactile pebble bed and supports believable contact for the later crab, snails, plants, and castle.
+
+## Stage 5 — Build the Miniature Castle as Its Own Detailed Asset
+
+Create one small, weathered stone castle ornament toward the rear center, slightly offset for a natural composition. Keep it below roughly half the tank height.
+
+Include:
+
+- Two or three towers with different heights, crenellations, and connected walls.
+- A real arched doorway with visible depth and an interior passage, not a black rectangle painted on a solid wall.
+- Small recessed windows, distinct stone courses, worn edges, and a few chips or cracks.
+- A muted gray-beige ceramic/stone appearance with restrained greenish staining near the base.
+- A foundation partly buried in the pebbles and convincing contact shadows.
+
+Build the doorway from geometry that leaves an actual opening. Keep the structure attractive from the side and rear as well as the default camera angle. Supply collision volumes for its solid walls and towers; preserve the doorway as an opening if animals can traverse it.
+
+**Stage acceptance:** the castle is recognizable in the wide shot and holds up under close inspection. It should look like a crafted aquarium ornament rather than several untouched primitives.
+
+## Stage 6 — Develop Four Different Aquatic Plants Separately
+
+Create exactly four rooted specimens, each with its own modeling function, silhouette, leaf structure, material variation, and animation response.
+
+### Plant 1: Vallisneria
+
+- One rear-corner clump of 8–12 long, narrow ribbon leaves.
+- Leaves curve upward and bend softly near their tips; some approach the surface without piercing it.
+- Use bright-to-deep green variation, a visible central crease, and gentle twisting.
+- Animate broad, slow tip motion while keeping the rooted bases fixed.
+
+### Plant 2: Anubias
+
+- One low foreground or midground plant with 6–8 thick oval leaves.
+- Model distinct petioles, a visible rhizome resting above the gravel, broad leaf surfaces, central veins, and slightly curled edges.
+- Use rich dark green with subtle highlights.
+- Give it small, relatively stiff movements rather than long waving motions.
+
+### Plant 3: Java Fern
+
+- One medium-height plant with 7–10 lance-shaped fronds growing from a single anchored base.
+- Give the leaves uneven natural outlines, tapered tips, slight wrinkles, and varied curvature.
+- Use olive and emerald tones.
+- Animate delayed bending along each frond, strongest toward the tips.
+
+### Plant 4: Cabomba
+
+- One bushy rooted cluster of several fine stems with delicate fan-like or feathery leaf whorls.
+- Make its branching structure visibly different from the other three plants.
+- Use fresh light green with darker stems and subtle translucency at thin edges.
+- Let the fine foliage respond more readily to the current, with varied phases along the stems.
+
+Use curved leaf meshes with sufficient subdivisions for deformation. Add believable veins or fine surface patterns procedurally. Leaves must remain attached to their stems; do not rotate each whole plant like a rigid prop. Arrange the four specimens so their silhouettes are individually readable and do not hide the castle entrance or filter.
+
+**Stage acceptance:** all four plant types are distinguishable by shape even without their colors, and each moves differently in the same water current.
+
+## Stage 7 — Develop Fish 1: Fancy Guppy
+
+Create the guppy as a complete independent procedural model before adding autonomous navigation.
+
+- Small, slender, tapered body with a silver-blue base and patches of turquoise or green iridescent coloration.
+- A large triangular fan tail with warm orange-red coloration, dark speckles, subtle rays, and a thin translucent edge.
+- A distinct dorsal fin, paired pectoral fins, underside fins, gill details, a small mouth, and two glossy eyes.
+- A smooth transition from the body through a narrow tail base into the broad tail.
+- Total length around 0.75–0.9 units, with the fan tail contributing visibly to the silhouette.
+
+Rig or procedurally deform the tail so movement travels from its base toward the flexible edge. Animate small pectoral flutters independently.
+
+Personality: lively upper-to-middle-water exploration, short smooth bursts, and brief hovering pauses.
+
+**Stage acceptance:** the guppy looks slim and delicate, with a broad patterned fan tail; it must not resemble a recolored clownfish.
+
+## Stage 8 — Develop Fish 2: Clownfish
+
+- A fuller orange body with a rounded head and a recognizable compact clownfish silhouette.
+- Three irregular white vertical bands with narrow dark borders, wrapped continuously around the body surface.
+- Orange fins with dark edging, a rounded fan tail, and a clearly defined dorsal fin.
+- Paired pectoral fins, underside fins, visible gill lines, a small mouth, and two glossy eyes with restrained highlights.
+- Total length around 0.95–1.1 units.
+
+Create stripes through procedural surface coordinates or shader masks that follow the body. Avoid floating rings, raised white slabs, and disconnected markings.
+
+Animate lateral body and tail movement, pectoral sculling, and subtle breathing at the gills.
+
+Personality: steady mid-water swimming with occasional curious approaches toward the castle and plants.
+
+**Stage acceptance:** the three orange-white-black bands and stockier silhouette make the species immediately recognizable.
+
+## Stage 9 — Develop Fish 3: Freshwater Angelfish
+
+- A tall, laterally compressed silver body with dark vertical bands and a slight pearlescent sheen.
+- Large triangular dorsal and anal fins that form a distinctive high diamond-like silhouette.
+- Two long, fine pelvic-fin filaments with gently trailing tips.
+- A narrow head, small mouth, visible eyes, thin pectoral fins, and a proportionally modest tail.
+- Body length around 0.8–1.0 units, with total height including fins around 1.3–1.6 units.
+
+Give the tall fins visible rays and delicate edge deformation. Animate the pelvic filaments with flowing curves, keeping their attachment points fixed.
+
+Personality: calm gliding, gradual vertical changes, broad turns, and controlled hovering.
+
+**Stage acceptance:** this fish is clearly tall and flat from the front and side; its long fins must remain within the aquarium and avoid decorations.
+
+## Stage 10 — Develop Fish 4: Betta
+
+- An elongated deep-blue or violet body with a brighter turquoise head and subtle procedural scale detail.
+- Large flowing caudal, dorsal, and anal fins with blue-to-magenta or burgundy gradients.
+- Scalloped or softly ruffled fin outlines, visible radial rays, and translucent thin edges.
+- Small paired pectoral fins, gill details, a mouth, and expressive but realistically proportioned eyes.
+- Total length including flowing fins around 1.1–1.3 units.
+
+Use subdivided fin meshes or an equivalent deformation system. Motion should travel through the fin surfaces with phase delay and greater freedom toward the trailing edges. The fins must not behave like rigid triangles rotating at their roots.
+
+Personality: slow, deliberate exploration in the upper-middle region, short hovering intervals, and graceful turns with trailing fin motion.
+
+**Stage acceptance:** the betta is immediately distinct from the guppy's triangular fan tail: its large flowing fins surround much more of the body.
+
+## Stage 11 — Integrate Four Individual Swimming Behaviors
+
+After all four fish models are complete, give each its own motion state, random seed, preferred depth range, speed profile, steering parameters, and animation phase.
+
+- Use smoothly changing targets or wandering steering, with acceleration and turn-rate limits. Do not move fish along identical circles or teleport between waypoints.
+- Orient each fish toward its actual velocity through smooth quaternion interpolation. Apply restrained pitch and slight banking during turns; keep fish upright.
+- Couple swimming effort to body and tail motion. Faster movement increases tail activity; hovering retains small fin movements without constant full-speed tail thrashing.
+- Make body undulation increase toward the tail while keeping the head relatively stable.
+- Use predictive wall avoidance and a final bounds safeguard. Account for the full body, tall fins, long tails, and current animation envelope rather than checking only the center point.
+- Avoid the castle, filter, larger stones, plant bases, and other fish. Use simple collision volumes and separation steering where appropriate.
+- Check travel paths rather than only target locations so fish do not cut straight through the castle.
+- Keep all four fish below the animated water surface and above the substrate.
+- Let their preferred zones overlap naturally. Each should occasionally cross a clear, well-lit part of the composition without moving in lockstep.
+- Do not force fish through the castle doorway unless their full animated shape fits safely.
+
+**Stage acceptance:** all four inhabitants feel independent, remain recognizable while moving, and can swim for several minutes without clipping, jittering, or becoming stuck.
+
+## Stage 12 — Develop and Animate One Bottom-Walking Crab
+
+Construct a detailed crab approximately 0.7–0.9 units wide including its legs.
+
+### Anatomy
+
+- A low rounded carapace with subtle segmentation and a warm reddish-brown shell.
+- Two claws on articulated front arms, each with distinct opening pincers.
+- Eight walking legs, each with multiple visible segments and joints.
+- Two short eyestalks with glossy dark eyes and small mouthpart details.
+- Small asymmetries and procedural shell mottling for natural character.
+
+### Movement
+
+- Give the crab a clear route across the foreground pebbles, occasionally passing near the castle entrance and larger stones.
+- Use predominantly sideways locomotion, with deliberate turns and short pauses.
+- Coordinate alternating leg groups. Feet should plant against the substrate during stance and lift during recovery; the body must not simply slide over cycling legs.
+- Follow the simplified substrate height with small body adjustments and stable ground contact.
+- Occasionally open one claw or make a small exploratory gesture while stopped.
+- Avoid solid decorations, plant bases, the bottom snail, and the tank walls. Do not teleport, float, or bury the legs deeply in the gravel.
+
+**Stage acceptance:** the crab clearly walks on articulated legs and stays easy to observe from the default camera.
+
+## Stage 13 — Develop Two Snails with Different Surface Constraints
+
+Create two separately controlled snail instances. Shared construction utilities are acceptable, but give them different shell patterns and movement paths.
+
+### Snail A: Bottom crawler
+
+- A warm amber-brown, visibly spiral shell with growth bands and convincing three-dimensional coiling.
+- A soft elongated body, a broad muscular foot, a small head, and two fine tentacles.
+- Very slow movement over a visible foreground route, including gentle climbs over suitable small stones.
+- Subtle foot deformation and tentacle exploration. Keep the shell firmly attached to the body as its posture changes.
+- Follow the substrate height and avoid the crab and solid obstacles.
+
+### Snail B: Glass crawler
+
+- A contrasting olive or cream shell with dark stripes or speckles and a clear spiral form.
+- Start on the **inside of the front glass**, in its lower third and offset from the center so the snail does not hide a fish.
+- Place the soft foot against the pane and orient the shell inward into the water. From outside, the viewer should be able to read its attachment through the glass.
+- Crawl extremely slowly along a short vertical or diagonal path. Keep its movement constrained to that pane and below the waterline.
+- Model the contact accurately: no floating gap, penetration through the glass, or drifting away from the pane.
+- Animate small head and tentacle movements even when forward motion is nearly imperceptible.
+
+Scale both snails so they are visible when zoomed in but do not dominate the scene.
+
+**Stage acceptance:** there are exactly two snails: one visibly crawling on the bottom and one visibly attached to and crawling along the inside of the glass.
+
+## Stage 14 — Finish Underwater Lighting and Moving Caustics
+
+- Add a believable aquarium light above the water, with a soft bright key and restrained cool fill. Create attractive reflections without blowing out fish markings.
+- Generate soft shadows and contact shading under the castle, stones, filter, crab, and rooted plants.
+- Add **animated caustic light patterns** across the pebbles and castle, with subtler contributions on suitable submerged surfaces.
+- Derive the caustic motion from the same wave state, or a visually coherent approximation of it, so the light patterns feel caused by the water above.
+- Map caustics onto submerged geometry in world space. Do not use a flat full-screen animated overlay or illuminate dry external objects as if they were underwater.
+- Keep the patterns delicate: slowly concentrating and dispersing light, not bright white noise or flashing stripes.
+- Add a small number of faint suspended particles to reveal depth and current. Keep the water clean rather than cloudy.
+- Use restrained tone mapping and balanced exposure. Maintain saturated fish colors, natural greens, dark readable equipment, and clear glass.
+- If adding bloom or underwater light shafts, keep them subtle and subordinate to clarity and performance.
+
+**Stage acceptance:** water movement, refraction, bubbles, plant motion, and shifting light read as parts of the same underwater environment.
+
+## Stage 15 — Camera, Interaction, and Presentation
+
+- Provide smooth orbit rotation, zoom, and controlled panning through OrbitControls, including touch equivalents.
+- Choose camera-distance, target, and angle limits that prevent entry into the tank or pedestal. Panning must not bypass those constraints.
+- Include a small unobtrusive overlay with only essential controls: reset view and pause/resume animation.
+- Pausing must freeze the simulation time for all fish, limbs, fins, plants, bubbles, ripples, particles, and caustics while leaving camera inspection available.
+- Keep the default view stationary until the user interacts; avoid compulsory camera spinning.
+- Frame the scene carefully across desktop and narrow screens. The first view should show the complete tank and make the castle, bubble column, varied vegetation, and inhabitants discoverable.
+- Remove temporary model previews, debug helpers, collision outlines, and development controls from the final presentation.
+
+**Stage acceptance:** the experience is ready to open, explore, pause, inspect closely, and capture in a screenshot without UI clutter.
+
+## Stage 16 — Performance and Final Visual Verification
+
+Aim for smooth interactive rendering, ideally around 60 fps on a capable laptop, without treating a frame-rate target as permission to remove required features.
+
+- Instance pebbles and suitable repeated details; share geometries and materials where it preserves visual variety.
+- Pool bubbles and particles. Avoid creating objects, geometry, or materials in the animation loop.
+- Cap device pixel ratio and scale expensive render targets to an appropriate resolution.
+- Keep transparent overdraw, transmission passes, shadow maps, and post-processing under control.
+- If quality needs to adapt, reduce particle density, shadow resolution, and optical render-target resolution before simplifying the required creatures or removing refraction.
+- Handle resize updates for the camera, renderer, and all render targets.
+- Check imports, shader compilation, and the browser console. Deliver no missing assets, unimplemented functions, or runtime errors.
+
+Inspect the finished scene from the default view, both sides, and above the water. Run it long enough to observe complete behavior cycles.
+
+### Final acceptance checklist
+
+- [ ] One coherent, polished glass aquarium, entirely rendered with Three.js.
+- [ ] One self-contained HTML implementation, with only Three.js/addon CDN imports as external dependencies.
+- [ ] Clear, animated water with visible refraction, angle-dependent reflections, a waterline, and localized bubble ripples.
+- [ ] Moving underwater caustics that complement the water motion.
+- [ ] Exactly four separately modeled, unmistakably different fish: guppy, clownfish, angelfish, and betta.
+- [ ] Distinct body shapes, surface patterns, fin construction, and swimming personalities for all four fish.
+- [ ] A visible black internal filter producing a continuous bubble plume from its outlet.
+- [ ] A dense pebble bed and a detailed castle with a real arched opening.
+- [ ] Exactly four distinct rooted aquatic plants with different leaf structures and motion.
+- [ ] Exactly one crab with two claws, eight walking legs, and believable bottom contact.
+- [ ] Exactly two snails, correctly constrained to the bottom and the inside of the front glass respectively.
+- [ ] No fish crossing the glass, surface, substrate, filter, or solid castle walls.
+- [ ] No obvious floating objects, intersecting animal parts, transparency flicker, opaque water, or disappearing creatures during orbiting.
+- [ ] Smooth camera controls, working pause/resume, responsive layout, and a clean console.
+
+## Final Quality Standard
+
+Deliver a complete living aquarium, not an early prototype. Prioritize the combination of convincing water optics, carefully designed individual creatures, detailed miniature scenery, and restrained natural motion. The fish must look like four different species, the plants must look rooted and flexible, and the bottom animals must visibly interact with their surfaces. The final image should be calm, rich, readable, and beautiful enough to serve as the centerpiece of a Three.js graphics demo.
+````
+
+</details>
 
 ### Game: Chrome Dino в low-poly стиле
 
-```text
+<details>
+<summary>Показать полный текст промпта</summary>
+
+````text
 Create a single-file HTML game using Three.js that is a 3D low-poly interpretation of the Google Chrome Dinosaur endless runner. Use a procedurally generated, stylized environment such as a low-poly desert or prehistoric landscape. Build the T-Rex from basic shapes and make it run forward automatically. Let the player jump with the spacebar to avoid low-poly cacti or rocks. Increase the speed as the game progresses and show the score in a corner. Use a vibrant palette and soft lighting, and handle window resizing. Load Three.js from a CDN.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, make a folder slug from the canonical ID: lowercase it, replace spaces and `/` with `-`, and keep only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator for it; do not guess. Create or reuse that model folder and save the result to its `game/index.html`. Do not ask the operator to replace a placeholder. Keep all game HTML, CSS, and JavaScript in that one file. Do not create separate prompt, report, asset, or build files.
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Update the game table in the root `README.md` in the same change. Add a new row with the run date in `DD-MM-YYYY` format, the derived model folder name, and a link to the result at that exact path. Use the actual test date, not the commit date. Sort the table by date descending so the newest result is first. Preserve historical rows; if rerunning a test, add a new dated row instead of replacing its earlier result.
+Save the finished project as `game/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `Chrome Dino`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+````
 
-When finished, report the paths to the result file and the updated README.
-```
+</details>
+
 ### iPhone: домашний экран
 
-```text
+<details>
+<summary>Показать полный текст промпта</summary>
+
+````text
 Create a single-file HTML, CSS, and JavaScript project that recreates a modern iPhone home screen as accurately as possible inside a browser. This must be an interactive simulation, not a static mockup, and it must not access or modify the real computer or its files.
 
 Visual requirements:
@@ -100,30 +560,34 @@ Interactions:
 
 Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. Do not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
 
-Before creating files, determine your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise create a lowercase folder name from the canonical model ID, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing.
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `iphone/index.html` inside that model's folder. In the root `README.md`, add a row to the `iphone` results table with the actual run date in `DD-MM-YYYY` format, the model folder name, and a GitHub Pages result link built from the saved path using the repository's existing URL pattern. Keep older results and sort the table newest first. Do not change other result tables.
+Save the finished project as `iphone/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `iPhone`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+````
 
-Review your code before finishing. Fix obvious bugs and make sure the phone layout, app navigation, lock/unlock flow, Control Center, theme toggle, notifications, and mini game work. Report the result path and README path.
-```
-
+</details>
 
 ### Все три проекта за один запуск
 
-```text
-Complete all three benchmark projects in one run. All three deliverables are required. Build three separate, polished, interactive, responsive HTML projects; do not stop after the first or combine them into one page.
+<details>
+<summary>Показать полный текст промпта</summary>
 
-1. Plant animation: create a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to grow a plant: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly.
-2. Dinosaur runner: create a single-file low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include a restart control and handle window resizing.
-3. iPhone home screen: create a single-file HTML/CSS/JavaScript project that recreates a modern iPhone home screen as accurately as possible in a browser. Draw a realistic phone frame with rounded corners, thin bezels, Dynamic Island, status bar, battery/Wi-Fi/signal icons, and home indicator. Add wallpaper, app icons, dock, widgets, folders, and notification badges. Use CSS-only generic icons; do not use Apple logos, real app logos, or copyrighted icons. Implement app screens, simulated lock/unlock, light/dark mode, a working Control Center, and fake notifications. Show your exact model family/name subtly in Settings/About. Include a playable tap-to-dodge mini game inside the phone with score and restart controls.
+````text
+Complete all three projects in one run. All three are required; create separate, polished, interactive, responsive single-file HTML projects. Do not stop after the first or combine them into one page.
 
-Use fictional labels and synthetic values throughout. Do not inspect, quote, or imitate any real project, repository, source code, brand, service names, configuration, URLs, screenshots, or architecture. Do not include real customer or operational data. Invent the visual design and scenario independently.
+1. Aquarium: first read the full `Living Glass Aquarium` prompt under `## Промпты` in the root `README.md` and implement every stage and acceptance criterion in it. Do not simplify it to a tank with placeholder fish.
+2. Chrome Dino: create a low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include restart and handle window resizing.
+3. iPhone home screen: recreate a modern iPhone home screen in the browser with a realistic frame, Dynamic Island, status icons, wallpaper, app grid, dock, widgets, folders, and notification badges. Use CSS-only generic icons; no Apple logos, real app logos, or copyrighted icons. Implement app screens, simulated lock/unlock, light/dark mode, a working Control Center, fake notifications, and an Arcade app with a playable tap-to-dodge mini game, score, and restart. Show your exact model family/name subtly in Settings/About.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator rather than guessing. Derive this once and use the same model folder for all three projects.
+Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
 
-Save the three complete outputs as `svg/index.html`, `game/index.html`, and `iphone/index.html` inside that model folder. Keep each project's HTML, CSS, and JavaScript in its own file. Do not create support, prompt, report, asset, or build files. The plant and iPhone projects must use no external libraries; Three.js from a CDN is allowed only for the runner. Do not access or modify real device settings or files; all phone interactions are browser simulations.
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder. Derive the model folder once and use it for all outputs. Use the actual run date in `DD-MM-YYYY` format.
 
-Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `DD-MM-YYYY` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
+Save the three projects separately inside the derived model folder as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
 
-When finished, report the three result paths and the updated README path.
-```
+Update the root `README.md` in the same change. Add three dated project items under the model's `<details>` block, each with a link built from the actual saved path using the existing GitHub Pages base URL. Create a model block if needed and leave it collapsed by omitting the `open` attribute. Preserve earlier results, including archived plant-animation entries. Sort model blocks by newest result date and entries within each block by date, newest first; interpret `DD-MM-YYYY` chronologically, not lexicographically. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
+
+Review all three files. Fix obvious bugs and ensure the aquarium animates and its controls work, the runner is playable, and the phone navigation and mini game work. Report the three result paths and the README path.
+````
+
+</details>

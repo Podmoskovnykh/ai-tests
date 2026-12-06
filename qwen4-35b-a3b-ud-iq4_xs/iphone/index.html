@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Nova Phone — Interactive Home Screen Simulation</title>
+<style>
+/* ============ base ============ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 800px at 50% 15%, #262b40 0%, #131520 55%, #0a0b10 100%);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;
+}
+#stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+#hint{font-size:11px;color:#82879c;letter-spacing:.4px;text-align:center;user-select:none;line-height:1.6}
+#hint b{color:#b7bcd0;font-weight:600}
+
+/* ============ phone frame ============ */
+#phone{
+  position:relative;width:414px;height:868px;
+  background:linear-gradient(145deg,#43464f,#16171c 40%,#30323a);
+  border-radius:66px;padding:12px;flex:0 0 auto;
+  box-shadow:0 40px 90px rgba(0,0,0,.65),0 4px 14px rgba(0,0,0,.5),inset 0 0 3px rgba(255,255,255,.25);
+  transform-origin:center center;
+}
+#phone::before{content:"";position:absolute;inset:3px;border-radius:63px;border:1px solid rgba(255,255,255,.09);pointer-events:none;z-index:5}
+.fbtn{position:absolute;background:linear-gradient(90deg,#23242a,#3d3f48);border-radius:3px;cursor:pointer;z-index:5}
+.fbtn:active{filter:brightness(1.5)}
+.btn-power{right:-4px;top:236px;width:5px;height:92px}
+.btn-volup{left:-4px;top:196px;width:5px;height:58px}
+.btn-voldn{left:-4px;top:266px;width:5px;height:58px}
+.btn-mute{left:-4px;top:146px;width:5px;height:30px}
+
+/* ============ screen ============ */
+#screen{
+  position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;
+  --text:#fff;--sub:rgba(255,255,255,.62);--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
+  --sheet:rgba(28,28,34,.92);--accent:#3d8bfd;
+  filter:brightness(var(--bright,1));
+  user-select:none;touch-action:manipulation;
+}
+#screen[data-theme="light"]{
+  --text:#111;--sub:rgba(0,0,0,.55);--card:rgba(255,255,255,.85);--line:rgba(0,0,0,.1);
+  --sheet:rgba(248,248,250,.94);--accent:#0a6cff;
+}
+#wallpaper{position:absolute;inset:0;z-index:0;
+  background:
+   radial-gradient(420px 300px at 18% 8%, rgba(255,120,190,.5), transparent 65%),
+   radial-gradient(500px 380px at 88% 22%, rgba(90,120,255,.45), transparent 65%),
+   radial-gradient(460px 420px at 50% 95%, rgba(40,200,190,.35), transparent 70%),
+   linear-gradient(165deg,#1b1035 0%,#241a4d 40%,#0e1b33 100%);
+}
+#screen[data-theme="light"] #wallpaper{
+  background:
+   radial-gradient(420px 300px at 18% 8%, rgba(255,150,200,.55), transparent 65%),
+   radial-gradient(500px 380px at 88% 22%, rgba(130,160,255,.5), transparent 65%),
+   radial-gradient(460px 420px at 50% 95%, rgba(90,220,210,.4), transparent 70%),
+   linear-gradient(165deg,#c9d4ff 0%,#e8d3f2 45%,#c3ecff 100%);
+}
+
+/* ============ Dynamic Island & status bar ============ */
+#island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:122px;height:34px;
+  background:#000;border-radius:20px;z-index:47;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+.island-cam{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#1d2b45 0%,#05070c 70%);box-shadow:inset 0 0 2px rgba(120,160,255,.5)}
+#island.island-wake .island-cam{background:radial-gradient(circle at 35% 35%,#2a4a7a 0%,#0a1220 70%)}
+#statusbar{position:absolute;top:0;left:0;right:0;height:58px;z-index:46;display:flex;align-items:center;
+  justify-content:space-between;padding:14px 30px 0 34px;color:var(--text);font-weight:600;pointer-events:none}
+.sb-time{font-size:16px;letter-spacing:.3px;width:80px}
+.sb-right{display:flex;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;width:96px;justify-content:flex-end}
+.sig{display:flex;align-items:flex-end;gap:1.5px;height:12px}
+.sig i{width:3px;background:var(--text);border-radius:1px;opacity:.35}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:9px}.sig i:nth-child(4){height:12px}
+.sig i.on{opacity:1}
+.wifi{position:relative;width:17px;height:13px}
+.wifi i{position:absolute;left:50%;transform:translateX(-50%);border:1.8px solid var(--text);border-color:var(--text) transparent transparent transparent;border-radius:50%;opacity:.35}
+.wifi i:nth-child(1){width:5px;height:4px;top:0}
+.wifi i:nth-child(2){width:10px;height:7px;top:0}
+.wifi i:nth-child(3){width:15px;height:10px;top:0}
+.wifi b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:3.5px;height:3.5px;border-radius:50%;background:var(--text)}
+.wifi.on i,.wifi.on b{opacity:1}
+.air{display:none;font-size:12px;line-height:1}
+.batt{position:relative;width:25px;height:12.5px;border:1.5px solid var(--text);border-radius:4px;opacity:.95}
+.batt::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:5px;background:var(--text);border-radius:0 2px 2px 0;opacity:.5}
+.batt-fill{position:absolute;inset:1.5px;width:70%;background:var(--text);border-radius:2px}
+.batt-pct{font-size:12px;font-weight:600;opacity:.9}
+
+/* ============ home screen ============ */
+#home{position:absolute;inset:0;z-index:1;padding:66px 22px 0;display:flex;flex-direction:column}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.widget{height:150px;border-radius:22px;background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--line);padding:14px 16px;cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.widget:active{transform:scale(.97)}
+.w-clock .w-time{font-size:44px;font-weight:300;letter-spacing:1px;line-height:1.05}
+.w-clock .w-date{font-size:13px;color:var(--sub);margin-top:2px}
+.w-clock .w-next{margin-top:14px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:8px}
+.w-clock .w-next b{color:var(--text)}
+.w-weather{background:linear-gradient(170deg,rgba(64,120,220,.75),rgba(40,60,140,.65))}
+.w-weather .w-city{font-size:13px;font-weight:600}
+.w-weather .w-temp{font-size:40px;font-weight:300;margin-top:-2px}
+.w-weather .w-cond{font-size:12px;opacity:.85}
+.w-weather .w-days{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;opacity:.9}
+.w-weather .w-days span{text-align:center;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px;flex:0 0 auto}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cell .lbl{font-size:12px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);max-width:76px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#screen[data-theme="light"] .cell .lbl{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.app{position:relative}
+.badge{position:absolute;top:-5px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e5342a;color:#fff;
+  font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;
+  box-shadow:0 2px 5px rgba(0,0,0,.4);z-index:2}
+.icon{width:60px;height:60px;border-radius:15px;position:relative;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;flex:0 0 auto;overflow:hidden}
+.app:active .icon,.dock-item:active .icon,.folder-item:active .icon{transform:scale(.9);filter:brightness(1.15)}
+.icon>*,.icon::before,.icon::after{pointer-events:none}
+.page-dots{display:flex;gap:7px;justify-content:center;margin-top:auto;margin-bottom:10px}
+.page-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.page-dots i.on{background:#fff}
+.search-pill{align-self:center;font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.32);backdrop-filter:blur(10px);
+  border-radius:16px;padding:7px 16px;margin-bottom:14px;cursor:pointer;border:1px solid rgba(255,255,255,.12)}
+.search-pill:active{transform:scale(.95)}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:rgba(255,255,255,.14);backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);border-radius:30px;padding:12px;margin-bottom:26px;border:1px solid rgba(255,255,255,.1)}
+.dock-item{display:flex;align-items:center;justify-content:center;position:relative}
+#homeIndicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;
+  background:rgba(255,255,255,.85);z-index:32;cursor:pointer;box-shadow:0 0 6px rgba(0,0,0,.3)}
+
+/* ============ CSS-only app icons ============ */
+.i-mail{background:linear-gradient(180deg,#4aa8ff,#1668e8)}
+.i-msg{background:linear-gradient(180deg,#69e06a,#12b212)}
+.i-cal{background:#fff}
+.i-photos{background:#fff}
+.i-camera{background:linear-gradient(180deg,#5a5f6b,#23262e)}
+.i-maps{background:linear-gradient(160deg,#8fd97a,#3fae62 60%,#2f8fb0)}
+.i-notes{background:linear-gradient(180deg,#fffdf5 30%,#ffd83d 30%)}
+.i-weather{background:linear-gradient(180deg,#3f8fe8,#1c4fc0)}
+.i-clock{background:#fff}
+.i-files{background:linear-gradient(180deg,#3aa0ff,#1266d8)}
+.i-store{background:linear-gradient(180deg,#2bc8c8,#0f7fd8)}
+.i-music{background:linear-gradient(180deg,#fc5c7d,#d81b60)}
+.i-arcade{background:linear-gradient(160deg,#3a2f6b,#191033)}
+.i-calc{background:linear-gradient(180deg,#3a3d45,#17181d)}
+.i-settings{background:linear-gradient(180deg,#8e939e,#4c505a)}
+.i-phone{background:linear-gradient(180deg,#5ee065,#0da30d)}
+.i-comet{background:linear-gradient(180deg,#49c6ff,#1a6ff0)}
+.i-flash{background:linear-gradient(180deg,#4a4d57,#23252c)}
+.i-compass{background:#fff}
+.i-ruler{background:linear-gradient(180deg,#ffd873,#f5a623)}
+.i-voice{background:linear-gradient(180deg,#9a6cff,#5f2fd8)}
+.i-folder{background:rgba(200,205,220,.35);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25)}
+/* glyphs */
+.g{position:relative;display:block;width:100%;height:100%}
+.g-folder{display:grid;grid-template-columns:9px 9px;grid-template-rows:9px 9px;gap:3px;place-content:center}
+.g-mail::before{content:"";width:34px;height:24px;background:#fff;border-radius:4px;position:absolute;top:18px;left:13px}
+.g-mail::after{content:"";position:absolute;top:20px;left:16px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:11px solid #9cc4f5;z-index:1}
+.g-msg::before{content:"";width:36px;height:28px;background:#fff;border-radius:12px;position:absolute;top:15px;left:12px}
+.g-msg::after{content:"";position:absolute;top:37px;left:18px;border-top:10px solid #fff;border-left:10px solid transparent}
+.g-cal{width:44px;height:46px;background:#fff;border-radius:6px;overflow:hidden}
+.g-cal::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:#ff3b30}
+.g-cal b{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:26px;font-weight:600;color:#222;font-family:inherit}
+.g-photos::before{content:"";position:absolute;inset:8px;border-radius:50%;
+  background:conic-gradient(#ff5252,#ffb300,#ffee58,#66bb6a,#29b6f6,#7e57c2,#ff5252);
+  -webkit-mask:radial-gradient(circle,transparent 22%,#000 24%);mask:radial-gradient(circle,transparent 22%,#000 24%)}
+.g-camera::before{content:"";width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7c8aa5 0%,#20242e 55%,#0b0d12 100%);box-shadow:0 0 0 4px #14161c,0 0 0 5px #3a3e49}
+.g-maps::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent 44%,rgba(255,255,255,.85) 44%,rgba(255,255,255,.85) 52%,transparent 52%),
+  linear-gradient(0deg,transparent 30%,rgba(255,255,255,.7) 30%,rgba(255,255,255,.7) 36%,transparent 36%)}
+.g-maps::after{content:"";position:absolute;top:14px;left:22px;width:16px;height:16px;background:#ff3b30;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:inset 0 0 0 4px #ffd7d4}
+.g-notes::before{content:"";width:38px;height:3px;background:#c9c29a;border-radius:2px;position:absolute;top:30px;left:11px;box-shadow:0 7px 0 #c9c29a,0 14px 0 #c9c29a}
+.g-weather::before{content:"";position:absolute;top:10px;left:12px;width:18px;height:18px;border-radius:50%;background:#ffd54a;box-shadow:0 0 8px rgba(255,213,74,.8)}
+.g-weather::after{content:"";position:absolute;top:28px;left:14px;width:30px;height:12px;background:#fff;border-radius:8px;box-shadow:8px -5px 0 -2px #fff}
+.g-clock::before{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid #222}
+.g-clock::after{content:"";position:absolute;top:17px;left:29px;width:2.5px;height:14px;background:#222;transform-origin:bottom;transform:rotate(40deg)}
+.g-clock i{position:absolute;top:28px;left:29px;width:11px;height:2.5px;background:#ff3b30;transform-origin:left;transform:rotate(-15deg)}
+.g-files::before{content:"";position:absolute;top:20px;left:10px;width:40px;height:26px;background:#fff;border-radius:3px 6px 6px 6px}
+.g-files::after{content:"";position:absolute;top:14px;left:10px;width:20px;height:9px;background:#fff;border-radius:4px 4px 0 0}
+.g-store::before{content:"";width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #fff;position:absolute;top:17px;left:17px}
+.g-music::before{content:"";position:absolute;top:32px;left:16px;width:12px;height:12px;background:#fff;border-radius:50%;box-shadow:20px -4px 0 #fff}
+.g-music::after{content:"";position:absolute;top:12px;left:26px;width:3px;height:22px;background:#fff;box-shadow:20px -4px 0 #fff}
+.g-music i{position:absolute;top:12px;left:26px;width:23px;height:6px;background:#fff;border-radius:3px 3px 0 0;transform:skewX(-18deg)}
+.g-arcade::before{content:"";position:absolute;top:22px;left:10px;width:40px;height:20px;background:#8f7bff;border-radius:10px}
+.g-arcade::after{content:"";position:absolute;top:16px;left:38px;width:10px;height:10px;background:#ffd54a;border-radius:50%;box-shadow:-20px 8px 0 -2px #ff5c8a,0 0 8px rgba(255,213,74,.7)}
+.g-calc::before{content:"";position:absolute;top:10px;left:12px;width:36px;height:9px;background:#0a0b0e;border-radius:2px;box-shadow:inset 0 0 3px rgba(120,255,170,.35)}
+.g-calc::after{content:"";position:absolute;top:24px;left:12px;width:36px;height:22px;
+  background:radial-gradient(circle,#ff9f0a 2.5px,transparent 3px) 0 0/12px 11px,radial-gradient(circle,#9aa0ac 2.5px,transparent 3px) 0 0/12px 11px}
+.g-settings::before{content:"";position:absolute;inset:12px;border-radius:50%;border:6px dashed #e8eaf0;animation:spin 14s linear infinite}
+.g-settings::after{content:"";position:absolute;inset:24px;border-radius:50%;background:#e8eaf0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.g-phone::before{content:"";position:absolute;top:14px;left:16px;width:28px;height:34px;background:#fff;border-radius:10px 10px 14px 14px;transform:rotate(-8deg)}
+.g-phone::after{content:"";position:absolute;top:10px;left:12px;width:12px;height:12px;background:#fff;border-radius:50%;box-shadow:26px 30px 0 #fff}
+.g-comet::before{content:"";position:absolute;inset:10px;border-radius:50%;border:3.5px solid #fff}
+.g-comet::after{content:"";position:absolute;top:19px;left:19px;width:0;height:0;border-left:11px solid transparent;border-bottom:16px solid #fff;transform:rotate(45deg)}
+.g-flash::before{content:"";position:absolute;top:12px;left:24px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:18px solid #ffd54a}
+.g-flash::after{content:"";position:absolute;top:28px;left:20px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:20px solid #ffd54a}
+.g-compass::before{content:"";position:absolute;inset:9px;border-radius:50%;border:3px solid #888}
+.g-compass::after{content:"";position:absolute;top:16px;left:26px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:15px solid #ff3b30;transform:rotate(35deg)}
+.g-ruler::before{content:"";position:absolute;top:22px;left:8px;width:44px;height:16px;background:#fff;border-radius:3px;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 7px);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 7px)}
+.g-voice::before{content:"";position:absolute;top:14px;left:25px;width:10px;height:20px;background:#fff;border-radius:5px}
+.g-voice::after{content:"";position:absolute;top:26px;left:20px;width:20px;height:14px;border:3px solid #fff;border-top:none;border-radius:0 0 12px 12px}
+.g-folder i{border-radius:3px}
+/* ============ app layer & screens ============ */
+#appLayer{position:absolute;inset:0;z-index:10;pointer-events:none}
+.app-screen{position:absolute;inset:0;background:var(--sheet);color:var(--text);display:flex;flex-direction:column;
+  pointer-events:auto;transform:scale(.85) translateY(30px);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.25,1),opacity .22s;border-radius:54px}
+.app-screen.show{transform:none;opacity:1}
+.app-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:62px 18px 10px;border-bottom:1px solid var(--line)}
+.app-head h2{font-size:20px;font-weight:700;flex:1}
+.home-btn{border:none;background:var(--card);color:var(--accent);font-size:13px;font-weight:600;padding:7px 12px;border-radius:16px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.home-btn:active{transform:scale(.93)}
+.home-btn::before{content:"";width:10px;height:10px;border:2px solid currentColor;border-top:none;border-left:none;transform:rotate(45deg) translateY(-2px);border-radius:1px}
+.app-body{flex:1;overflow-y:auto;padding:14px 18px 30px;scrollbar-width:none}
+.app-body::-webkit-scrollbar{display:none}
+.app-title-only .app-head h2{font-size:28px}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-radius:14px;margin-bottom:10px;cursor:pointer;border:1px solid var(--line)}
+.list-row:active{transform:scale(.98)}
+.list-row .lr-main{flex:1;min-width:0}
+.list-row .lr-title{font-size:14px;font-weight:600}
+.list-row .lr-sub{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill-btn{border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;padding:8px 16px;border-radius:18px;cursor:pointer}
+.pill-btn:active{transform:scale(.93);filter:brightness(1.15)}
+.pill-btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.section-title{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin:16px 4px 8px}
+/* toggles */
+.tgl{width:50px;height:30px;border-radius:15px;background:rgba(120,120,128,.35);position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:left .2s}
+.tgl.on{background:#34c759}
+.tgl.on::after{left:22px}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:rgba(120,120,128,.4);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.slider::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+/* calculator */
+.calc-disp{background:#0d0e12;border-radius:16px;color:#fff;font-size:52px;font-weight:300;text-align:right;padding:20px 18px 12px;margin-bottom:14px;min-height:92px;overflow:hidden;white-space:nowrap}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ckey{height:66px;border-radius:50%;border:none;font-size:24px;font-weight:500;background:#2c2d33;color:#fff;cursor:pointer}
+.ckey:active{filter:brightness(1.6)}
+.ckey.op{background:#ff9f0a}
+.ckey.fn{background:#9da2ad;color:#000}
+.ckey.zero{grid-column:span 2;border-radius:33px}
+/* messages */
+.chat-wrap{display:flex;flex-direction:column;height:100%}
+.chat-log{flex:1;overflow-y:auto;padding:6px 2px 10px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:75%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.35;word-wrap:break-word}
+.bub.them{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.bub.me{background:linear-gradient(180deg,#3d8bfd,#1668e8);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.chat-input{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:18px;padding:9px 14px;font-size:14px;outline:none}
+/* clock app */
+.big-time{font-size:64px;font-weight:200;text-align:center;letter-spacing:2px;margin:18px 0 2px}
+.big-date{text-align:center;color:var(--sub);font-size:14px;margin-bottom:22px}
+.stop-display{font-size:44px;font-weight:300;text-align:center;font-variant-numeric:tabular-nums;background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
+.row-btns{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+/* weather */
+.wx-hero{text-align:center;padding:26px 0 10px}
+.wx-hero .t{font-size:76px;font-weight:200;line-height:1}
+.wx-hero .c{font-size:15px;color:var(--sub)}
+.wx-tabs{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.wx-tab{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;padding:6px 14px;border-radius:14px;cursor:pointer}
+.wx-tab.on{background:var(--accent);color:#fff;border-color:transparent}
+.wx-hour{display:flex;gap:14px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.wx-hour::-webkit-scrollbar{display:none}
+.wx-h{flex:0 0 auto;text-align:center;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.wx-h b{display:block;font-size:16px;margin-top:6px}
+.wx-day{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:14px}
+/* music */
+.mv-art{width:210px;height:210px;border-radius:20px;margin:16px auto 14px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.mv-title{text-align:center;font-size:18px;font-weight:700}
+.mv-artist{text-align:center;color:var(--sub);font-size:14px;margin:2px 0 14px}
+.mv-bar{height:5px;border-radius:3px;background:rgba(120,120,128,.35);margin:0 8px;cursor:pointer;position:relative}
+.mv-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent);width:0%}
+.mv-times{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin:6px 10px 14px}
+.mv-ctrl{display:flex;align-items:center;justify-content:center;gap:34px}
+.mbtn{border:none;background:none;color:var(--text);font-size:26px;cursor:pointer;line-height:1}
+.mbtn:active{transform:scale(.85)}
+.mbtn.play{width:64px;height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:22px}
+/* photos */
+.ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph-thumb{aspect-ratio:1;border-radius:12px;cursor:pointer;border:1px solid var(--line)}
+.ph-thumb:active{transform:scale(.94)}
+.ph-view{position:absolute;inset:0;display:none}
+.ph-view.open{display:flex;flex-direction:column;background:#000;z-index:5}
+.ph-view .big{flex:1;margin:58px 12px 12px;border-radius:16px}
+/* camera */
+.cam-view{flex:1;margin:8px 12px;border-radius:18px;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#12224a,#0c3b52 40%,#123f2e 75%,#0a1030);background-size:300% 300%;animation:camdrift 9s ease-in-out infinite}
+@keyframes camdrift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.cam-view::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 68% 30%,rgba(255,240,200,.25),transparent 40%)}
+.cam-ctrl{display:flex;align-items:center;justify-content:center;gap:40px;padding:16px 0 10px}
+.shutter{width:70px;height:70px;border-radius:50%;background:#fff;border:5px solid #2c2d33;cursor:pointer}
+.shutter:active{transform:scale(.9)}
+.flash-effect{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6;border-radius:54px}
+.flash-effect.go{animation:flashy .45s ease-out}
+@keyframes flashy{0%{opacity:.95}100%{opacity:0}}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font-size:17px}
+.cal-nav{border:1px solid var(--line);background:var(--card);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px}
+.cal-grid .dow{color:var(--sub);font-weight:700;padding:6px 0}
+.cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:13px}
+.cal-cell:hover{background:var(--card)}
+.cal-cell.today{background:#ff3b30;color:#fff;font-weight:700}
+.cal-cell.sel{outline:2px solid var(--accent)}
+/* settings */
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:default}
+.set-row:last-child{border-bottom:none}
+.set-row .s-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex:0 0 auto}
+.set-row .s-main{flex:1}
+.set-row .s-title{font-size:14px;font-weight:600}
+.set-row .s-sub{font-size:12px;color:var(--sub)}
+.set-slider{padding:12px 14px;border-bottom:1px solid var(--line)}
+.about-model{margin-top:6px;text-align:center;font-size:11px;color:var(--sub);line-height:1.7}
+.about-model code{font-size:11px;color:var(--accent)}
+/* files / store / maps / phone */
+.file-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+.store-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.map-box{position:relative;height:430px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(0deg,rgba(0,0,0,.06),rgba(0,0,0,.06)),
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(150,170,190,.5) 46px 50px),
+  repeating-linear-gradient(90deg,transparent 0 60px,rgba(150,170,190,.5) 60px 64px),
+  linear-gradient(140deg,#cfe3c8,#bcd7e8)}
+.map-road{position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.map-pin{position:absolute;top:44%;left:47%;width:26px;height:26px;background:#ff3b30;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:inset 0 0 0 6px #ffd7d4,0 6px 10px rgba(0,0,0,.35)}
+.map-ctl{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.map-ctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--text);font-size:18px;cursor:pointer}
+.dial-display{background:#0d0e12;border-radius:14px;color:#7dffb0;font-size:26px;text-align:center;padding:16px;margin-bottom:12px;letter-spacing:2px;min-height:60px;font-variant-numeric:tabular-nums}
+.dial-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:280px;margin:0 auto}
+.dkey{height:62px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dkey small{font-size:8px;color:var(--sub);letter-spacing:1px}
+.dkey:active{background:var(--accent);color:#fff}
+.call-screen{position:absolute;inset:0;z-index:6;background:linear-gradient(180deg,#101828,#0a0f1c);border-radius:54px;display:none;flex-direction:column;align-items:center;padding-top:130px;color:#fff}
+.call-screen.open{display:flex}
+.call-av{width:96px;height:96px;border-radius:50%;background:linear-gradient(140deg,#49c6ff,#7e57c2);display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:18px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.call-end{margin-top:auto;margin-bottom:60px;width:64px;height:64px;border-radius:50%;background:#ff3b30;border:none;color:#fff;font-size:24px;cursor:pointer}
+/* folder overlay */
+#folderLayer{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+  background:rgba(10,10,15,.45);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+#folderLayer.open{display:flex}
+.folder-panel{background:rgba(60,60,72,.55);border-radius:30px;padding:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 26px;border:1px solid rgba(255,255,255,.12)}
+.folder-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.folder-item .lbl{font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.folder-name{color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+/* ============ control center ============ */
+#ccLayer{position:absolute;inset:0;z-index:40;display:none}
+#ccLayer.open{display:block}
+.cc-scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.cc-panel{position:absolute;top:0;left:0;right:0;padding:64px 22px 30px;border-radius:0 0 40px 40px;
+  background:rgba(40,40,48,.72);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+  transform:translateY(-105%);transition:transform .3s cubic-bezier(.2,.8,.25,1);border-bottom:1px solid rgba(255,255,255,.12)}
+#ccLayer.open .cc-panel{transform:none}
+.cc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cc-tile{aspect-ratio:1;border-radius:50%;background:rgba(120,120,132,.45);display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;color:#fff;position:relative;border:1px solid rgba(255,255,255,.08)}
+.cc-tile:active{transform:scale(.92)}
+.cc-tile.on{background:#3d8bfd}
+.cc-tile.on.green{background:#34c759}
+.cc-tile .ct-lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(255,255,255,.75);white-space:nowrap}
+.cc-sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
+.cc-slider-tile{height:130px;border-radius:22px;background:rgba(120,120,132,.45);position:relative;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.08)}
+.cc-slider-fill{position:absolute;left:0;right:0;bottom:0;background:#fff;transition:height .1s}
+.cc-slider-tile .ct-ic{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#3a3a44;font-size:16px;z-index:1;mix-blend-mode:difference}
+.cc-music{margin-top:14px;border-radius:22px;background:rgba(120,120,132,.45);padding:14px 16px;display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.08)}
+.cc-music .cm-art{width:42px;height:42px;border-radius:10px;background:linear-gradient(140deg,#fc5c7d,#7e57c2)}
+.cc-music .cm-t{flex:1;font-size:13px;color:#fff}
+.cc-music .cm-s{font-size:11px;color:rgba(255,255,255,.6)}
+.cc-music button{border:none;background:none;color:#fff;font-size:20px;cursor:pointer}
+.cc-music button:active{transform:scale(.85)}
+.cc-close-hint{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.55)}
+/* ============ lock screen ============ */
+#lockLayer{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;border-radius:54px;
+  background:
+   radial-gradient(420px 300px at 20% 12%, rgba(255,120,190,.4), transparent 65%),
+   radial-gradient(500px 380px at 85% 25%, rgba(90,120,255,.4), transparent 65%),
+   linear-gradient(170deg,#150d2e 0%,#1d1440 45%,#0a1428 100%)}
+#lockLayer.open{display:flex}
+.lock-time{font-size:82px;font-weight:200;margin-top:96px;letter-spacing:2px;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.lock-date{font-size:16px;opacity:.85;margin-top:-6px}
+.lock-notifs{width:100%;margin-top:34px;padding:0 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1}
+.lock-note{background:rgba(255,255,255,.14);backdrop-filter:blur(18px);border-radius:18px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.lock-note:active{transform:scale(.98)}
+.lock-note .ln-t{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+.lock-note .ln-t span{font-weight:400;font-size:11px;opacity:.7}
+.lock-note .ln-b{font-size:12.5px;opacity:.9;margin-top:3px;line-height:1.35}
+.lock-swipe{margin-bottom:34px;text-align:center;font-size:13px;opacity:.85;cursor:pointer;animation:bob 1.8s ease-in-out infinite}
+.lock-swipe .chev{font-size:20px;display:block;margin-bottom:2px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.lock-unlocking{animation:lockup .45s ease-in forwards}
+@keyframes lockup{to{transform:translateY(-100%);opacity:.2}}
+/* ============ banner / toast / hud ============ */
+#banner{position:absolute;top:14px;left:12px;right:12px;z-index:44;pointer-events:none}
+.notif{pointer-events:auto;background:rgba(50,50,60,.82);backdrop-filter:blur(24px);border-radius:20px;padding:12px 14px;
+  border:1px solid rgba(255,255,255,.14);display:flex;gap:12px;align-items:center;cursor:pointer;margin-bottom:8px;
+  transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.notif.show{transform:none}
+.notif.hide{transform:translateY(-130%);opacity:0}
+.notif .n-ic{width:38px;height:38px;flex:0 0 auto}
+.notif .n-ic .g{transform:scale(.6)}
+.notif .n-main{flex:1;min-width:0}
+.notif .n-t{font-size:13px;font-weight:700;color:#fff;display:flex;justify-content:space-between}
+.notif .n-t span{font-weight:400;font-size:11px;color:rgba(255,255,255,.6)}
+.notif .n-b{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px;line-height:1.35}
+.notif .n-x{border:none;background:rgba(255,255,255,.15);color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px;flex:0 0 auto}
+#toast{position:absolute;bottom:64px;left:50%;transform:translateX(-50%) translateY(20px);z-index:60;background:rgba(30,30,38,.92);
+  color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:20px;opacity:0;transition:all .25s;pointer-events:none;
+  border:1px solid rgba(255,255,255,.14);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#hud{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:55;width:220px;background:rgba(20,20,26,.85);
+  backdrop-filter:blur(20px);border-radius:20px;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s;border:1px solid rgba(255,255,255,.12)}
+#hud.show{opacity:1}
+#hud .hud-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:10px}
+#hud .hud-bar i{display:block;height:100%;background:#fff;border-radius:4px}
+#hud .hud-lbl{font-size:12px;color:rgba(255,255,255,.8);text-align:center;font-weight:600}
+/* ============ arcade game ============ */
+.game-wrap{display:flex;flex-direction:column;height:100%}
+.game-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:600}
+.game-hud .g-score b{color:var(--accent);font-size:20px}
+#gameCanvas{width:100%;flex:1;border-radius:18px;background:linear-gradient(180deg,#141a33,#0b0f22);cursor:pointer;touch-action:none;display:block}
+.game-over{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(5,6,12,.72);backdrop-filter:blur(8px);border-radius:54px}
+.game-over.open{display:flex}
+.go-card{background:var(--sheet);border:1px solid var(--line);border-radius:24px;padding:28px 34px;text-align:center;color:var(--text)}
+.go-card h3{font-size:22px;margin-bottom:8px}
+.go-card .go-score{font-size:40px;font-weight:800;color:var(--accent)}
+.go-card .go-best{font-size:13px;color:var(--sub);margin:6px 0 18px}
+/* flashlight active glow */
+#screen.flash-on #wallpaper::after{content:"";position:absolute;inset:0;background:radial-gradient(300px 220px at 50% 0%,rgba(255,250,220,.35),transparent 70%);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <div class="fbtn btn-mute" id="btnMute"></div>
+    <div class="fbtn btn-volup" id="btnVolUp"></div>
+    <div class="fbtn btn-voldn" id="btnVolDn"></div>
+    <div class="fbtn btn-power" id="btnPower"></div>
+    <div id="screen" data-theme="dark">
+      <div id="wallpaper"></div>
+      <div id="island"><span class="island-cam"></span></div>
+      <div id="statusbar">
+        <div class="sb-time" id="sbTime">9:41</div>
+        <div class="sb-right" id="sbRight" title="Open Control Center">
+          <span class="air" id="airIcon">▲</span>
+          <div class="sig on" id="sigIcon"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="wifi on" id="wifiIcon"><i></i><i></i><i></i><b></b></div>
+          <div class="batt"><div class="batt-fill" id="battFill"></div></div>
+          <span class="batt-pct" id="battPct">82%</span>
+        </div>
+      </div>
+      <div id="home">
+        <div class="widgets">
+          <div class="widget w-clock" id="widgetClock"></div>
+          <div class="widget w-weather" id="widgetWeather"></div>
+        </div>
+        <div class="grid" id="appGrid"></div>
+        <div class="page-dots"><i class="on"></i><i></i><i></i></div>
+        <div class="search-pill" id="searchPill">Search</div>
+        <div class="dock" id="dock"></div>
+      </div>
+      <div id="homeIndicator"></div>
+      <div id="appLayer"></div>
+      <div id="folderLayer"></div>
+      <div id="ccLayer"></div>
+      <div id="lockLayer"></div>
+      <div id="banner"></div>
+      <div id="hud"></div>
+      <div id="toast"></div>
+    </div>
+  </div>
+  <div id="hint">
+    <b>Power</b> button locks/unlocks · tap <b>status icons</b> for Control Center · <b>Esc</b> / home bar returns home · <b>↑ / Space</b> play Arcade
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= runtime model identity (from launch metadata) ================= */
+const MODEL = {
+  family: 'Qwen4 35B A3B',
+  id: 'qwen4-35b-a3b-ud-iq4_xs'
+};
+
+/* ================= simulated persistence (localStorage only) ================= */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('nova.'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('nova.'+k, JSON.stringify(v)); }catch(e){} }
+};
+let S = store.get('state', { theme:'dark', bright:1, vol:70, wifi:true, bt:true, air:false, flash:false, muted:false });
+let NOTIFS_LEFT = store.get('notifsLeft', 3);
+let notes = store.get('notes', [
+  { t:'Grocery run', b:'Oat milk, rye bread, cold brew beans, clementines.' },
+  { t:'App ideas', b:'Tiny planet keeper game.\nCozy train builder.\nMoss garden diorama.' }
+]);
+let chat = store.get('chat', [
+  { me:false, t:'Hey! Did you try the new Arcade dodge game?' },
+  { me:true, t:'Yes — got to 42 points before a spike got me.' },
+  { me:false, t:'Beating that is my whole personality now 😤' }
+]);
+let photos = store.get('photos', null);
+if(!photos){
+  photos = [];
+  const hues = [[210,300],[160,200],[20,50],[280,320],[100,150],[340,20]];
+  for(let i=0;i<6;i++) photos.push(`linear-gradient(${140+i*25}deg,hsl(${hues[i][0]},75%,60%),hsl(${hues[i][1]},70%,45%))`);
+  store.set('photos', photos);
+}
+function saveState(){ store.set('state', S); }
+const $ = s => document.querySelector(s);
+const screenEl = $('#screen');
+
+/* ================= toast / hud feedback ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+let hudTimer = null;
+function hud(label, pct){
+  const h = $('#hud');
+  h.innerHTML = `<div class="hud-lbl">${label}</div><div class="hud-bar"><i style="width:${pct}%"></i></div>`;
+  h.classList.add('show'); clearTimeout(hudTimer); hudTimer = setTimeout(()=>h.classList.remove('show'), 1200);
+}
+
+/* ================= viewport scaling (keeps phone proportions) ================= */
+const phoneEl = $('#phone');
+function fit(){
+  const s = Math.min((window.innerWidth-16)/414, (window.innerHeight-56)/868, 1.12);
+  phoneEl.style.transform = `scale(${Math.max(s, .35)})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ================= theme / brightness / toggles ================= */
+function applyState(){
+  screenEl.dataset.theme = S.theme;
+  screenEl.style.setProperty('--bright', S.bright);
+  screenEl.classList.toggle('flash-on', S.flash);
+  $('#wifiIcon').classList.toggle('on', S.wifi && !S.air);
+  const sig = $('#sigIcon');
+  sig.classList.toggle('on', !S.air);
+  sig.querySelectorAll('i').forEach((b,i)=> b.classList.toggle('on', !S.air && i<3));
+  $('#airIcon').style.display = S.air ? 'inline' : 'none';
+  $('#battFill').style.width = '82%';
+  $('#battPct').textContent = '82%';
+  saveState();
+}
+
+/* ================= clock / status bar / widgets ================= */
+function two(n){ return String(n).padStart(2,'0'); }
+function timeStr(d){ let h=d.getHours()%12||12; return h+':'+two(d.getMinutes()); }
+function tickClock(){
+  const d = new Date();
+  $('#sbTime').textContent = timeStr(d);
+  const wt = $('#widgetClock');
+  if(wt && !document.querySelector('#appLayer .app-screen')){
+    wt.innerHTML = `<div class="w-time">${timeStr(d)}</div>
+      <div class="w-date">${d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</div>
+      <div class="w-next">Next: <b>Stand-up sync</b> · 15:30</div>`;
+  }
+  const lt = $('#lockTime'); if(lt) lt.textContent = timeStr(d);
+  const appClock = $('#liveClock'); if(appClock){
+    appClock.textContent = timeStr(d)+':'+two(d.getSeconds());
+  }
+}
+setInterval(tickClock, 1000);
+
+/* ================= home screen build ================= */
+const APPS = {
+  mail:{name:'Mail',icon:'i-mail'}, calendar:{name:'Calendar',icon:'i-cal'},
+  photos:{name:'Photos',icon:'i-photos'}, camera:{name:'Camera',icon:'i-camera'},
+  maps:{name:'Maps',icon:'i-maps'}, notes:{name:'Notes',icon:'i-notes'},
+  weather:{name:'Weather',icon:'i-weather'}, clock:{name:'Clock',icon:'i-clock'},
+  files:{name:'Files',icon:'i-files'}, store:{name:'Store',icon:'i-store'},
+  music:{name:'Music',icon:'i-music'}, arcade:{name:'Arcade',icon:'i-arcade'},
+  calculator:{name:'Calculator',icon:'i-calc'},
+  phone:{name:'Phone',icon:'i-phone'}, messages:{name:'Messages',icon:'i-msg'},
+  comet:{name:'Comet',icon:'i-comet'}, settings:{name:'Settings',icon:'i-settings'},
+  flashlight:{name:'Flashlight',icon:'i-flash'}, compass:{name:'Compass',icon:'i-compass'},
+  ruler:{name:'Ruler',icon:'i-ruler'}, voice:{name:'Voice',icon:'i-voice'}
+};
+const GRID_APPS = ['mail','calendar','photos','camera','maps','notes','weather','clock','files','store','music','arcade','calculator'];
+const FOLDER_APPS = ['flashlight','compass','ruler','voice'];
+const DOCK_APPS = ['phone','messages','comet','settings'];
+const FOLDER = { name:'Utils', apps:['calculator','flashlight','compass','ruler','voice','clock'] };
+
+function iconHTML(id, extra=''){
+  const a = APPS[id];
+  const d = new Date();
+  const calNum = id==='calendar' ? `<b>${d.getDate()}</b>` : '';
+  const clockHand = id==='clock' ? '<i></i>' : (id==='music' ? '<i></i>' : '');
+  return `<div class="icon ${a.icon} ${extra}"><span class="g g-${id==='calculator'?'calc':id==='messages'?'msg':id}">${calNum}${clockHand}</span></div>`;
+}
+function badgeFor(id){
+  if(id==='mail') return NOTIFS_LEFT>0 ? NOTIFS_LEFT : 0;
+  if(id==='messages') return chat.filter(m=>!m.seen).length ? 1 : 0;
+  if(id==='store') return 1;
+  return 0;
+}
+function cellHTML(id){
+  const b = badgeFor(id);
+  return `<div class="cell"><div class="app" data-app="${id}" role="button" tabindex="0" aria-label="${APPS[id].name}">
+    ${iconHTML(id)}${b?`<div class="badge">${b}</div>`:''}</div><div class="lbl">${APPS[id].name}</div></div>`;
+}
+function buildHome(){
+  $('#appGrid').innerHTML = GRID_APPS.map(cellHTML).join('') +
+    `<div class="cell"><div class="app" data-folder="1" role="button" tabindex="0">
+      <div class="icon i-folder"><span class="g g-folder"><i style="background:#ff6b6b"></i><i style="background:#4dabff"></i><i style="background:#ffd43b"></i><i style="background:#69db7c"></i></span></div></div>
+      <div class="lbl">${FOLDER.name}</div></div>`;
+  $('#dock').innerHTML = DOCK_APPS.map(id=>{
+    const b = badgeFor(id);
+    return `<div class="dock-item"><div class="app" data-app="${id}" role="button" tabindex="0">${iconHTML(id)}${b?`<div class="badge">${b}</div>`:''}</div></div>`;
+  }).join('');
+  $('#widgetWeather').innerHTML = `
+    <div class="w-city">Port Lumen</div><div class="w-temp">18°</div><div class="w-cond">Light rain later</div>
+    <div class="w-days"><span>Mon<br>19°</span><span>Tue<br>21°</span><span>Wed<br>16°</span><span>Thu<br>18°</span></div>`;
+  tickClock();
+}
+/* ================= app framework ================= */
+let currentApp = null;
+function shellHTML(title, bodyCls=''){
+  return `<div class="app-head"><button class="home-btn">Home</button><h2>${title}</h2><span style="width:60px"></span></div>
+    <div class="app-body ${bodyCls}"></div>`;
+}
+function openApp(id){
+  if(!APPS[id]){ toast('App unavailable'); return; }
+  closeFolder(); closeCC();
+  const layer = $('#appLayer');
+  layer.innerHTML = '';
+  currentApp = id;
+  const scr = document.createElement('div');
+  scr.className = 'app-screen' + (id==='camera' || id==='arcade' ? ' app-title-only' : '');
+  scr.innerHTML = shellHTML(APPS[id].name);
+  layer.appendChild(scr);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scr.classList.add('show')));
+  scr.querySelector('.home-btn').addEventListener('click', goHome);
+  (SCREENS[id] || genericScreen)(scr.querySelector('.app-body'), scr);
+}
+function goHome(){
+  stopGame();
+  const scr = document.querySelector('#appLayer .app-screen');
+  currentApp = null;
+  if(scr){ scr.classList.remove('show'); setTimeout(()=>{ $('#appLayer').innerHTML=''; }, 240); }
+  else $('#appLayer').innerHTML='';
+  buildHome();
+}
+function genericScreen(body){
+  body.innerHTML = `<div class="list-row"><div class="lr-main"><div class="lr-title">${APPS[currentApp]?.name || 'App'}</div>
+    <div class="lr-sub">This demo app is a placeholder in the simulation.</div></div></div>
+    <button class="pill-btn" id="genBtn">Do something</button>`;
+  body.querySelector('#genBtn').onclick = ()=>toast('Nice tap!');
+}
+const SCREENS = {};
+
+/* ---------- Calculator ---------- */
+SCREENS.calculator = (body)=>{
+  body.innerHTML = `<div class="calc-disp" id="calcDisp">0</div><div class="calc-grid" id="calcGrid"></div>`;
+  const keys = ['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
+  const grid = body.querySelector('#calcGrid');
+  grid.innerHTML = keys.map(k=>{
+    let cls = 'ckey';
+    if(['÷','×','−','+','='].includes(k)) cls += ' op';
+    else if(['AC','±','%'].includes(k)) cls += ' fn';
+    if(k==='0') cls += ' zero';
+    return `<button class="${cls}" data-k="${k}">${k}</button>`;
+  }).join('');
+  let cur='0', prev=null, op=null, fresh=true;
+  const disp = body.querySelector('#calcDisp');
+  const calc = (a,b,o)=> o==='+'?a+b : o==='−'?a-b : o==='×'?a*b : b===0?NaN : a/b;
+  grid.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    const k = b.dataset.k;
+    if(/[0-9]/.test(k)){ cur = fresh||cur==='0' ? k : cur+k; fresh=false; }
+    else if(k==='.'){ if(fresh){cur='0.';fresh=false;} else if(!cur.includes('.')) cur+='.'; }
+    else if(k==='AC'){ cur='0';prev=null;op=null;fresh=true; }
+    else if(k==='±'){ cur = String(-parseFloat(cur)); }
+    else if(k==='%'){ cur = String(parseFloat(cur)/100); }
+    else if(['+','−','×','÷'].includes(k)){
+      if(op && !fresh){ cur = String(calc(parseFloat(prev),parseFloat(cur),op)); }
+      prev = cur; op = k; fresh = true;
+    }
+    else if(k==='='){ if(op){ cur = String(calc(parseFloat(prev),parseFloat(cur),op)); prev=null; op=null; fresh=true; } }
+    let txt = cur;
+    if(txt.length>9) txt = parseFloat(cur).toExponential(4);
+    disp.textContent = txt==='NaN' ? 'Error' : txt;
+  });
+};
+
+/* ---------- Messages ---------- */
+SCREENS.messages = (body)=>{
+  body.innerHTML = `<div class="chat-wrap"><div class="chat-log" id="chatLog"></div>
+    <div class="chat-input"><input id="chatIn" placeholder="Message" maxlength="120">
+    <button class="pill-btn" id="chatSend">Send</button></div></div>`;
+  const log = body.querySelector('#chatLog');
+  const paint = ()=>{
+    log.innerHTML = chat.map(m=>`<div class="bub ${m.me?'me':'them'}">${m.t.replace(/</g,'&lt;')}</div>`).join('');
+    log.scrollTop = log.scrollHeight;
+  };
+  paint();
+  const send = ()=>{
+    const inp = body.querySelector('#chatIn');
+    const v = inp.value.trim(); if(!v) return;
+    chat.push({me:true,t:v}); inp.value=''; paint(); store.set('chat',chat);
+    chat.forEach(m=>m.seen=true);
+    setTimeout(()=>{
+      const replies = ['Haha, love it.','On my way!','Let me check and get back to you.','That works for me 👍','Tell me more!'];
+      chat.push({me:false,t:replies[Math.floor(Math.random()*replies.length)]});
+      if(currentApp==='messages') paint(); else toast('New message from Aria');
+      store.set('chat',chat);
+    }, 900+Math.random()*800);
+  };
+  body.querySelector('#chatSend').onclick = send;
+  body.querySelector('#chatIn').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+};
+
+/* ---------- Notes ---------- */
+SCREENS.notes = (body)=>{
+  const paint = ()=>{
+    body.innerHTML = `<div class="list-row" style="cursor:default"><div class="lr-main"><input id="noteIn" placeholder="New note title…" style="width:100%;background:none;border:none;color:var(--text);font-size:14px;outline:none"></div><button class="pill-btn" id="noteAdd">Add</button></div>
+    <div id="noteList"></div>`;
+    const list = body.querySelector('#noteList');
+    list.innerHTML = notes.map((n,i)=>`<div class="list-row"><div class="lr-main"><div class="lr-title">${n.t.replace(/</g,'&lt;')}</div>
+      <div class="lr-sub" style="white-space:normal">${n.b.replace(/</g,'&lt;')}</div></div>
+      <button class="pill-btn ghost" data-del="${i}">Delete</button></div>`).join('') || '<div class="lr-sub" style="text-align:center;padding:20px">No notes yet</div>';
+    list.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{
+      notes.splice(+b.dataset.del,1); store.set('notes',notes); toast('Note deleted'); paint();
+    });
+    body.querySelector('#noteAdd').onclick = ()=>{
+      const inp = body.querySelector('#noteIn'); const t = inp.value.trim();
+      if(!t){ toast('Type a title first'); return; }
+      notes.unshift({t, b:'Added '+new Date().toLocaleTimeString()}); store.set('notes',notes);
+      toast('Note saved'); paint();
+    };
+  };
+  paint();
+};
+
+/* ---------- Clock ---------- */
+SCREENS.clock = (body)=>{
+  const d = new Date();
+  body.innerHTML = `<div class="big-time" id="liveClock">--:--</div>
+    <div class="big-date">${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>
+    <div class="stop-display" id="swDisp">00:00.0</div>
+    <div class="row-btns"><button class="pill-btn" id="swGo">Start</button><button class="pill-btn ghost" id="swReset">Reset</button></div>
+    <div class="section-title">World clocks</div>
+    <div class="list-row"><div class="lr-main"><div class="lr-title">Harbor City</div><div class="lr-sub">Same as here</div></div><b>now</b></div>
+    <div class="list-row"><div class="lr-main"><div class="lr-title">Meridian Falls</div><div class="lr-sub">+5 hours</div></div><b id="wz1">--</b></div>
+    <div class="list-row"><div class="lr-main"><div class="lr-title">Solstice Bay</div><div class="lr-sub">−8 hours</div></div><b id="wz2">--</b></div>`;
+  const updWorld = ()=>{
+    const n = new Date();
+    const f = off => { const x = new Date(n.getTime()+off*3600e3); return timeStr(x); };
+    const a = body.querySelector('#wz1'), b = body.querySelector('#wz2');
+    if(a) a.textContent = f(5); if(b) b.textContent = f(-8);
+  };
+  updWorld();
+  const iv = setInterval(()=>{ if(currentApp!=='clock'){clearInterval(iv);return;} updWorld(); }, 30000);
+  let sw = {run:false, t0:0, acc:0}, swIv=null;
+  const disp = body.querySelector('#swDisp');
+  const fmt = ms => { const m=Math.floor(ms/60000), s=Math.floor(ms/1000)%60, t=Math.floor(ms/100)%10;
+    return `${two(m)}:${two(s)}.${t}`; };
+  body.querySelector('#swGo').onclick = e=>{
+    if(!sw.run){ sw.t0 = Date.now(); sw.run = true; e.target.textContent='Stop';
+      swIv = setInterval(()=>{ disp.textContent = fmt(sw.acc + Date.now()-sw.t0); }, 100);
+    } else { sw.acc += Date.now()-sw.t0; sw.run=false; e.target.textContent='Start'; clearInterval(swIv); }
+  };
+  body.querySelector('#swReset').onclick = ()=>{ sw={run:false,t0:0,acc:0}; clearInterval(swIv); disp.textContent='00:00.0';
+    body.querySelector('#swGo').textContent='Start'; toast('Stopwatch reset'); };
+};
+
+/* ---------- Weather ---------- */
+SCREENS.weather = (body)=>{
+  const hours = Array.from({length:10},(_,i)=>({h:(new Date().getHours()+i)%24, t:16+Math.round(3*Math.sin(i/2.2)), r:i%3===0}));
+  const days = [['Today','Light rain','18°','12°'],['Mon','Sunny','21°','13°'],['Tue','Cloudy','19°','12°'],['Wed','Rain','16°','11°'],['Thu','Sunny','20°','13°'],['Fri','Windy','18°','10°']];
+  body.innerHTML = `<div class="wx-hero"><div style="font-size:14px;color:var(--sub)">Port Lumen</div><div class="t">18°</div><div class="c">Light rain later · H:21° L:12°</div></div>
+    <div class="wx-tabs"><button class="wx-tab on" data-v="hourly">Hourly</button><button class="wx-tab" data-v="daily">5-Day</button></div>
+    <div id="wxPane"></div>`;
+  const pane = body.querySelector('#wxPane');
+  const show = v=>{
+    if(v==='hourly') pane.innerHTML = `<div class="wx-hour">${hours.map(x=>`<div class="wx-h">${two(x.h)}:00${x.r?'🌧':''}<b>${x.t}°</b></div>`).join('')}</div>`;
+    else pane.innerHTML = days.map(x=>`<div class="wx-day"><span style="width:60px">${x[0]}</span><span>${x[1]}</span><span style="color:var(--sub)">${x[3]}</span><b>${x[2]}</b></div>`).join('');
+  };
+  show('hourly');
+  body.querySelectorAll('.wx-tab').forEach(t=> t.onclick = ()=>{
+    body.querySelectorAll('.wx-tab').forEach(x=>x.classList.remove('on')); t.classList.add('on'); show(t.dataset.v);
+  });
+};
+/* ---------- Photos ---------- */
+SCREENS.photos = (body, scr)=>{
+  const paint = ()=>{
+    body.innerHTML = `<div class="section-title">Library · ${photos.length} items</div><div class="ph-grid">
+      ${photos.map((g,i)=>`<div class="ph-thumb" data-i="${i}" style="background:${g}"></div>`).join('')}</div>`;
+    body.querySelectorAll('.ph-thumb').forEach(t=> t.onclick = ()=>{
+      let v = scr.querySelector('.ph-view');
+      if(!v){ v = document.createElement('div'); v.className='ph-view'; scr.appendChild(v); }
+      v.classList.add('open');
+      v.innerHTML = `<div class="big" style="background:${photos[+t.dataset.i]}"></div>
+        <button class="pill-btn" style="margin:0 auto 30px" id="phClose">Close</button>`;
+      v.querySelector('#phClose').onclick = ()=>v.classList.remove('open');
+    });
+  };
+  paint();
+};
+
+/* ---------- Camera ---------- */
+SCREENS.camera = (body, scr)=>{
+  scr.insertAdjacentHTML('beforeend', '<div class="flash-effect" id="flashFx"></div>');
+  body.innerHTML = `<div class="cam-view"></div><div class="cam-ctrl">
+    <button class="mbtn" id="camFlip" style="font-size:13px">Flip</button>
+    <button class="shutter" id="shutter" aria-label="Shutter"></button>
+    <button class="mbtn" id="camGrid" style="font-size:13px">Grid</button></div>
+    <div class="lr-sub" style="text-align:center" id="camHint">Tap the shutter to capture a memory</div>`;
+  body.querySelector('#shutter').onclick = ()=>{
+    const fx = scr.querySelector('#flashFx'); fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
+    const h1 = Math.floor(Math.random()*360), h2 = (h1+60+Math.floor(Math.random()*180))%360;
+    photos.unshift(`linear-gradient(${Math.floor(Math.random()*360)}deg,hsl(${h1},75%,60%),hsl(${h2},70%,45%))`);
+    store.set('photos', photos);
+    toast('Photo saved to Photos');
+    body.querySelector('#camHint').textContent = `Saved · ${photos.length} photos in library`;
+  };
+  body.querySelector('#camFlip').onclick = ()=>toast('Camera flipped (simulated)');
+  body.querySelector('#camGrid').onclick = ()=>toast('Grid lines toggled');
+};
+
+/* ---------- Music ---------- */
+SCREENS.music = (body)=>{
+  const tracks = [
+    {t:'Neon Tidepool', a:'The Cascades', d:214, art:'linear-gradient(140deg,#fc5c7d,#7e57c2)'},
+    {t:'Amber Skyline', a:'Juniper Lane', d:187, art:'linear-gradient(140deg,#f5a623,#e5484d)'},
+    {t:'Glass Forest', a:'Mira & the Pines', d:243, art:'linear-gradient(140deg,#2fbf9b,#1c64c9)'}
+  ];
+  let i=0, playing=false, pos=0, iv=null;
+  const paint = ()=>{
+    const tr = tracks[i];
+    body.innerHTML = `<div class="mv-art" style="background:${tr.art}"></div>
+      <div class="mv-title">${tr.t}</div><div class="mv-artist">${tr.a}</div>
+      <div class="mv-bar" id="mvBar"><i id="mvFill"></i></div>
+      <div class="mv-times"><span id="mvCur">0:00</span><span>-${fmtT(tr.d-pos)}</span></div>
+      <div class="mv-ctrl">
+        <button class="mbtn" id="mvPrev">⏮</button>
+        <button class="mbtn play" id="mvPlay">${playing?'⏸':'▶'}</button>
+        <button class="mbtn" id="mvNext">⏭</button>
+      </div>
+      <div class="section-title">Up next</div>
+      ${tracks.map((x,j)=>`<div class="list-row" data-j="${j}"><div class="lr-main"><div class="lr-title">${x.t}</div><div class="lr-sub">${x.a}</div></div><span style="color:var(--sub)">${fmtT(x.d)}</span></div>`).join('')}`;
+    const fill = body.querySelector('#mvFill');
+    fill.style.width = (pos/tr.d*100)+'%';
+    body.querySelector('#mvCur').textContent = fmtT(pos);
+    body.querySelector('#mvPlay').onclick = ()=>{
+      playing = !playing;
+      clearInterval(iv);
+      if(playing) iv = setInterval(()=>{
+        pos += 1;
+        if(pos>=tracks[i].d){ pos=0; i=(i+1)%tracks.length; }
+        if(currentApp!=='music'){ playing=false; clearInterval(iv); }
+        paint();
+      },1000);
+      paint();
+    };
+    body.querySelector('#mvPrev').onclick = ()=>{ i=(i-1+tracks.length)%tracks.length; pos=0; toast('Previous track'); paint(); };
+    body.querySelector('#mvNext').onclick = ()=>{ i=(i+1)%tracks.length; pos=0; toast('Next track'); paint(); };
+    body.querySelectorAll('.list-row[data-j]').forEach(r=> r.onclick = ()=>{ i=+r.dataset.j; pos=0; paint(); });
+    body.querySelector('#mvBar').onclick = e=>{
+      const r = e.currentTarget.getBoundingClientRect();
+      pos = Math.round((e.clientX-r.left)/r.width*tracks[i].d); paint();
+    };
+  };
+  function fmtT(s){ return Math.floor(s/60)+':'+two(Math.floor(s%60)); }
+  paint();
+};
+
+/* ---------- Calendar ---------- */
+SCREENS.calendar = (body)=>{
+  let view = new Date(); let sel = null;
+  const today = new Date();
+  const paint = ()=>{
+    const y=view.getFullYear(), m=view.getMonth();
+    const first = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
+    let cells = '';
+    for(let i=0;i<first;i++) cells += '<span></span>';
+    for(let d=1;d<=dim;d++){
+      const isToday = d===today.getDate() && m===today.getMonth() && y===today.getFullYear();
+      cells += `<div class="cal-cell ${isToday?'today':''} ${sel===d?'sel':''}" data-d="${d}">${d}</div>`;
+    }
+    body.innerHTML = `<div class="cal-head"><button class="cal-nav" id="calPrev">‹</button>
+      <b>${view.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="cal-nav" id="calNext">›</button></div>
+      <div class="cal-grid">${['S','M','T','W','T','F','S'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+      <div class="section-title" id="calSel">Tap a day</div>`;
+    body.querySelector('#calPrev').onclick = ()=>{ view = new Date(y,m-1,1); paint(); };
+    body.querySelector('#calNext').onclick = ()=>{ view = new Date(y,m+1,1); paint(); };
+    body.querySelectorAll('.cal-cell').forEach(c=> c.onclick = ()=>{
+      sel = +c.dataset.d; paint();
+      body.querySelector('#calSel').textContent = `Selected: ${view.toLocaleDateString(undefined,{month:'short',day:'numeric'})} — no events (sample data)`;
+    });
+  };
+  paint();
+};
+
+/* ---------- Mail ---------- */
+SCREENS.mail = (body)=>{
+  const mails = [
+    {f:'Priya Anand', s:'Weekend plan?', p:'Are you free Saturday for the boardwalk market?', unread:true},
+    {f:'Tomek Realty', s:'Lease renewal reminder', p:'Your unit 4B renewal is ready to sign…', unread:true},
+    {f:'Nova Cloud Team', s:'Storage receipt', p:'Thanks! Your monthly receipt is attached.', unread:true},
+    {f:'Harbor Library', s:'Hold ready', p:'Your hold "Deep Sea Atlas" is ready for pickup.', unread:false}
+  ];
+  const paint = ()=>{
+    body.innerHTML = `<div class="section-title">Inbox · ${mails.filter(m=>m.unread).length} unread</div>` +
+      mails.map((m,i)=>`<div class="list-row" data-i="${i}"><div class="file-ic" style="background:${['#3d8bfd','#34c759','#f5a623','#9a6cff'][i]}">✉</div>
+        <div class="lr-main"><div class="lr-title" style="${m.unread?'font-weight:800':''}">${m.f}${m.unread?' ●':''}</div>
+        <div class="lr-sub">${m.s} — ${m.p}</div></div></div>`).join('');
+    body.querySelectorAll('.list-row').forEach(r=> r.onclick = ()=>{
+      const m = mails[+r.dataset.i]; const was = m.unread; m.unread = false;
+      if(was){ NOTIFS_LEFT = Math.max(0, NOTIFS_LEFT-1); store.set('notifsLeft', NOTIFS_LEFT); }
+      toast(`Opened mail from ${m.f}`); buildHome(); paint();
+    });
+  };
+  paint();
+};
+
+/* ---------- Files ---------- */
+SCREENS.files = (body)=>{
+  const items = [
+    {n:'Projects', s:'Folder · 12 items', c:'#3d8bfd', ic:'▤'},
+    {n:'Trip notes.txt', s:'2 KB · Text', c:'#8e8e93', ic:'≡'},
+    {n:'Moodboard.png', s:'1.4 MB · Image', c:'#fc5c7d', ic:'▦'},
+    {n:'Budget.xlsx', s:'88 KB · Sheet', c:'#34c759', ic:'▦'}
+  ];
+  body.innerHTML = items.map(x=>`<div class="list-row" data-n="${x.n}"><div class="file-ic" style="background:${x.c}">${x.ic}</div>
+    <div class="lr-main"><div class="lr-title">${x.n}</div><div class="lr-sub">${x.s}</div></div></div>`).join('') +
+    `<div class="lr-sub" style="text-align:center;padding-top:10px">iCloud-style storage: 4.2 GB of 15 GB used (simulated)</div>`;
+  body.querySelectorAll('.list-row').forEach(r=> r.onclick = ()=>toast(`Preview: ${r.dataset.n}`));
+};
+
+/* ---------- Store ---------- */
+SCREENS.store = (body)=>{
+  const apps = [
+    {n:'Dodge Dash', s:'Endless runner · Free', c:'linear-gradient(140deg,#3a2f6b,#191033)', ic:'D'},
+    {n:'Moss Garden', s:'Cozy builder · $4.99', c:'linear-gradient(140deg,#2fbf9b,#1c64c9)', ic:'M'},
+    {n:'Star Ledger', s:'Finance · Free', c:'linear-gradient(140deg,#f5a623,#e5484d)', ic:'S'}
+  ];
+  let installed = {};
+  const paint = ()=>{
+    body.innerHTML = `<div class="section-title">Today's picks</div>` + apps.map((a,i)=>`
+      <div class="store-card"><div class="icon" style="background:${a.c};cursor:default"><span style="font-size:26px;font-weight:800;color:#fff">${a.ic}</span></div>
+      <div class="lr-main" style="flex:1"><div class="lr-title">${a.n}</div><div class="lr-sub">${a.s}</div></div>
+      <button class="pill-btn ${installed[i]?'ghost':''}" data-i="${i}">${installed[i]?'Open':'Get'}</button></div>`).join('');
+    body.querySelectorAll('button[data-i]').forEach(b=> b.onclick = ()=>{
+      const i = +b.dataset.i;
+      if(installed[i]) toast(`Opening ${apps[i].n}…`);
+      else { installed[i]=true; toast(`${apps[i].n} installed`); paint(); }
+    });
+  };
+  paint();
+};
+
+/* ---------- Maps ---------- */
+SCREENS.maps = (body)=>{
+  let zoom = 1;
+  body.innerHTML = `<div class="map-box" id="mapBox">
+    <div class="map-road" style="top:30%;left:0;right:0;height:8px"></div>
+    <div class="map-road" style="top:0;bottom:0;left:38%;width:9px"></div>
+    <div class="map-road" style="top:62%;left:10%;right:22%;height:6px;transform:rotate(-18deg)"></div>
+    <div class="map-pin" id="mapPin"></div>
+    <div style="position:absolute;top:10px;left:10px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px">Juniper Quarter · Port Lumen</div>
+    <div class="map-ctl"><button id="zIn">+</button><button id="zOut">−</button><button id="zPin">◎</button></div>
+  </div>
+  <div class="lr-sub" style="margin-top:12px;text-align:center">Drag-free simulated map · tap ◎ to recenter</div>`;
+  const box = body.querySelector('#mapBox');
+  const setZ = ()=>{ box.style.backgroundSize = ''; box.querySelectorAll('.map-road,.map-pin').forEach(el=>{});
+    box.style.transform = `scale(${zoom})`; box.style.transformOrigin = '47% 44%'; };
+  body.querySelector('#zIn').onclick = ()=>{ zoom = Math.min(zoom+0.25, 2.2); setZ(); toast(`Zoom ${Math.round(zoom*100)}%`); };
+  body.querySelector('#zOut').onclick = ()=>{ zoom = Math.max(zoom-0.25, 0.6); setZ(); toast(`Zoom ${Math.round(zoom*100)}%`); };
+  body.querySelector('#zPin').onclick = ()=>{ zoom = 1; setZ(); toast('Recentered on your pin'); };
+};
+
+/* ---------- Phone ---------- */
+SCREENS.phone = (body, scr)=>{
+  let num = '';
+  body.innerHTML = `<div class="dial-display" id="dialDisp">&nbsp;</div>
+    <div class="dial-pad" id="dialPad"></div>
+    <div style="display:flex;justify-content:center;gap:26px;margin-top:16px">
+      <button class="pill-btn" id="dialCall" style="background:#34c759;padding:12px 26px">Call</button>
+      <button class="pill-btn ghost" id="dialClr">Clear</button></div>
+    <div class="call-screen" id="callScreen">
+      <div class="call-av" style="font-size:30px">✆</div><div style="font-size:22px;font-weight:600" id="callNum">Unknown</div>
+      <div style="color:#9aa2b8;font-size:13px;margin-top:6px" id="callTimer">calling…</div>
+      <button class="call-end" id="callEnd">✆</button>
+    </div>`;
+  const pad = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+  body.querySelector('#dialPad').innerHTML = pad.map(([d,s])=>`<button class="dkey" data-d="${d}">${d}${s?`<small>${s}</small>`:''}</button>`).join('');
+  const disp = body.querySelector('#dialDisp');
+  body.querySelector('#dialPad').addEventListener('click', e=>{
+    const b = e.target.closest('.dkey'); if(!b) return;
+    if(num.length<14){ num += b.dataset.d; disp.textContent = num; }
+  });
+  body.querySelector('#dialClr').onclick = ()=>{ num=''; disp.innerHTML='&nbsp;'; toast('Cleared'); };
+  let callIv=null;
+  body.querySelector('#dialCall').onclick = ()=>{
+    if(!num){ toast('Enter a number first'); return; }
+    const cs = scr.querySelector('#callScreen');
+    cs.classList.add('open'); scr.querySelector('#callNum').textContent = num;
+    let s = 0; scr.querySelector('#callTimer').textContent = 'calling…';
+    clearInterval(callIv);
+    setTimeout(()=>{ scr.querySelector('#callTimer').textContent='0:00';
+      callIv = setInterval(()=>{ s++; scr.querySelector('#callTimer').textContent = Math.floor(s/60)+':'+two(s%60); },1000);
+    }, 1600);
+    scr._endCall = ()=>{ clearInterval(callIv); cs.classList.remove('open'); toast('Call ended'); num=''; disp.innerHTML='&nbsp;'; };
+  };
+  body.querySelector('#callEnd').onclick = ()=>scr._endCall && scr._endCall();
+};
+/* ---------- Settings ---------- */
+SCREENS.settings = (body)=>{
+  const tgl = (id,on)=>`<div class="tgl ${on?'on':''}" data-t="${id}"></div>`;
+  body.innerHTML = `
+    <div class="set-card">
+      <div class="set-row"><div class="s-ic" style="background:#3d8bfd">✈</div><div class="s-main"><div class="s-title">Airplane Mode</div><div class="s-sub">Cuts all radios (simulated)</div></div>${tgl('air',S.air)}</div>
+      <div class="set-row"><div class="s-ic" style="background:#0a84ff">≋</div><div class="s-main"><div class="s-title">Wi-Fi</div><div class="s-sub">${S.air?'Off — Airplane Mode':(S.wifi?'Connected to “Lumen-Net 5G”':'Off')}</div></div>${tgl('wifi',S.wifi)}</div>
+      <div class="set-row"><div class="s-ic" style="background:#0a84ff">ᛒ</div><div class="s-main"><div class="s-title">Bluetooth</div><div class="s-sub">${S.bt?'2 devices':'Off'}</div></div>${tgl('bt',S.bt)}</div>
+    </div>
+    <div class="set-card">
+      <div class="set-slider"><div class="s-title" style="font-size:13px;margin-bottom:8px">Brightness</div>
+        <input type="range" class="slider" id="setBright" min="45" max="110" value="${Math.round(S.bright*100)}"></div>
+      <div class="set-slider"><div class="s-title" style="font-size:13px;margin-bottom:8px">Volume</div>
+        <input type="range" class="slider" id="setVol" min="0" max="100" value="${S.vol}"></div>
+      <div class="set-row"><div class="s-ic" style="background:#5e5ce6">◐</div><div class="s-main"><div class="s-title">Dark Mode</div><div class="s-sub">Applies across the whole phone</div></div>${tgl('theme',S.theme==='dark')}</div>
+    </div>
+    <div class="set-card">
+      <div class="set-row"><div class="s-ic" style="background:#ff9f0a">!</div><div class="s-main"><div class="s-title">Notifications</div><div class="s-sub">${NOTIFS_LEFT} pending demo notification${NOTIFS_LEFT===1?'':'s'}</div></div><button class="pill-btn ghost" id="pushNotif">Send test</button></div>
+    </div>
+    <div class="set-card">
+      <div class="set-row"><div class="s-ic" style="background:#8e8e93">i</div><div class="s-main"><div class="s-title">About</div><div class="s-sub">Nova Phone OS 1.0 (simulation)</div></div></div>
+    </div>
+    <div class="about-model">
+      Device model: <b>${MODEL.family}</b><br>
+      Build ID: <code>${MODEL.id}</code><br>
+      All data on this device is fictional demo data stored locally in your browser.
+    </div>`;
+  body.querySelectorAll('.tgl').forEach(t=> t.onclick = ()=>{
+    const k = t.dataset.t;
+    if(k==='theme'){ S.theme = S.theme==='dark'?'light':'dark'; toast(S.theme==='dark'?'Dark mode on':'Light mode on'); }
+    else if(k==='air'){ S.air = !S.air; if(S.air){S.wifi=false;S.bt=false;} toast(S.air?'Airplane Mode on':'Airplane Mode off'); }
+    else { S[k] = !S[k]; toast(`${k==='wifi'?'Wi-Fi':'Bluetooth'} ${S[k]?'on':'off'}`); }
+    applyState(); SCREENS.settings(body);
+  });
+  body.querySelector('#setBright').oninput = e=>{ S.bright = +e.target.value/100; applyState(); };
+  body.querySelector('#setVol').oninput = e=>{ S.vol = +e.target.value; saveState(); };
+  body.querySelector('#setVol').onchange = ()=>toast(`Volume ${S.vol}%`);
+  body.querySelector('#pushNotif').onclick = ()=>{ showBanner(0); };
+};
+
+/* ---------- folder mini-apps ---------- */
+SCREENS.flashlight = (body)=>{
+  body.innerHTML = `<div style="text-align:center;padding-top:60px">
+    <div style="font-size:64px;color:${S.flash?'#ffd54a':'#5a5d68'};text-shadow:${S.flash?'0 0 30px rgba(255,213,74,.9)':'none'}">✷</div>
+    <div class="lr-sub" style="margin:14px 0 20px">The flashlight is ${S.flash?'ON':'OFF'} — watch the screen glow</div>
+    <button class="pill-btn" id="flBtn">${S.flash?'Turn off':'Turn on'}</button></div>`;
+  body.querySelector('#flBtn').onclick = ()=>{
+    S.flash = !S.flash; applyState(); toast(S.flash?'Flashlight on':'Flashlight off');
+    SCREENS.flashlight(body);
+  };
+};
+SCREENS.compass = (body)=>{
+  let deg = 0;
+  body.innerHTML = `<div style="text-align:center;padding-top:30px">
+    <div style="width:220px;height:220px;margin:0 auto;border-radius:50%;border:3px solid var(--line);position:relative;background:var(--card)">
+      <div id="needle" style="position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.3,1.2)">
+        <div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:92px solid #ff3b30"></div>
+        <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:92px solid #c8ccd8"></div>
+      </div>
+      <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:800">N</div>
+      <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%)">S</div>
+      <div style="position:absolute;left:10px;top:50%;transform:translateY(-50%)">W</div>
+      <div style="position:absolute;right:10px;top:50%;transform:translateY(-50%)">E</div>
+    </div>
+    <div class="lr-sub" style="margin-top:18px" id="degLbl">Heading 0° N</div>
+    <button class="pill-btn" style="margin-top:14px" id="spinBtn">Spin</button></div>`;
+  body.querySelector('#spinBtn').onclick = ()=>{
+    deg += 90 + Math.floor(Math.random()*200);
+    body.querySelector('#needle').style.transform = `rotate(${deg}deg)`;
+    const dirs=['N','NE','E','SE','S','SW','W','NW'];
+    body.querySelector('#degLbl').textContent = `Heading ${deg%360}° ${dirs[Math.round((deg%360)/45)%8]}`;
+  };
+};
+SCREENS.ruler = (body)=>{
+  let cm = true;
+  const paint = ()=>{
+    body.innerHTML = `<div style="padding-top:26px">
+      <div style="height:56px;background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--sub) 0 1.5px,transparent 1.5px ${cm?10:12.6}px);opacity:.8"></div>
+      </div>
+      <div class="lr-sub" style="text-align:center;margin:14px 0 18px">Measuring in ${cm?'centimeters':'inches'} (demo)</div>
+      <div style="text-align:center"><button class="pill-btn" id="ruBtn">Switch to ${cm?'inches':'centimeters'}</button></div></div>`;
+    body.querySelector('#ruBtn').onclick = ()=>{ cm=!cm; toast(`Units: ${cm?'cm':'in'}`); paint(); };
+  };
+  paint();
+};
+SCREENS.voice = (body)=>{
+  let rec=false, secs=0, iv=null;
+  body.innerHTML = `<div style="text-align:center;padding-top:70px">
+    <div id="recDot" style="width:22px;height:22px;border-radius:50%;background:#ff3b30;margin:0 auto;opacity:.25"></div>
+    <div class="big-time" style="font-size:44px;margin-top:22px" id="recTime">0:00</div>
+    <button class="pill-btn" style="margin-top:18px" id="recBtn">Start recording</button>
+    <div class="lr-sub" style="margin-top:14px">Recordings stay in this demo only</div></div>`;
+  body.querySelector('#recBtn').onclick = e=>{
+    if(!rec){ rec=true; e.target.textContent='Stop'; body.querySelector('#recDot').style.opacity='1';
+      iv = setInterval(()=>{ secs++; body.querySelector('#recTime').textContent = Math.floor(secs/60)+':'+two(secs%60); },1000);
+    } else { rec=false; e.target.textContent='Start recording'; body.querySelector('#recDot').style.opacity='.25';
+      clearInterval(iv); toast(`Saved memo (${Math.floor(secs/60)}:${two(secs%60)})`); secs=0; body.querySelector('#recTime').textContent='0:00'; }
+  };
+};
+SCREENS.comet = (body)=>{
+  body.innerHTML = `<div class="section-title">Start page</div>
+    <div class="list-row"><div class="file-ic" style="background:#3d8bfd">Q</div><div class="lr-main"><div class="lr-title">Search the sample web</div><div class="lr-sub">Fictional results only</div></div></div>
+    <div class="list-row"><div class="file-ic" style="background:#fc5c7d">N</div><div class="lr-main"><div class="lr-title">The Daily Drizzle</div><div class="lr-sub">“Local cat elected mayor of Pier Town”</div></div></div>
+    <div class="list-row"><div class="file-ic" style="background:#34c759">S</div><div class="lr-main"><div class="lr-title">Streamly</div><div class="lr-sub">New: “The Great Soup Review”</div></div></div>
+    <div class="lr-sub" style="text-align:center;padding-top:14px">No real network requests are made — this browser is fully simulated.</div>`;
+  body.querySelectorAll('.list-row').forEach(r=> r.onclick = ()=>toast('Opening sample page…'));
+};
+
+/* ================= ARCADE: tap-to-dodge ================= */
+const game = { on:false, raf:0, score:0, best:store.get('best',0), py:0, vy:0, obs:[], spawnT:0, t:0, W:0, H:0, ctx:null };
+function stopGame(){
+  game.on = false;
+  cancelAnimationFrame(game.raf);
+}
+SCREENS.arcade = (body, scr)=>{
+  body.innerHTML = `<div class="game-wrap">
+    <div class="game-hud"><span class="g-score">Score <b id="gScore">0</b></span><span style="color:var(--sub)">Best <b id="gBest">${game.best}</b></span>
+    <button class="pill-btn ghost" id="gRestart">Restart</button></div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="lr-sub" style="text-align:center;margin-top:8px">Tap / click / <b>↑</b> or <b>Space</b> to hop — dodge the falling blocks!</div>
+  </div>
+  <div class="game-over" id="goPanel"><div class="go-card">
+    <h3>Game over</h3><div class="go-score" id="goScore">0</div>
+    <div class="go-best" id="goBest"></div>
+    <button class="pill-btn" id="goRestart">Play again</button>
+  </div></div>`;
+  const cv = body.querySelector('#gameCanvas');
+  const goPanel = scr.querySelector('#goPanel');
+  const resize = ()=>{
+    game.W = cv.offsetWidth; game.H = cv.offsetHeight;
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    cv.width = game.W*dpr; cv.height = game.H*dpr;
+    game.ctx = cv.getContext('2d'); game.ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  const reset = ()=>{
+    game.score=0; game.py=game.H/2; game.vy=0; game.obs=[]; game.spawnT=0; game.t=0; game.on=true;
+    goPanel.classList.remove('open');
+    body.querySelector('#gScore').textContent='0';
+  };
+  body.querySelector('#gRestart').onclick = ()=>{ resize(); reset(); toast('New run!'); };
+  goPanel.querySelector('#goRestart').onclick = ()=>{ resize(); reset(); };
+  const hop = ()=>{ if(game.on) game.vy = -7.4; };
+  cv.addEventListener('pointerdown', e=>{ e.preventDefault(); hop(); });
+  game._hop = hop; game._resize = resize;
+  resize(); reset();
+  let last = performance.now();
+  const step = now=>{
+    if(!game.on){ return; }
+    const dt = Math.min((now-last)/16.667, 3); last = now;
+    const ctx = game.ctx; if(!ctx) return;
+    game.t += dt;
+    game.vy += 0.42*dt; game.py += game.vy*dt;
+    if(game.py < 14){ game.py = 14; game.vy = 0; }
+    if(game.py > game.H-14){ game.py = game.H-14; game.vy = -Math.abs(game.vy)*0.3; }
+    game.spawnT -= dt;
+    const speed = 3.2 + Math.min(game.t/600, 3.4);
+    if(game.spawnT<=0){
+      const h = 60 + Math.random()*120;
+      const top = Math.random() < 0.5;
+      game.obs.push({ x:game.W+40, y: top ? -h : game.H-h, w:34, h, passed:false, hue: 260+Math.random()*80 });
+      game.spawnT = Math.max(38, 78 - game.t/40);
+    }
+    // draw bg
+    const g = ctx.createLinearGradient(0,0,0,game.H);
+    g.addColorStop(0,'#141a33'); g.addColorStop(1,'#0b0f22');
+    ctx.fillStyle = g; ctx.fillRect(0,0,game.W,game.H);
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    for(let i=0;i<24;i++){ const x=(i*97+game.t*0.4)%game.W, y=(i*53)%game.H; ctx.fillRect(x,y,2,2); }
+    // obstacles
+    for(const o of game.obs){
+      o.x -= speed*dt;
+      ctx.fillStyle = `hsl(${o.hue},70%,60%)`;
+      const r=8;
+      ctx.beginPath(); ctx.roundRect(o.x,o.y,o.w,o.h,r); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.beginPath(); ctx.roundRect(o.x+4,o.y+4,o.w-8,8,4); ctx.fill();
+      if(!o.passed && o.x+o.w < 46){ o.passed = true; game.score++; body.querySelector('#gScore').textContent = game.score; }
+      // collision (circle vs rect)
+      const cx=46, cy=game.py, rad=13;
+      const nx = Math.max(o.x, Math.min(cx, o.x+o.w)), ny = Math.max(o.y, Math.min(cy, o.y+o.h));
+      if((cx-nx)**2+(cy-ny)**2 < rad*rad) return gameOver();
+    }
+    game.obs = game.obs.filter(o=>o.x > -60);
+    // player
+    ctx.save();
+    ctx.shadowColor = '#4dd0ff'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#4dd0ff';
+    ctx.beginPath(); ctx.roundRect(30, game.py-13, 32, 26, 10); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#0b2740';
+    ctx.beginPath(); ctx.roundRect(46, game.py-6, 12, 8, 3); ctx.fill();
+    game.raf = requestAnimationFrame(step);
+  };
+  const gameOver = ()=>{
+    game.on = false;
+    if(game.score > game.best){ game.best = game.score; store.set('best', game.best); }
+    goPanel.classList.add('open');
+    goPanel.querySelector('#goScore').textContent = game.score;
+    goPanel.querySelector('#goBest').textContent = `Best: ${game.best}${game.score>=game.best && game.score>0 ? ' · new record!' : ''}`;
+  };
+  game.raf = requestAnimationFrame(step);
+};
+/* ================= Control Center ================= */
+function ccHTML(){
+  const tile = (id,ic,on,green,lbl)=>`<div class="cc-tile ${on?'on':''} ${green?'green':''}" data-cc="${id}">${ic}<span class="ct-lbl">${lbl}</span></div>`;
+  return `<div class="cc-scrim" id="ccScrim"></div><div class="cc-panel">
+    <div class="cc-grid">
+      ${tile('air','✈',S.air,false,'Airplane')}
+      ${tile('wifi','≋',S.wifi&&!S.air,true,'Wi-Fi')}
+      ${tile('bt','ᛒ',S.bt,false,'Bluetooth')}
+      ${tile('flash','✷',S.flash,false,'Flashlight')}
+    </div>
+    <div class="cc-grid" style="margin-top:26px">
+      ${tile('rotate','⟳',false,false,'Rotate')}
+      ${tile('dnd','☾',false,false,'Focus')}
+      ${tile('mirror','⇄',false,false,'Mirror')}
+      ${tile('lockcc','⏻',false,false,'Lock')}
+    </div>
+    <div class="cc-sliders">
+      <div class="cc-slider-tile" id="ccBright"><div class="cc-slider-fill" style="height:${Math.round((S.bright-0.45)/0.65*100)}%"></div><span class="ct-ic">☀</span></div>
+      <div class="cc-slider-tile" id="ccVol"><div class="cc-slider-fill" style="height:${S.vol}%"></div><span class="ct-ic">♪</span></div>
+    </div>
+    <div class="cc-music"><div class="cm-art"></div><div class="cm-t">Neon Tidepool<div class="cm-s">The Cascades</div></div>
+      <button id="cmPrev">⏮</button><button id="cmPlay">▶</button><button id="cmNext">⏭</button></div>
+    <div class="cc-tile" data-cc="theme" style="margin-top:26px;aspect-ratio:auto;height:46px;border-radius:23px">${S.theme==='dark'?'◾ Dark mode':'◻ Light mode'}</div>
+    <div class="cc-close-hint">Tap anywhere outside to close</div>
+  </div>`;
+}
+function openCC(){
+  const l = $('#ccLayer');
+  l.innerHTML = ccHTML();
+  l.classList.add('open');
+  l.querySelector('#ccScrim').onclick = closeCC;
+  l.querySelectorAll('[data-cc]').forEach(t=> t.onclick = ()=>{
+    const k = t.dataset.cc;
+    if(k==='theme'){ S.theme = S.theme==='dark'?'light':'dark'; applyState(); toast(S.theme==='dark'?'Dark mode':'Light mode'); openCC(); return; }
+    if(k==='lockcc'){ closeCC(); lockPhone(); return; }
+    if(k==='rotate'||k==='dnd'||k==='mirror'){ toast(k==='rotate'?'Rotation lock (demo)':k==='dnd'?'Focus mode (demo)':'Screen mirror (demo)'); t.classList.toggle('on'); return; }
+    if(k==='air'){ S.air = !S.air; if(S.air){S.wifi=false;S.bt=false;} toast(S.air?'Airplane Mode on':'Airplane Mode off'); }
+    else if(k==='flash'){ S.flash = !S.flash; toast(S.flash?'Flashlight on':'Flashlight off'); }
+    else { S[k] = !S[k]; toast(`${k==='wifi'?'Wi-Fi':'Bluetooth'} ${S[k]?'on':'off'}`); }
+    applyState(); openCC();
+  });
+  const dragSlider = (el, apply)=>{
+    const set = e=>{
+      const r = el.getBoundingClientRect();
+      const pct = Math.round(Math.min(1, Math.max(0, (r.bottom - e.clientY)/r.height))*100);
+      apply(pct); el.querySelector('.cc-slider-fill').style.height = pct+'%';
+    };
+    el.addEventListener('pointerdown', e=>{ el.setPointerCapture(e.pointerId); set(e); });
+    el.addEventListener('pointermove', e=>{ if(e.buttons) set(e); });
+  };
+  dragSlider(l.querySelector('#ccBright'), pct=>{ S.bright = 0.45 + pct/100*0.65; applyState(); });
+  dragSlider(l.querySelector('#ccVol'), pct=>{ S.vol = pct; saveState(); hud('Volume', pct); });
+  let playing = false;
+  l.querySelector('#cmPlay').onclick = e=>{ playing=!playing; e.target.textContent = playing?'⏸':'▶'; toast(playing?'Playing (demo)':'Paused (demo)'); };
+  l.querySelector('#cmNext').onclick = ()=>toast('Next track (demo)');
+  l.querySelector('#cmPrev').onclick = ()=>toast('Previous track (demo)');
+}
+function closeCC(){ $('#ccLayer').classList.remove('open'); }
+const ccOpen = ()=> $('#ccLayer').classList.contains('open');
+
+/* ================= lock / unlock ================= */
+let locked = false;
+function lockPhone(){
+  if(locked) return;
+  locked = true;
+  goHome(); closeCC(); closeFolder();
+  const l = $('#lockLayer');
+  const d = new Date();
+  l.innerHTML = `<div class="lock-time" id="lockTime">${timeStr(d)}</div>
+    <div class="lock-date">${d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</div>
+    <div class="lock-notifs">${NOTIF_POOL.slice(0,NOTIFS_LEFT).map((n,i)=>`
+      <div class="lock-note" data-n="${i}"><div class="ln-t">${n.title}<span>now</span></div><div class="ln-b">${n.body}</div></div>`).join('')
+      || '<div class="lock-note" style="cursor:default;text-align:center;opacity:.7">No new notifications</div>'}</div>
+    <div class="lock-swipe" id="lockSwipe"><span class="chev">⌃</span>Swipe up or tap to unlock</div>`;
+  l.classList.remove('lock-unlocking');
+  l.classList.add('open');
+  $('#island').classList.add('island-wake');
+  const unlock = ()=>{
+    if(!locked) return;
+    l.classList.add('lock-unlocking');
+    setTimeout(()=>{
+      l.classList.remove('open','lock-unlocking');
+      locked = false;
+      $('#island').classList.remove('island-wake');
+      toast('Unlocked — welcome back');
+      queueBannerDrip();
+    }, 430);
+  };
+  l.querySelector('#lockSwipe').onclick = unlock;
+  let y0 = null;
+  l.onpointerdown = e=>{ y0 = e.clientY; };
+  l.onpointermove = e=>{ if(y0!==null && y0 - e.clientY > 60){ y0=null; unlock(); } };
+  l.onpointerup = ()=>{ y0 = null; };
+  l.querySelectorAll('.lock-note[data-n]').forEach(n=> n.onclick = ()=>{
+    const item = NOTIF_POOL[+n.dataset.n];
+    unlock(); setTimeout(()=>openApp(item.app), 500);
+  });
+}
+$('#btnPower').onclick = ()=>{ if(locked){ return; } lockPhone(); };
+$('#btnMute').onclick = ()=>{ S.muted = !S.muted; saveState(); hud(S.muted?'🔕 Muted':`Volume ${S.vol}%`, S.muted?0:S.vol); toast(S.muted?'Silent mode on':'Silent mode off'); };
+$('#btnVolUp').onclick = ()=>{ S.vol = Math.min(100, S.vol+10); saveState(); hud('Volume', S.vol); toast(`Volume ${S.vol}%`); };
+$('#btnVolDn').onclick = ()=>{ S.vol = Math.max(0, S.vol-10); saveState(); hud('Volume', S.vol); toast(`Volume ${S.vol}%`); };
+
+/* ================= fake notifications ================= */
+const NOTIF_POOL = [
+  { app:'mail', title:'Nova Mail', icon:'i-mail', body:'Priya Anand: “Weekend plan?” — are you free Saturday?' },
+  { app:'messages', title:'Messages', icon:'i-msg', body:'Aria: “Beating that dodge game is my whole personality now 😤”' },
+  { app:'store', title:'Nova Store', icon:'i-store', body:'Dodge Dash is ready to install. Free today.' }
+];
+let bannerQueue = [];
+function showBanner(idx){
+  const n = NOTIF_POOL[idx % NOTIF_POOL.length];
+  const b = document.createElement('div');
+  b.className = 'notif';
+  b.innerHTML = `<div class="icon ${n.icon} n-ic" style="width:38px;height:38px;border-radius:9px;cursor:default"></div>
+    <div class="n-main"><div class="n-t">${n.title}<span>now</span></div><div class="n-b">${n.body}</div></div>
+    <button class="n-x" aria-label="Dismiss">✕</button>`;
+  $('#banner').appendChild(b);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('show')));
+  const dismiss = ()=>{ b.classList.add('hide'); setTimeout(()=>b.remove(), 350); };
+  b.querySelector('.n-x').onclick = e=>{ e.stopPropagation(); dismiss(); };
+  b.onclick = ()=>{ dismiss(); if(!locked){ openApp(n.app); if(NOTIFS_LEFT>0){ NOTIFS_LEFT--; store.set('notifsLeft',NOTIFS_LEFT); buildHome(); } } };
+  setTimeout(dismiss, 6000);
+}
+function queueBannerDrip(){
+  bannerQueue.forEach((id,i)=> setTimeout(()=>showBanner(id), 700 + i*2600));
+  bannerQueue = [];
+}
+setInterval(()=>{ if(!locked && !document.hidden && Math.random()<0.35) showBanner(Math.floor(Math.random()*NOTIF_POOL.length)); }, 45000);
+
+/* ================= folder ================= */
+function openFolder(){
+  const l = $('#folderLayer');
+  l.innerHTML = `<div class="folder-name">${FOLDER.name}</div>
+    <div class="folder-panel">${FOLDER.apps.map(id=>`<div class="folder-item"><div class="app" data-app="${id}" role="button" tabindex="0">${iconHTML(id)}</div><div class="lbl">${APPS[id].name}</div></div>`).join('')}</div>
+    <div class="folder-name" style="font-size:12px;opacity:.7;cursor:pointer" id="folderClose">Tap outside to close</div>`;
+  l.classList.add('open');
+  l.onclick = e=>{ if(e.target===l) closeFolder(); };
+  l.querySelector('#folderClose').onclick = closeFolder;
+  l.querySelectorAll('[data-app]').forEach(a=> a.onclick = ()=>openApp(a.dataset.app));
+}
+function closeFolder(){ $('#folderLayer').classList.remove('open'); }
+const folderOpen = ()=> $('#folderLayer').classList.contains('open');
+
+/* ================= global events ================= */
+document.addEventListener('click', e=>{
+  const appEl = e.target.closest('[data-app]');
+  if(appEl){ openApp(appEl.dataset.app); return; }
+  const folderEl = e.target.closest('[data-folder]');
+  if(folderEl){ openFolder(); return; }
+});
+$('#widgetClock').onclick = ()=>openApp('clock');
+$('#widgetWeather').onclick = ()=>openApp('weather');
+$('#searchPill').onclick = ()=>toast('Search is a demo — try an app icon!');
+$('#sbRight').onclick = ()=>{ if(locked) return; ccOpen() ? closeCC() : openCC(); };
+$('#homeIndicator').onclick = ()=>{
+  if(locked) return;
+  if(ccOpen()) return closeCC();
+  if(folderOpen()) return closeFolder();
+  if(currentApp) goHome(); else toast('You are on the Home Screen');
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    if(locked) return;
+    if(ccOpen()) closeCC();
+    else if(folderOpen()) closeFolder();
+    else if(currentApp) goHome();
+    return;
+  }
+  if(currentApp==='arcade' && game.on && (e.key==='ArrowUp' || e.key===' ' || e.code==='Space')){
+    e.preventDefault(); game._hop && game._hop();
+  }
+  if((e.key==='l' || e.key==='L') && !e.target.matches('input') && !locked) lockPhone();
+});
+window.addEventListener('resize', ()=>{ if(currentApp==='arcade' && game._resize) game._resize(); });
+
+/* ================= boot ================= */
+applyState();
+buildHome();
+bannerQueue = [0,1,2].slice(0, NOTIFS_LEFT);
+toast('Welcome to Nova Phone — a browser simulation');
+</script>
+</body>
+</html>

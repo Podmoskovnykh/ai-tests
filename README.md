@@ -17,6 +17,7 @@
 <summary><code>gpt-6-luna</code></summary>
 
 - **06-12-2026 · Аквариум · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/aquarium/index.html)
+  - Примечание: ошибка `makeFin` исправлена дополнительным промптом.
 - **06-12-2026 · Chrome Dino · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/game/index.html)
 - **06-12-2026 · iPhone · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/iphone/index.html)
 

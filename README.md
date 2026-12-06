@@ -4,146 +4,150 @@
 
 ## Структура репозитория
 
-Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. Результаты сгруппированы по моделям и раскрываются по нажатию.
+Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. Результаты в README сгруппированы по типу запуска и модели; карточки моделей раскрываются по нажатию.
 
 ## Результаты по моделям
 
-Результаты сгруппированы по моделям. Нажмите на имя модели, чтобы раскрыть список; блоки закрыты по умолчанию.
+Результаты сгруппированы по типу запуска, затем по моделям. Нажмите на имя модели, чтобы раскрыть список; блоки закрыты по умолчанию. В локальную группу попадают только модели, для которых локальный запуск прямо указан в метаданных. Способ запуска остальных моделей в сохранённых записях не зафиксирован, поэтому он не определяется по названию или квантизации модели.
 Старые результаты анимации растения сохранены как архивные. Текущий промпт SVG заменён аквариумом.
+
+### Локальные модели
+
+<details>
+<summary><code>omnicoder-9b@q6_k</code></summary>
+
+- **11-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html)
+- **11-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html)
+
+</details>
+
+### Остальные модели
 
 <details>
 <summary><code>glm-5.3-flash</code></summary>
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html)
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html)
-- **06-12-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html)
+- **06-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html)
+- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html)
+- **06-12-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>deepseek-v4.1-flash</code></summary>
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html)
-- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html)
-- **05-12-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html)
+- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html)
+- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html)
+- **05-12-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
 
-- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
+- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
 
 </details>
 
 <details>
 <summary><code>hy4-flash</code></summary>
 
-- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html)
+- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html)
 
 </details>
 
 <details>
 <summary><code>qwen3.6-35b-a3b-q8_0</code></summary>
 
-- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html)
+- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>claude-opus-4.8</code></summary>
 
-- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html)
-
-</details>
-
-<details>
-<summary><code>omnicoder-9b@q6_k</code></summary>
-
-- **11-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html)
-- **11-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html)
+- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>nemotron-3-super-free</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html)
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>minimax-m2.5</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html)
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>kimi-k2.6</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html)
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>grok-4.3</code></summary>
 
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gpt-5.5</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html)
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>glm-4.5-air</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html)
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gemini-3.1-flash-lite</code></summary>
 
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>deepseek-v4-flash</code></summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html)
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>qwen3.5-flash</code></summary>
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gpt-oss-120b</code></summary>
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html)
 
 </details>
 
 ## Промпты
 
-Модель автоматически определяет свой идентификатор из метаданных запуска. Новые результаты добавляются списком внутри свернутого по умолчанию блока модели. Дата — `DD-MM-YYYY`; сортировать нужно хронологически, от новых к старым.
+Модель автоматически определяет свой идентификатор из метаданных запуска. Для новых запусков зафиксирован целевой effort `medium`: выставьте его в настройках раннера до генерации, если настройка доступна. Текст промпта сам по себе не меняет runtime-параметры. В README записывайте только подтверждённое значение: `medium`, `не поддерживается` (если раннер явно не поддерживает настройку) или `не зафиксирован` (если значение нельзя проверить). Для старых результатов effort не восстанавливается и отмечен как `не зафиксирован`. Новые результаты добавляются списком внутри свернутого по умолчанию блока модели. Дата — `DD-MM-YYYY`; сортировать нужно хронологически, от новых к старым.
 
 ### Living Glass Aquarium — аквариум на Three.js
 
@@ -155,11 +159,13 @@
 
 ## Integration with the benchmark repository
 
-This benchmark replaces the previous plant-animation prompt. Save the aquarium at `aquarium/index.html` inside the model's folder. Keep existing plant-animation results in the README as archived results; add the aquarium as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
+This benchmark replaces the previous plant-animation prompt. Save the aquarium at `aquarium/index.html` inside the model's folder. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
+Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `aquarium/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `Аквариум`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+Save the finished project as `aquarium/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+
+Classify the run from explicit launch metadata. Put explicitly local runs under `### Локальные модели`; put all other runs under `### Остальные модели`. Do not infer local execution from a model name, quantization, or model weights. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 
 ## Goal
 
@@ -530,9 +536,11 @@ Deliver a complete living aquarium, not an early prototype. Prioritize the combi
 ````text
 Create a single-file HTML game using Three.js that is a 3D low-poly interpretation of the Google Chrome Dinosaur endless runner. Use a procedurally generated, stylized environment such as a low-poly desert or prehistoric landscape. Build the T-Rex from basic shapes and make it run forward automatically. Let the player jump with the spacebar to avoid low-poly cacti or rocks. Increase the speed as the game progresses and show the score in a corner. Use a vibrant palette and soft lighting, and handle window resizing. Load Three.js from a CDN.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
+Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `game/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `Chrome Dino`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+Save the finished project as `game/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+
+Classify the run from explicit launch metadata. Put explicitly local runs under `### Локальные модели`; put all other runs under `### Остальные модели`. Do not infer local execution from a model name, quantization, or model weights. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -560,9 +568,11 @@ Interactions:
 
 Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. Do not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
+Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `iphone/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Update the root `README.md` by adding a dated result item under that model's `<details>` block, labeled `iPhone`, with a GitHub Pages link formed from the actual saved path and the existing base URL `https://podmoskovnykh.github.io/ai-tests/`. If the model has no block yet, create one with `<details>` and `<summary>` and leave it collapsed (do not add the `open` attribute). Preserve all older results, including the archived plant-animation results. Sort model blocks by their newest result date and items inside each model by date, newest first; parse `DD-MM-YYYY` as a date, not as text. If the same model already has an item for this project and date, update that item instead of duplicating it. Do not create project-level tables or modify unrelated results.
+Save the finished project as `iphone/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+
+Classify the run from explicit launch metadata. Put explicitly local runs under `### Локальные модели`; put all other runs under `### Остальные модели`. Do not infer local execution from a model name, quantization, or model weights. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -581,11 +591,13 @@ Complete all three projects in one run. All three are required; create separate,
 
 Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
 
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder. Derive the model folder once and use it for all outputs. Use the actual run date in `DD-MM-YYYY` format.
+Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder. Derive the model folder once and use it for all outputs. Use the actual run date in `DD-MM-YYYY` format.
 
 Save the three projects separately inside the derived model folder as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
 
-Update the root `README.md` in the same change. Add three dated project items under the model's `<details>` block, each with a link built from the actual saved path using the existing GitHub Pages base URL. Create a model block if needed and leave it collapsed by omitting the `open` attribute. Preserve earlier results, including archived plant-animation entries. Sort model blocks by newest result date and entries within each block by date, newest first; interpret `DD-MM-YYYY` chronologically, not lexicographically. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
+Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+
+Classify the run from explicit launch metadata. Put explicitly local runs under `### Локальные модели`; put all other runs under `### Остальные модели`. Do not infer local execution from a model name, quantization, or model weights. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. For each project, add a separate dated item using its README label (`Аквариум`, `Chrome Dino`, or `iPhone`) and actual saved path. Use the line structure `- **DD-MM-YYYY · project label · Effort: medium** — [открыть](...)`. Build each link target by appending that project's exact path relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results. Add three dated project items under the model's block, one for each saved path. Create the model block under the correct launch-type heading if needed, leave it collapsed, preserve earlier results including archived plant-animation entries, and sort model blocks and result items by date, newest first. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
 
 Review all three files. Fix obvious bugs and ensure the aquarium animates and its controls work, the runner is playable, and the phone navigation and mini game work. Report the three result paths and the README path.
 ````

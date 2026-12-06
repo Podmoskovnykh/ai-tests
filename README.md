@@ -48,6 +48,7 @@
 
 | Дата | Модель | Результат |
 |---|---|---|
+| 06-12-2026 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html) |
 
 ## Промпты
 

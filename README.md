@@ -96,19 +96,17 @@
 
 ### Локальные модели
 
-Локальные модели не ищутся на OpenRouter и не распределяются по ценовым уровням.
-
 <details>
 <summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
 
 <details>
-<summary>Effort: не зафиксирован</summary>
+<summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/high/aquarium/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/high/iphone/index.html)
 
-- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/game/index.html)
+- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/high/game/index.html)
 
 </details>
 

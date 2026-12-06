@@ -4,11 +4,11 @@
 
 ## Структура репозитория
 
-Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач, а в каждой папке задачи хранится только итоговый `index.html`. Промпты находятся в конце этого файла. В таблицах ниже указаны дата, название модели и ссылка на результат.
+Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. В таблицах ниже указаны дата, название модели и ссылка на результат.
 
 ## Модели и задачи
 
-Для старых результатов дата восстановлена по первому Git-коммиту файла. Новые строки добавляй с датой запуска; в каждой таблице свежие результаты располагаются сверху.
+Новые строки добавляй с датой запуска; в каждой таблице свежие результаты располагаются сверху.
 
 ### svg
 
@@ -44,12 +44,6 @@
 | 2026-05-10 | `minimax-m2.5` | [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html) |
 | 2026-05-10 | `deepseek-v4-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html) |
 
-### scheduler
-
-| Дата | Модель | Результат |
-|---|---|---|
-| 2026-12-05 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/scheduler/index.html) |
-
 ### iphone
 
 | Дата | Модель | Результат |
@@ -82,27 +76,6 @@ Update the game table in the root `README.md` in the same change. Add a new row 
 
 When finished, report the paths to the result file and the updated README.
 ```
-
-### Все три проекта за один запуск
-
-```text
-Complete all three benchmark projects in one run. All three deliverables are required. Build three separate, polished, interactive, responsive HTML projects; do not stop after the first or combine them into one page.
-
-1. Plant animation: create a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to grow a plant: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly.
-2. Dinosaur runner: create a single-file low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include a restart control and handle window resizing.
-3. Resource scheduling puzzle: create a single-file interactive logic puzzle. The player assigns fictional jobs to three resource pools. Jobs have CPU and memory requirements, durations, and optional prerequisites; pools have capacity limits. Show a visual schedule timeline and capacity meters, reject invalid assignments with a clear explanation, and score a valid schedule. Include a hint and a way to reveal one valid solution.
-
-Use fictional labels and synthetic values throughout. Do not inspect, quote, or imitate any real project, repository, source code, brand, service names, configuration, URLs, screenshots, or architecture. Do not include real customer or operational data. Invent the visual design and scenario independently.
-
-Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator rather than guessing. Derive this once and use the same model folder for all three projects.
-
-Save the three complete outputs as `svg/index.html`, `game/index.html`, and `scheduler/index.html` inside that model folder. Keep each project's HTML, CSS, and JavaScript in its own file. Do not create support, prompt, report, asset, or build files. The plant and scheduler projects must use no external libraries; Three.js from a CDN is allowed only for the runner.
-
-Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `YYYY-MM-DD` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
-
-When finished, report the three result paths and the updated README path.
-```
-
 ### iPhone: домашний экран
 
 ```text
@@ -128,4 +101,25 @@ Before creating files, determine your exact model ID from the current runtime me
 Save the finished project as `iphone/index.html` inside that model's folder. In the root `README.md`, add a row to the `iphone` results table with the actual run date in `YYYY-MM-DD` format, the model folder name, and a GitHub Pages result link built from the saved path using the repository's existing URL pattern. Keep older results and sort the table newest first. Do not change other result tables.
 
 Review your code before finishing. Fix obvious bugs and make sure the phone layout, app navigation, lock/unlock flow, Control Center, theme toggle, notifications, and mini game work. Report the result path and README path.
+```
+
+
+### Все три проекта за один запуск
+
+```text
+Complete all three benchmark projects in one run. All three deliverables are required. Build three separate, polished, interactive, responsive HTML projects; do not stop after the first or combine them into one page.
+
+1. Plant animation: create a single-file HTML/CSS/JS demo with no external libraries. Use inline SVG to grow a plant: the stem extends, leaves sprout and unfurl with springy, wind-like motion, and the animation loops seamlessly.
+2. Dinosaur runner: create a single-file low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include a restart control and handle window resizing.
+3. iPhone home screen: create a single-file HTML/CSS/JavaScript project that recreates a modern iPhone home screen as accurately as possible in a browser. Draw a realistic phone frame with rounded corners, thin bezels, Dynamic Island, status bar, battery/Wi-Fi/signal icons, and home indicator. Add wallpaper, app icons, dock, widgets, folders, and notification badges. Use CSS-only generic icons; do not use Apple logos, real app logos, or copyrighted icons. Implement app screens, simulated lock/unlock, light/dark mode, a working Control Center, and fake notifications. Show your exact model family/name subtly in Settings/About. Include a playable tap-to-dodge mini game inside the phone with score and restart controls.
+
+Use fictional labels and synthetic values throughout. Do not inspect, quote, or imitate any real project, repository, source code, brand, service names, configuration, URLs, screenshots, or architecture. Do not include real customer or operational data. Invent the visual design and scenario independently.
+
+Identify your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical model ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator rather than guessing. Derive this once and use the same model folder for all three projects.
+
+Save the three complete outputs as `svg/index.html`, `game/index.html`, and `iphone/index.html` inside that model folder. Keep each project's HTML, CSS, and JavaScript in its own file. Do not create support, prompt, report, asset, or build files. The plant and iPhone projects must use no external libraries; Three.js from a CDN is allowed only for the runner. Do not access or modify real device settings or files; all phone interactions are browser simulations.
+
+Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `YYYY-MM-DD` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
+
+When finished, report the three result paths and the updated README path.
 ```

@@ -50,6 +50,11 @@
 |---|---|---|
 | 2026-12-05 | `deepseek-v4.1-flash` | [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/scheduler/index.html) |
 
+### iphone
+
+| Дата | Модель | Результат |
+|---|---|---|
+
 ## Промпты
 
 В промптах модель сама определяет свой идентификатор по метаданным текущего запуска, использует соответствующее имя папки и указывает дату запуска в формате `YYYY-MM-DD`. Если точный идентификатор или дата недоступны, она должна уточнить их у оператора, а не угадывать.
@@ -96,4 +101,31 @@ Save the three complete outputs as `svg/index.html`, `game/index.html`, and `sch
 Update all three matching tables in the root `README.md` in the same change. Add one row per project with the actual run date in `YYYY-MM-DD` format, the derived model folder name, and a result link built from the saved path using the repository's existing GitHub Pages URL pattern. Use the same run date for all three rows. Preserve historical rows, sort each table newest first, and do not replace results from earlier dates. If a row for the same model and date already exists, update it rather than duplicating it.
 
 When finished, report the three result paths and the updated README path.
+```
+
+### iPhone: домашний экран
+
+```text
+Create a single-file HTML, CSS, and JavaScript project that recreates a modern iPhone home screen as accurately as possible inside a browser. This must be an interactive simulation, not a static mockup, and it must not access or modify the real computer or its files.
+
+Visual requirements:
+- Draw a realistic phone frame with rounded corners, thin bezels, Dynamic Island, status bar, battery/Wi-Fi/signal indicators, and home indicator.
+- Build a polished home screen with an original wallpaper, app grid, dock, widgets, folders, and notification badges.
+- Make the layout adapt to the viewport while keeping the phone screen's proportions and text legible.
+- Use original generic app icons made with CSS only. Do not use Apple logos, real app logos, copyrighted icons, external images, libraries, frameworks, fonts, or imported assets.
+
+Interactions:
+- Tapping app icons opens working app screens; include a back-to-home action.
+- Implement a simulated lock/unlock flow, light/dark mode, a Control Center with working demo toggles, and fake notifications.
+- Include a Settings/About screen that subtly displays your exact model family/name, derived from the runtime model ID. Do not invent a model identity.
+- Include an Arcade app with a playable tap-to-dodge mini game. It must run inside the phone screen and have working score and restart controls; support both touch/click and keyboard input.
+- Make every visible control functional and provide clear feedback for actions.
+
+Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. Do not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
+
+Before creating files, determine your exact model ID from the current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise create a lowercase folder name from the canonical model ID, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing.
+
+Save the finished project as `iphone/index.html` inside that model's folder. In the root `README.md`, add a row to the `iphone` results table with the actual run date in `YYYY-MM-DD` format, the model folder name, and a GitHub Pages result link built from the saved path using the repository's existing URL pattern. Keep older results and sort the table newest first. Do not change other result tables.
+
+Review your code before finishing. Fix obvious bugs and make sure the phone layout, app navigation, lock/unlock flow, Control Center, theme toggle, notifications, and mini game work. Report the result path and README path.
 ```

@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>The Night Orchard — a resource scheduling puzzle</title>
+<style>
+  :root {
+    --bg: #0a0f1d;
+    --bg-2: #0e1528;
+    --panel: rgba(18, 26, 46, 0.78);
+    --panel-solid: #121a2e;
+    --panel-raise: rgba(27, 38, 64, 0.72);
+    --ink: #edf1e7;
+    --muted: #9aa8b5;
+    --faint: #67758a;
+    --line: rgba(179, 199, 219, 0.13);
+    --line-strong: rgba(179, 199, 219, 0.26);
+    --gold: #f4c66f;
+    --gold-soft: #d9b36c;
+    --mint: #8be3b0;
+    --danger: #ff8b7d;
+    --danger-soft: rgba(255, 139, 125, 0.15);
+    --success: #8be3b0;
+    --ember: #ff9a6b;
+    --moss: #7fda9e;
+    --halcyon: #91b6ff;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Avenir Next", "Futura", "Trebuchet MS", sans-serif;
+    --mono: "SFMono-Regular", "IBM Plex Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    color: var(--ink);
+    font-family: var(--sans);
+    background:
+      radial-gradient(72vw 60vh at 90% -12%, rgba(244, 198, 111, 0.13), transparent 62%),
+      radial-gradient(52vw 48vh at 4% 28%, rgba(111, 196, 168, 0.09), transparent 65%),
+      radial-gradient(48vw 44vh at 70% 100%, rgba(129, 132, 255, 0.08), transparent 60%),
+      linear-gradient(160deg, #0b1120 0%, #080d18 58%, #0a1020 100%);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+    background-image:
+      linear-gradient(rgba(171, 194, 220, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(171, 194, 220, 0.05) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse at 50% 30%, black 10%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 10%, transparent 78%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.22;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+  }
+
+  button { font: inherit; }
+
+  ::selection { background: rgba(244, 198, 111, 0.28); }
+
+  :focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: min(1520px, 100%);
+    margin: 0 auto;
+    padding: clamp(16px, 2.6vw, 34px) clamp(16px, 3.4vw, 54px) 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  /* ---------- top bar ---------- */
+
+  .appbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: clamp(14px, 1.6vw, 20px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--gold);
+  }
+
+  .brand-mark svg { width: 18px; height: 18px; }
+
+  .brand-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brand-name span {
+    color: var(--faint);
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    margin-left: 8px;
+  }
+
+  .app-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:hover {
+    border-color: rgba(244, 198, 111, 0.45);
+    background: rgba(244, 198, 111, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    transform: none;
+    border-color: var(--line);
+    background: transparent;
+  }
+
+  .btn .icon {
+    font-size: 12px;
+    line-height: 0;
+    letter-spacing: 0;
+    color: var(--gold);
+  }
+
+  .btn.primary {
+    border-color: transparent;
+    background: var(--gold);
+    color: #1d170b;
+    font-weight: 650;
+  }
+
+  .btn.primary:hover {
+    background: #ffd98b;
+    box-shadow: 0 0 28px rgba(244, 198, 111, 0.18);
+  }
+
+  .btn.primary .icon { color: inherit; }
+
+  .btn.ghost { min-height: 34px; }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+    align-items: end;
+    gap: clamp(22px, 4vw, 66px);
+    padding: clamp(22px, 3.2vw, 38px) 0 clamp(20px, 2.5vw, 30px);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 13px;
+    color: var(--gold-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .kicker::before {
+    content: "";
+    width: 26px;
+    height: 1px;
+    flex: none;
+    background: var(--gold-soft);
+    opacity: 0.65;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(44px, 5.5vw, 80px);
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  h1 em {
+    color: var(--gold);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .hero-copy p {
+    max-width: 64ch;
+    margin: 15px 0 0;
+    color: var(--muted);
+    font-size: clamp(12px, 1.06vw, 14px);
+    line-height: 1.75;
+    letter-spacing: 0.012em;
+  }
+
+  .hero-copy p strong { color: var(--ink); font-weight: 500; }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 17px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 23px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .tag b { color: var(--ink); font-weight: 500; }
+  .tag.gold { border-color: rgba(244, 198, 111, 0.28); color: var(--gold-soft); }
+  .tag .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+  .summary {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background:
+      linear-gradient(145deg, rgba(30, 42, 72, 0.78), rgba(14, 22, 40, 0.82));
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+  }
+
+  .summary::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.65;
+  }
+
+  .summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--faint);
+  }
+
+  .status-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(244, 198, 111, 0.6);
+  }
+
+  .summary.is-ready .status-pill { color: var(--mint); }
+  .summary.is-ready .status-pill::before { background: var(--mint); box-shadow: 0 0 10px rgba(139, 227, 176, 0.6); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  .stat {
+    min-width: 0;
+    padding: 13px 14px 15px;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--line); }
+
+  .stat-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: clamp(20px, 1.9vw, 27px);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value small {
+    color: var(--faint);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .stat-value.is-gold { color: var(--gold); }
+  .stat-value.is-mint { color: var(--mint); }
+
+  .summary-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .summary-foot b { color: var(--gold-soft); font-weight: 500; }
+
+  /* ---------- workspace ---------- */
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(288px, 354px) minmax(0, 1fr);
+    gap: clamp(14px, 1.8vw, 22px);
+    align-items: start;
+    min-height: 0;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(21, 31, 53, 0.76), rgba(12, 19, 35, 0.8));
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.18);
+  }
+
+  .queue-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 690px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 17px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .panel-title .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: rgba(244, 198, 111, 0.1);
+    color: var(--gold);
+    font-size: 7.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .panel-sub {
+    margin: 0;
+    padding: 8px 17px 11px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.04em;
+    line-height: 1.65;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .job-list {
+    padding: 9px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(154, 168, 181, 0.25) transparent;
+  }
+
+  .job-list::-webkit-scrollbar { width: 6px; }
+  .job-list::-webkit-scrollbar-thumb { background: rgba(154, 168, 181, 0.25); border-radius: 99px; }
+
+  .job-card {
+    position: relative;
+    margin-bottom: 6px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.018);
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .job-card:last-child { margin-bottom: 2px; }
+
+  .job-card:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.032);
+  }
+
+  .job-card.is-selected {
+    border-color: rgba(244, 198, 111, 0.55);
+    background: rgba(244, 198, 111, 0.055);
+    box-shadow: 0 0 0 1px rgba(244, 198, 111, 0.08), 0 10px 30px rgba(0, 0, 0, 0.16);
+  }
+
+  .job-card.is-assigned {
+    background: rgba(255, 255, 255, 0.012);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .job-card.is-assigned .job-main { opacity: 0.78; }
+  .job-card.is-dragging { opacity: 0.5; border-color: var(--gold-soft); }
+
+  .job-card.is-hinted {
+    animation: card-pulse 1.8s ease-in-out 2;
+    border-color: rgba(244, 198, 111, 0.6);
+  }
+
+
+  .job-main {
+    display: block;
+    width: 100%;
+    padding: 10px 11px 9px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .job-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .job-ord {
+    flex: none;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .job-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stage-tag,
+  .pool-tag {
+    flex: none;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 6.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .pool-tag {
+    color: var(--pool-color, var(--gold));
+    background: color-mix(in srgb, var(--pool-color, var(--gold)) 12%, transparent);
+  }
+
+  .pool-tag .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin-top: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .job-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .job-meta span::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .job-deps {
+    margin-top: 6px;
+    overflow: hidden;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .job-deps b { color: var(--muted); font-weight: 500; }
+  .job-deps.is-met b { color: var(--mint); }
+
+  .job-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(10, 15, 29, 0.82);
+    color: var(--faint);
+    font-size: 11px;
+    cursor: pointer;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .job-remove:hover { color: var(--danger); border-color: rgba(255, 139, 125, 0.5); }
+
+  .job-card.is-assigned .job-main { padding-right: 36px; }
+  .job-card.is-assigned .pool-tag { margin-right: 24px; }
+
+  .queue-foot {
+    padding: 10px 16px 11px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+  }
+
+  /* ---------- board ---------- */
+
+  .board {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 14px 17px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .section-index {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    flex: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--gold-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+  }
+
+  .board-title {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .board-subtitle {
+    margin: 4px 0 0;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  .board-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .queue-jump { display: none; }
+
+  .seal-btn {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .seal-btn.is-ready:not(:disabled) {
+    animation: seal-glow 2.8s ease-in-out infinite;
+  }
+
+  .placing-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 43px;
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(244, 198, 111, 0.2);
+    background: linear-gradient(90deg, rgba(244, 198, 111, 0.08), rgba(244, 198, 111, 0.015));
+    color: var(--gold-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+  }
+
+  .placing-bar[hidden] { display: none; }
+
+  .placing-bar .pulse-dot {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 4px rgba(244, 198, 111, 0.1);
+    animation: breathe 2s ease-in-out infinite;
+  }
+
+  .placing-bar strong { color: var(--ink); font-weight: 500; }
+  .placing-bar .cancel {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 5px;
+  }
+
+  .placing-bar .cancel:hover { color: var(--ink); }
+
+  .timeline {
+    padding: 0 16px;
+  }
+
+  .axis-row {
+    position: relative;
+    height: 27px;
+    margin-top: 5px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.04em;
+  }
+
+  .axis-label {
+    position: absolute;
+    top: 6px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .axis-label:first-child { transform: none; }
+  .axis-label:last-child { transform: translateX(-100%); }
+
+  .axis-unit {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    color: var(--faint);
+    font-size: 6.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .axis-cursor {
+    position: absolute;
+    top: 17px;
+    width: 1px;
+    height: 6px;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 160ms ease;
+    pointer-events: none;
+  }
+
+  .pool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .pool {
+    --pool-color: var(--ember);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.015);
+    overflow: hidden;
+    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  }
+
+  .pool[data-pool="ember"] { --pool-color: var(--ember); }
+  .pool[data-pool="moss"] { --pool-color: var(--moss); }
+  .pool[data-pool="halcyon"] { --pool-color: var(--halcyon); }
+
+  .pool.is-target {
+    border-color: color-mix(in srgb, var(--pool-color) 42%, transparent);
+    background: color-mix(in srgb, var(--pool-color) 3%, transparent);
+  }
+
+  .pool.is-hinted {
+    border-color: color-mix(in srgb, var(--pool-color) 65%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--pool-color) 15%, transparent), 0 0 34px color-mix(in srgb, var(--pool-color) 7%, transparent);
+  }
+
+  .pool.is-reject { animation: shake 420ms ease; border-color: rgba(255, 139, 125, 0.6); }
+
+  .pool.is-flash .pool-head { animation: head-flash 900ms ease; }
+
+  .pool-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pool-ident {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .pool-mark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border: 1px solid color-mix(in srgb, var(--pool-color) 36%, transparent);
+    border-radius: 6px;
+    color: var(--pool-color);
+    font-family: var(--mono);
+    font-size: 7px;
+    background: color-mix(in srgb, var(--pool-color) 7%, transparent);
+  }
+
+  .pool-name {
+    margin: 0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+
+  .pool-meta {
+    margin: 3px 0 0;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .pool-meta b { color: var(--muted); font-weight: 500; }
+
+  .pool-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .meters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(86px, 1fr));
+    gap: 5px 10px;
+    min-width: 210px;
+  }
+
+  .meter {
+    display: grid;
+    grid-template-columns: auto minmax(38px, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 6.5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .meter-label { color: var(--faint); font-size: 6.5px; }
+  .meter.is-live .meter-label { color: var(--pool-color); }
+
+  .meter-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pool-color);
+    opacity: 0.78;
+    transition: width 260ms ease, opacity 160ms ease;
+  }
+
+  .meter.is-live .meter-fill { opacity: 1; }
+
+  .meter-value {
+    min-width: 27px;
+    color: var(--muted);
+    font-size: 6.5px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter.is-live .meter-value { color: var(--ink); }
+
+  .pool-place {
+    min-height: 26px;
+    padding: 0 8px;
+    border: 1px solid color-mix(in srgb, var(--pool-color) 38%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--pool-color) 7%, transparent);
+    color: var(--pool-color);
+    font-family: var(--mono);
+    font-size: 6.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  }
+
+  .pool-place:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--pool-color) 14%, transparent);
+    border-color: var(--pool-color);
+  }
+
+  .pool-place:disabled { opacity: 0.3; cursor: default; }
+
+  .pool-lane {
+    position: relative;
+    min-height: 52px;
+    margin: 6px 8px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.016), rgba(255, 255, 255, 0.006));
+    cursor: default;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+
+  .pool.is-target .pool-lane {
+    border-color: color-mix(in srgb, var(--pool-color) 33%, transparent);
+    cursor: pointer;
+  }
+
+  .pool.is-target .pool-lane:hover {
+    border-color: var(--pool-color);
+    background: color-mix(in srgb, var(--pool-color) 6%, transparent);
+  }
+
+  .lane-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .lane-grid-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(190, 208, 228, 0.055);
+  }
+
+  .lane-grid-line.is-major { background: rgba(190, 208, 228, 0.11); }
+  .lane-grid-line.is-end { right: 0 !important; left: auto !important; }
+
+  .lane-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(154, 168, 181, 0.38);
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .lane-empty.is-hidden { display: none; }
+
+  .blocks { position: absolute; inset: 0; }
+
+  .job-block {
+    position: absolute;
+    top: calc(7px + var(--track, 0) * 34px);
+    left: calc(var(--left) * 1%);
+    width: calc(var(--width) * 1% - 3px);
+    min-width: 24px;
+    height: 29px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 7px;
+    border: 1px solid color-mix(in srgb, var(--pool-color) 48%, transparent);
+    border-radius: 5px;
+    background:
+      linear-gradient(100deg, color-mix(in srgb, var(--pool-color) 21%, transparent), color-mix(in srgb, var(--pool-color) 8%, transparent));
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .job-block::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--pool-color);
+    opacity: 0.8;
+  }
+
+  .job-block:hover {
+    background: color-mix(in srgb, var(--pool-color) 25%, transparent);
+    border-color: var(--pool-color);
+    transform: translateY(-1px);
+  }
+
+  .job-block.is-hinted {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(244, 198, 111, 0.18), 0 0 20px rgba(244, 198, 111, 0.12);
+  }
+
+  .block-name {
+    overflow: hidden;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .block-name-short { display: none; }
+
+  .block-time {
+    color: color-mix(in srgb, var(--pool-color) 70%, white);
+    font-family: var(--mono);
+    font-size: 6px;
+    letter-spacing: 0.03em;
+    line-height: 1;
+  }
+
+  .playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: rgba(244, 198, 111, 0.52);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 140ms ease;
+  }
+
+  .playhead::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .timeline.is-inspecting .playhead { opacity: 1; }
+  .timeline.is-inspecting .axis-cursor { opacity: 1; }
+
+  .axis-cursor::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: var(--gold);
+    color: #1b1408;
+    font-family: var(--mono);
+    font-size: 6px;
+    white-space: nowrap;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 0 2px 2px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { display: inline-block; width: 14px; height: 5px; border-radius: 2px; background: var(--muted); opacity: 0.6; }
+  .legend i.gold { background: var(--gold); opacity: 0.8; }
+  .legend .hint-icon { color: var(--gold-soft); }
+
+  .feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 8px 16px 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.018);
+    min-height: 51px;
+    transition: border-color 180ms ease, background 180ms ease;
+  }
+
+  .feedback-icon {
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    flex: none;
+    margin-top: 1px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .feedback-body { min-width: 0; }
+  .feedback-title {
+    margin: 0 0 3px;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .feedback-text {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+
+  .feedback.is-error { border-color: rgba(255, 139, 125, 0.35); background: rgba(255, 139, 125, 0.06); }
+  .feedback.is-error .feedback-icon { border-color: rgba(255, 139, 125, 0.55); color: var(--danger); }
+  .feedback.is-error .feedback-title { color: var(--danger); }
+
+  .feedback.is-success { border-color: rgba(139, 227, 176, 0.3); background: rgba(139, 227, 176, 0.05); }
+  .feedback.is-success .feedback-icon { border-color: rgba(139, 227, 176, 0.55); color: var(--mint); }
+  .feedback.is-success .feedback-title { color: var(--mint); }
+
+  .feedback.is-hint { border-color: rgba(244, 198, 111, 0.36); background: rgba(244, 198, 111, 0.055); }
+  .feedback.is-hint .feedback-icon { border-color: rgba(244, 198, 111, 0.55); color: var(--gold); }
+  .feedback.is-hint .feedback-title { color: var(--gold); }
+
+  .feedback.is-info .feedback-icon { color: var(--gold-soft); }
+
+  .appfoot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.07em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .appfoot b { color: var(--muted); font-weight: 400; }
+
+  /* ---------- result modal ---------- */
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(3, 6, 13, 0.8);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .modal[hidden] { display: none; }
+
+  .modal-card {
+    position: relative;
+    width: min(500px, 100%);
+    padding: 26px 26px 22px;
+    border: 1px solid rgba(244, 198, 111, 0.28);
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(244, 198, 111, 0.1), transparent 48%),
+      linear-gradient(160deg, #18213a, #0d1527);
+    box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transform: translateY(10px) scale(0.985);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .modal.is-open .modal-card { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--ink); border-color: var(--line-strong); }
+
+  .modal-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    color: var(--gold-soft);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .modal-kicker .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  .modal-card h2 {
+    max-width: 12ch;
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(34px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .modal-card h2 em { color: var(--gold); font-style: italic; }
+
+  .score-showcase {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 22px 0 4px;
+  }
+
+  .big-score {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: clamp(56px, 7vw, 80px);
+    font-weight: 500;
+    letter-spacing: -0.08em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .big-score small {
+    color: var(--faint);
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .stars {
+    display: flex;
+    gap: 5px;
+    padding-bottom: 8px;
+    color: rgba(255, 255, 255, 0.14);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .stars .is-on { color: var(--gold); text-shadow: 0 0 16px rgba(244, 198, 111, 0.45); }
+
+  .result-line {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  .result-line strong { color: var(--ink); font-weight: 500; }
+
+  .badge-revealed {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 3px 7px;
+    border: 1px solid rgba(244, 198, 111, 0.3);
+    border-radius: 4px;
+    color: var(--gold-soft);
+    font-family: var(--mono);
+    font-size: 6.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .badge-revealed[hidden] { display: none; }
+
+  .modal[hidden] { display: none; }
+
+  .breakdown {
+    margin: 18px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 5px 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  .breakdown-row span:first-child { color: var(--faint); }
+  .breakdown-row.total { margin-top: 5px; padding-top: 9px; border-top: 1px solid var(--line); color: var(--ink); }
+  .breakdown-row.total span:last-child { color: var(--gold); }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 19px;
+  }
+
+  /* ---------- animations ---------- */
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.5; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes card-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 198, 111, 0); }
+    50% { box-shadow: 0 0 0 1px rgba(244, 198, 111, 0.26), 0 0 24px rgba(244, 198, 111, 0.08); }
+  }
+
+  @keyframes seal-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 198, 111, 0); }
+    50% { box-shadow: 0 0 26px rgba(244, 198, 111, 0.22); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-4px); }
+    36% { transform: translateX(3px); }
+    54% { transform: translateX(-2px); }
+    72% { transform: translateX(1px); }
+  }
+
+  @keyframes head-flash {
+    0%, 100% { background: transparent; }
+    40% { background: rgba(255, 255, 255, 0.045); }
+  }
+
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: minmax(272px, 330px) minmax(0, 1fr); }
+    .queue-panel { max-height: 660px; }
+    .meters { min-width: 178px; grid-template-columns: repeat(2, minmax(75px, 1fr)); }
+  }
+
+  @media (max-width: 940px) {
+    .app { padding: 16px 16px 18px; }
+    .hero { grid-template-columns: 1fr; align-items: start; gap: 18px; padding-top: 20px; }
+    .summary { max-width: 100%; }
+    .workspace { grid-template-columns: 1fr; }
+    .queue-panel { max-height: none; order: 1; scroll-margin-top: 10px; }
+    .board { order: 2; scroll-margin-top: 10px; }
+    .job-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 322px;
+    }
+    .job-card { margin-bottom: 0; }
+    .appfoot { margin-top: 6px; }
+    .queue-jump { display: inline-flex; }
+  }
+
+  @media (min-width: 941px) and (max-height: 1080px) {
+    .app { padding-top: 24px; }
+    .hero { padding: 20px 0 18px; }
+    h1 { font-size: clamp(44px, 4.8vw, 68px); }
+    .kicker { margin-bottom: 10px; }
+    .hero-copy p { margin-top: 10px; line-height: 1.65; }
+    .tags { margin-top: 12px; }
+    .queue-panel { max-height: 590px; }
+    .job-list { padding: 8px; }
+    .job-main { padding: 9px 11px 8px; }
+    .job-meta { margin-top: 5px; }
+    .job-deps { margin-top: 4px; }
+    .job-card { margin-bottom: 5px; }
+    .feedback { margin-bottom: 13px; }
+  }
+
+  @media (max-width: 660px) {
+    .appbar { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+    .brand-name span { display: none; }
+    .app-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .app-actions .btn { width: 100%; }
+    .btn { min-height: 32px; padding: 0 10px; font-size: 7px; }
+    .btn .icon { font-size: 10px; }
+    .hero { gap: 14px; padding: 18px 0 16px; }
+    h1 { font-size: clamp(38px, 11vw, 54px); }
+    .hero-copy p { font-size: 11px; line-height: 1.7; }
+    .summary-head { padding: 10px 12px; }
+    .stat { padding: 10px 10px 12px; }
+    .stat-value { font-size: 20px; }
+    .summary-foot { padding: 8px 12px; font-size: 6.3px; }
+    .board-head { padding: 12px; }
+    .board-subtitle { display: none; }
+    .seal-btn { padding: 0 10px; }
+    .timeline { padding: 0 10px; }
+    .axis-row { height: 24px; }
+    .axis-label { font-size: 6.4px; }
+    .pool-head { padding: 9px 10px 7px; gap: 8px; }
+    .pool-side { width: 100%; align-items: flex-end; justify-content: space-between; }
+    .meters { flex: 1; min-width: 0; }
+    .pool-place { flex: none; min-height: 33px; padding: 0 11px; }
+    .pool-lane { margin: 5px 6px 6px; }
+    .job-block { padding: 0 5px; }
+    .block-name { font-size: 8px; }
+    .block-name-full { display: none; }
+    .block-name-short { display: inline; }
+    .block-time { display: none; }
+    .feedback { margin: 7px 10px 12px; }
+    .feedback-text { font-size: 10px; }
+    .appfoot { display: none; }
+    .legend { padding-bottom: 4px; }
+    .job-list { grid-template-columns: 1fr; max-height: 330px; }
+    .modal-card { padding: 22px 18px 18px; }
+    .score-showcase { margin-top: 17px; }
+  }
+
+  @media (max-height: 760px) and (min-width: 941px) {
+    .hero { padding-top: 18px; padding-bottom: 18px; }
+    h1 { font-size: clamp(42px, 4.6vw, 64px); }
+    .hero-copy p { margin-top: 10px; }
+    .tags { margin-top: 12px; }
+    .queue-panel { max-height: 570px; }
+    .job-list { padding: 7px; }
+    .job-main { padding: 8px 10px 7px; }
+    .job-meta { margin-top: 5px; }
+    .job-deps { margin-top: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M4 4h5v5H4zM11 4h5v5h-5zM4 11h5v5H4zM11 11h5v5h-5z" stroke="currentColor" stroke-width="1"/>
+          <path d="M9 9l2 2M9 11l2-2" stroke="currentColor" stroke-width="1" opacity=".55"/>
+        </svg>
+      </span>
+      <div class="brand-name">Night Orchard<span>shift puzzle / 07</span></div>
+    </div>
+    <div class="app-actions">
+      <button class="btn ghost" id="hintBtn" type="button"><span class="icon">✦</span> Hint</button>
+      <button class="btn ghost" id="revealBtn" type="button"><span class="icon">◈</span> Reveal plan</button>
+      <button class="btn ghost" id="resetBtn" type="button"><span class="icon">↺</span> Reset</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-copy">
+      <p class="kicker">a synthetic resource scheduling puzzle</p>
+      <h1 id="pageTitle">The Night <em>Orchard</em></h1>
+      <p>
+        Nine commissions, three humming resource pools, one <strong>eighteen-beat window</strong>.
+        Seat every job, honour its prerequisites, and keep CPU and memory inside their caps.
+        Fast, tidy chains earn the best score.
+      </p>
+      <div class="tags" aria-label="Puzzle facts">
+        <span class="tag gold"><span class="dot"></span> par <b>14 beats</b></span>
+        <span class="tag"><span class="dot"></span> 9 jobs · 3 pools</span>
+        <span class="tag"><span class="dot"></span> all data invented</span>
+      </div>
+    </div>
+
+    <aside class="summary" id="summary" aria-label="Shift readout">
+      <div class="summary-head">
+        <span>shift readout / live</span>
+        <span class="status-pill" id="shiftStatus">draft</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Seated</span>
+          <span class="stat-value" id="assignedStat">0<small>/9</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Makespan</span>
+          <span class="stat-value" id="makespanStat">—<small>/18</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Projected score</span>
+          <span class="stat-value" id="scoreStat">—</span>
+        </div>
+      </div>
+      <div class="summary-foot">
+        <span>par <b>14 beats</b> · window 18</span>
+        <span id="scoreNote">seal when complete</span>
+      </div>
+    </aside>
+  </section>
+
+  <main class="workspace">
+    <aside class="panel queue-panel" aria-labelledby="queueTitle">
+      <header class="panel-head">
+        <h2 class="panel-title" id="queueTitle">Job roster <span class="count" id="queueCount">9 left</span></h2>
+        <span class="tag" style="min-height:20px">by depth</span>
+      </header>
+      <p class="panel-sub">Pick a queued job, then choose a pool. Drag is optional; click is enough.</p>
+      <div class="job-list" id="jobList"></div>
+      <div class="queue-foot">S1 roots · S2 offshoots · S3 weave · S4 crown. Prerequisites must be seated first.</div>
+    </aside>
+
+    <section class="panel board" id="board" aria-labelledby="boardTitle">
+      <header class="board-head">
+        <div class="board-head-left">
+          <span class="section-index" aria-hidden="true">03</span>
+          <div>
+            <h2 class="board-title" id="boardTitle">Shift timeline</h2>
+            <p class="board-subtitle">18-beat window · hover a lane to inspect live capacity</p>
+          </div>
+        </div>
+        <div class="board-actions">
+          <button class="btn ghost queue-jump" id="queueJumpBtn" type="button">
+            <span class="icon">↑</span>
+            <span>Jobs <b id="queueJumpCount">9</b></span>
+          </button>
+          <button class="btn primary seal-btn" id="sealBtn" type="button" disabled>
+            <span class="icon">✧</span>
+            <span>Seal schedule</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="placing-bar" id="placingBar" hidden>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="placingText"></span>
+        <button class="cancel" id="cancelPlacement" type="button">Cancel</button>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="axis-row" id="axis" aria-hidden="true">
+          <span class="axis-cursor" id="axisCursor" data-label="0.0"></span>
+        </div>
+        <div class="pool-list" id="poolList"></div>
+        <div class="legend">
+          <span><i class="gold"></i> dependency handoff</span>
+          <span><i></i> concurrent work stacks upward</span>
+          <span><span class="hint-icon">✦</span> hint points to a sound next move</span>
+        </div>
+      </div>
+
+      <div class="feedback is-info" id="feedback" role="status" aria-live="polite">
+        <span class="feedback-icon" id="feedbackIcon" aria-hidden="true">→</span>
+        <div class="feedback-body">
+          <p class="feedback-title" id="feedbackTitle">Your move</p>
+          <p class="feedback-text" id="feedbackText">Select a queued job, then place it in a resource pool. The scheduler handles sequencing automatically.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="appfoot">
+    <span>Night Orchard / a fictional capacity puzzle / <b>no real systems, jobs or people</b></span>
+    <span>capacity is checked at every beat · score rewards speed &amp; clean handoffs</span>
+  </footer>
+</div>
+
+<div class="modal" id="resultModal" hidden aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalResult">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close result">×</button>
+    <p class="modal-kicker"><span class="dot"></span><span id="modalKicker">shift sealed</span></p>
+    <h2 id="modalTitle">The orchard <em>hums.</em></h2>
+    <div class="score-showcase">
+      <div class="big-score"><span id="modalScore">1000</span><small>/ 1000</small></div>
+      <div class="stars" id="modalStars" aria-label="Three stars">✦<span>✦</span><span>✦</span></div>
+    </div>
+    <p class="result-line" id="modalResult">Nine jobs, <strong>14 beats</strong>, every meter intact.</p>
+    <span class="badge-revealed" id="modalRevealed" hidden>valid plan revealed</span>
+    <div class="breakdown">
+      <div class="breakdown-row"><span>Completion · all nine jobs seated</span><span id="modalCompletion">+150</span></div>
+      <div class="breakdown-row"><span>Tempo · makespan <span id="modalMakespan">14</span> of 18 beats</span><span id="modalTempo">+600</span></div>
+      <div class="breakdown-row"><span>Handoffs · <span id="modalHandoffs">8 / 8</span> started on the beat</span><span id="modalChain">+250</span></div>
+      <div class="breakdown-row total"><span>Total</span><span id="modalTotal">1000</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalTune" type="button">Keep tuning</button>
+      <button class="btn primary" id="modalReset" type="button">New shift</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const HORIZON = 18;
+  const PAR = 14;
+  const TOTAL_JOBS = 9;
+
+  const POOLS = [
+    { id: "ember", name: "Ember", code: "01", cpu: 7, mem: 12, note: "heat & heavy memory" },
+    { id: "moss", name: "Moss", code: "02", cpu: 6, mem: 15, note: "wide memory, narrow core" },
+    { id: "halcyon", name: "Halcyon", code: "03", cpu: 9, mem: 8, note: "wide core, shallow memory" }
+  ];
+
+  const JOBS = [
+    { id: "lumen", name: "Lumen Bloom", code: "N-01", stage: 1, cpu: 3, mem: 4, dur: 3, deps: [], flavor: "Wake the slow light in the rafters." },
+    { id: "glass", name: "Glass Orchard", code: "N-02", stage: 1, cpu: 5, mem: 4, dur: 4, deps: [], flavor: "Grow a small harvest of mirrors." },
+    { id: "kelp", name: "Kelp Cipher", code: "N-03", stage: 2, cpu: 2, mem: 6, dur: 4, deps: ["lumen"], flavor: "Read the tide's cramped handwriting." },
+    { id: "moth", name: "Moth Chorus", code: "N-04", stage: 2, cpu: 4, mem: 2, dur: 3, deps: ["lumen"], flavor: "Teach the dusk to sing in rounds." },
+    { id: "tidal", name: "Tidal Atlas", code: "N-05", stage: 2, cpu: 7, mem: 4, dur: 5, deps: ["glass"], flavor: "Chart a sea that hasn't arrived yet." },
+    { id: "static", name: "Static Garden", code: "N-06", stage: 2, cpu: 2, mem: 9, dur: 3, deps: ["glass"], flavor: "Sow a meadow inside the signal." },
+    { id: "census", name: "Ember Census", code: "N-07", stage: 3, cpu: 3, mem: 7, dur: 3, deps: ["kelp"], flavor: "Count the sparks that overslept." },
+    { id: "nectar", name: "Nectar Forge", code: "N-08", stage: 3, cpu: 4, mem: 6, dur: 4, deps: ["moth"], flavor: "Press the last of the wild sweetness." },
+    { id: "halo", name: "Halo Foundry", code: "N-09", stage: 4, cpu: 6, mem: 5, dur: 4, deps: ["census", "nectar"], flavor: "Cast a quiet ring for morning." }
+  ];
+
+  const SOLUTION = {
+    lumen: "moss",
+    glass: "ember",
+    kelp: "moss",
+    moth: "moss",
+    tidal: "halcyon",
+    static: "ember",
+    census: "ember",
+    nectar: "moss",
+    halo: "ember"
+  };
+
+  const HINTS = {
+    lumen: "Lumen Bloom has no prerequisites. Moss has 6 CPU and 15 MEM — enough room for its two children to start together at beat 3.",
+    glass: "Glass Orchard is a root job, and Ember's 7 CPU / 12 MEM can absorb it before the dependent chain begins.",
+    kelp: "Kelp Cipher must follow Lumen Bloom. Moss can run it beside Moth Chorus at beat 3 without exceeding 6 CPU.",
+    moth: "Moth Chorus only asks for 2 MEM. Moss can pair it with Kelp Cipher at beat 3, keeping both chains moving.",
+    tidal: "Tidal Atlas needs 7 CPU, which Moss cannot supply. Halcyon's 9 CPU and 8 MEM can take it alone after Glass Orchard.",
+    static: "Static Garden needs 9 MEM, one more than Halcyon's cap. Ember can host it right after Glass Orchard and still stay inside 12 MEM.",
+    census: "Ember Census needs 7 MEM and must wait for Kelp Cipher. Ember is clear at beat 7.",
+    nectar: "Nectar Forge follows Moth Chorus at beat 6. Moss has the memory headroom for its 6 MEM.",
+    halo: "Halo Foundry waits for both Ember Census and Nectar Forge. Ember has a clean 6 CPU / 5 MEM window from beat 10."
+  };
+
+  const poolById = Object.fromEntries(POOLS.map((pool) => [pool.id, pool]));
+  const jobById = Object.fromEntries(JOBS.map((job) => [job.id, job]));
+  const orderedJobs = [...JOBS].sort((a, b) => a.stage - b.stage || JOBS.indexOf(a) - JOBS.indexOf(b));
+
+  const state = {
+    assignments: {},
+    selected: null,
+    hoverTime: null,
+    hintedJob: null,
+    hintedPool: null,
+    focusJob: null,
+    revealed: false,
+    sealed: false,
+    lastSchedule: null
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const round = (value) => Math.round(value);
+
+  const jobList = $("#jobList");
+  const poolList = $("#poolList");
+  const timeline = $("#timeline");
+  const feedback = $("#feedback");
+  const feedbackIcon = $("#feedbackIcon");
+  const feedbackTitle = $("#feedbackTitle");
+  const feedbackText = $("#feedbackText");
+  const placingBar = $("#placingBar");
+  const placingText = $("#placingText");
+  const sealBtn = $("#sealBtn");
+  const summary = $("#summary");
+  const shiftStatus = $("#shiftStatus");
+  const assignedStat = $("#assignedStat");
+  const makespanStat = $("#makespanStat");
+  const scoreStat = $("#scoreStat");
+  const scoreNote = $("#scoreNote");
+  const queueCount = $("#queueCount");
+  const queueJumpCount = $("#queueJumpCount");
+  const resultModal = $("#resultModal");
+  const modalScore = $("#modalScore");
+  const modalStars = $("#modalStars");
+  const modalResult = $("#modalResult");
+  const modalRevealed = $("#modalRevealed");
+  const modalKicker = $("#modalKicker");
+  const modalCompletion = $("#modalCompletion");
+  const modalTempo = $("#modalTempo");
+  const modalChain = $("#modalChain");
+  const modalHandoffs = $("#modalHandoffs");
+  const modalMakespan = $("#modalMakespan");
+  const modalTotal = $("#modalTotal");
+  const poolRefs = {};
+
+  let previousFocus = null;
+  let rejectTimer = null;
+  let modalHideTimer = null;
+
+  /* ---------- scheduling engine ---------- */
+
+  function computeSchedule(assignments) {
+    const entries = {};
+    const byPool = { ember: [], moss: [], halcyon: [] };
+
+    for (const job of orderedJobs) {
+      const poolId = assignments[job.id];
+      if (!poolId) continue;
+
+      const pool = poolById[poolId];
+      if (job.cpu > pool.cpu || job.mem > pool.mem) {
+        return { ok: false, code: "capacity", job, pool };
+      }
+
+      let earliest = 0;
+      for (const depId of job.deps) {
+        const dep = entries[depId];
+        if (!dep) return { ok: false, code: "prereq", job, missing: depId };
+        earliest = Math.max(earliest, dep.end);
+      }
+
+      let start = Math.ceil(earliest);
+      let found = false;
+      for (; start + job.dur <= HORIZON; start++) {
+        let fits = true;
+        for (let tick = start; tick < start + job.dur; tick++) {
+          let cpu = job.cpu;
+          let mem = job.mem;
+          for (const other of byPool[poolId]) {
+            if (tick >= other.start && tick < other.end) {
+              cpu += other.cpu;
+              mem += other.mem;
+            }
+          }
+          if (cpu > pool.cpu || mem > pool.mem) {
+            fits = false;
+            break;
+          }
+        }
+        if (fits) {
+          found = true;
+          break;
+        }
+      }
+
+      if (!found) {
+        return {
+          ok: false,
+          code: "deadline",
+          job,
+          pool,
+          earliest,
+          attemptedEnd: Math.max(earliest + job.dur, HORIZON + job.dur)
+        };
+      }
+
+      const entry = { ...job, pool: poolId, start, end: start + job.dur, track: 0 };
+      entries[job.id] = entry;
+      byPool[poolId].push(entry);
+    }
+
+    for (const pool of POOLS) {
+      const list = byPool[pool.id].sort((a, b) => a.start - b.start || a.end - b.end);
+      const trackEnds = [];
+      for (const entry of list) {
+        let track = trackEnds.findIndex((end) => end <= entry.start);
+        if (track === -1) track = trackEnds.length;
+        trackEnds[track] = entry.end;
+        entry.track = track;
+      }
+      byPool[pool.id] = list;
+    }
+
+    const entriesList = Object.values(entries);
+    const makespan = entriesList.length ? Math.max(...entriesList.map((entry) => entry.end)) : 0;
+    const peaks = {};
+    for (const pool of POOLS) {
+      let peakCpu = 0;
+      let peakMem = 0;
+      const end = entriesList.length ? makespan : 0;
+      for (let tick = 0; tick < end; tick++) {
+        let cpu = 0;
+        let mem = 0;
+        for (const entry of byPool[pool.id]) {
+          if (tick >= entry.start && tick < entry.end) {
+            cpu += entry.cpu;
+            mem += entry.mem;
+          }
+        }
+        peakCpu = Math.max(peakCpu, cpu);
+        peakMem = Math.max(peakMem, mem);
+      }
+      peaks[pool.id] = { cpu: peakCpu, mem: peakMem };
+    }
+
+    return { ok: true, entries, entriesList, byPool, peaks, makespan };
+  }
+
+  function computeScore(schedule) {
+    if (!schedule || !schedule.ok) return null;
+    let edges = 0;
+    let immediate = 0;
+    for (const job of JOBS) {
+      const entry = schedule.entries[job.id];
+      if (!entry) continue;
+      for (const depId of job.deps) {
+        const dep = schedule.entries[depId];
+        if (!dep) continue;
+        edges += 1;
+        if (entry.start === dep.end) immediate += 1;
+      }
+    }
+
+    const speedRatio = clamp((HORIZON - schedule.makespan) / (HORIZON - PAR), 0, 1);
+    const completion = 150;
+    const tempo = round(600 * speedRatio);
+    const chain = edges ? round(250 * immediate / edges) : 0;
+    const total = completion + tempo + chain;
+    const stars = total >= 950 ? 3 : total >= 700 ? 2 : total >= 450 ? 1 : 0;
+    return {
+      completion, tempo, chain, total, stars,
+      edges, immediate,
+      makespan: schedule.makespan,
+      speedRatio
+    };
+  }
+
+  function loadAt(poolId, time) {
+    const schedule = state.lastSchedule;
+    if (!schedule || !schedule.ok) return { cpu: 0, mem: 0 };
+    let cpu = 0;
+    let mem = 0;
+    for (const entry of schedule.byPool[poolId]) {
+      if (time >= entry.start && time < entry.end) {
+        cpu += entry.cpu;
+        mem += entry.mem;
+      }
+    }
+    return { cpu, mem };
+  }
+
+  function assignedDependents(jobId) {
+    return JOBS.filter((job) => state.assignments[job.id] && job.deps.includes(jobId));
+  }
+
+  /* ---------- rendering ---------- */
+
+  function renderJobs() {
+    const scrollTop = jobList.scrollTop;
+    const focused = document.activeElement;
+    const focusedJob = focused && focused.closest ? focused.closest(".job-card")?.dataset.job : null;
+
+    jobList.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+
+    for (const job of orderedJobs) {
+      const assignedPool = state.assignments[job.id];
+      const assigned = Boolean(assignedPool);
+      const selected = state.selected === job.id;
+      const missingDeps = job.deps.filter((depId) => !state.assignments[depId]);
+      const card = document.createElement("article");
+      card.className = "job-card";
+      card.dataset.job = job.id;
+      if (assigned) card.classList.add("is-assigned");
+      if (selected) card.classList.add("is-selected");
+      if (state.hintedJob === job.id) card.classList.add("is-hinted");
+      if (state.focusJob === job.id) card.classList.add("is-hinted");
+
+      const main = document.createElement("button");
+      main.type = "button";
+      main.className = "job-main";
+      main.dataset.action = "select";
+      main.dataset.job = job.id;
+      main.setAttribute("aria-pressed", selected ? "true" : "false");
+      main.setAttribute("aria-label", assigned ? `${job.name}, assigned to ${poolById[assignedPool].name}. Show on timeline.` : `Select ${job.name} for placement`);
+
+      const depsText = job.deps.length
+        ? job.deps.map((depId) => jobById[depId].name).join(" + ")
+        : "none";
+      const depsMet = job.deps.length && missingDeps.length === 0;
+      const pool = assigned ? poolById[assignedPool] : null;
+
+      main.innerHTML = `
+        <span class="job-line">
+          <span class="job-ord">${job.code}</span>
+          <span class="job-name">${job.name}</span>
+          ${assigned
+            ? `<span class="pool-tag" style="--pool-color: var(--${pool.id})"><span class="dot"></span>${pool.name}</span>`
+            : `<span class="stage-tag">S${job.stage}</span>`}
+        </span>
+        <span class="job-meta">
+          <span>CPU ${job.cpu}</span>
+          <span>MEM ${job.mem}</span>
+          <span>${job.dur} beats</span>
+        </span>
+        <span class="job-deps ${depsMet ? "is-met" : ""}">Requires: <b>${depsText}</b></span>
+      `;
+      main.title = job.flavor;
+
+      card.append(main);
+
+      if (assigned) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "job-remove";
+        remove.dataset.action = "remove";
+        remove.dataset.job = job.id;
+        remove.setAttribute("aria-label", `Return ${job.name} to the queue`);
+        remove.title = "Return to queue";
+        remove.textContent = "↩";
+        card.append(remove);
+      }
+
+      card.draggable = !assigned;
+      if (!assigned) {
+        card.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", job.id);
+          event.dataTransfer.effectAllowed = "move";
+          card.classList.add("is-dragging");
+        });
+        card.addEventListener("dragend", () => {
+          card.classList.remove("is-dragging");
+          poolList.querySelectorAll(".pool").forEach((poolEl) => poolEl.classList.remove("is-hinted"));
+        });
+      }
+
+      fragment.append(card);
+    }
+
+    jobList.append(fragment);
+    jobList.scrollTop = scrollTop;
+
+    if (focusedJob) {
+      const el = jobList.querySelector(`.job-card[data-job="${focusedJob}"] .job-main`);
+      el?.focus({ preventScroll: true });
+    }
+  }
+
+  function buildPools() {
+    const fragment = document.createDocumentFragment();
+    POOLS.forEach((pool) => {
+      const card = document.createElement("article");
+      card.className = "pool";
+      card.dataset.pool = pool.id;
+      card.innerHTML = `
+        <header class="pool-head">
+          <div class="pool-ident">
+            <span class="pool-mark">${pool.code}</span>
+            <div>
+              <h3 class="pool-name">${pool.name}</h3>
+              <p class="pool-meta">CPU <b>${pool.cpu}</b> · MEM <b>${pool.mem}</b> · ${pool.note}</p>
+            </div>
+          </div>
+          <div class="pool-side">
+            <div class="meters" aria-label="${pool.name} capacity">
+              <span class="meter" data-res="cpu">
+                <span class="meter-label">CPU</span>
+                <span class="meter-track"><span class="meter-fill"></span></span>
+                <span class="meter-value">0/${pool.cpu}</span>
+              </span>
+              <span class="meter" data-res="mem">
+                <span class="meter-label">MEM</span>
+                <span class="meter-track"><span class="meter-fill"></span></span>
+                <span class="meter-value">0/${pool.mem}</span>
+              </span>
+            </div>
+            <button class="pool-place" type="button" data-pool-place="${pool.id}" disabled>Place here</button>
+          </div>
+        </header>
+        <div class="pool-lane" data-pool-lane="${pool.id}" title="Assign the selected job to ${pool.name}">
+          <div class="lane-grid" aria-hidden="true"></div>
+          <div class="lane-empty">empty lane</div>
+          <div class="blocks"></div>
+          <span class="playhead" aria-hidden="true"></span>
+        </div>
+      `;
+
+      const lane = card.querySelector(".pool-lane");
+      const grid = card.querySelector(".lane-grid");
+      for (let tick = 0; tick <= HORIZON; tick++) {
+        const line = document.createElement("span");
+        line.className = "lane-grid-line" + (tick % 3 === 0 ? " is-major" : "") + (tick === HORIZON ? " is-end" : "");
+        line.style.left = `${(tick / HORIZON) * 100}%`;
+        grid.append(line);
+      }
+
+      lane.addEventListener("click", (event) => {
+        if (event.target.closest(".job-block")) return;
+        if (!state.selected) {
+          setFeedback("info", "Choose a job first", "Select a queued job from the left panel, then click a pool lane or its “Place here” button.");
+          return;
+        }
+        tryAssign(state.selected, pool.id);
+      });
+
+      card.querySelector("[data-pool-place]").addEventListener("click", () => {
+        if (!state.selected) {
+          setFeedback("info", "Choose a job first", "Select a queued job from the left panel, then choose a pool.");
+          return;
+        }
+        tryAssign(state.selected, pool.id);
+      });
+
+      poolRefs[pool.id] = {
+        card,
+        lane,
+        blocks: card.querySelector(".blocks"),
+        empty: card.querySelector(".lane-empty"),
+        meters: {
+          cpu: {
+            root: card.querySelector('.meter[data-res="cpu"]'),
+            fill: card.querySelector('.meter[data-res="cpu"] .meter-fill'),
+            value: card.querySelector('.meter[data-res="cpu"] .meter-value')
+          },
+          mem: {
+            root: card.querySelector('.meter[data-res="mem"]'),
+            fill: card.querySelector('.meter[data-res="mem"] .meter-fill'),
+            value: card.querySelector('.meter[data-res="mem"] .meter-value')
+          }
+        },
+        placeBtn: card.querySelector("[data-pool-place]"),
+        playhead: card.querySelector(".playhead")
+      };
+
+      fragment.append(card);
+    });
+    poolList.append(fragment);
+  }
+
+  function renderPools() {
+    const schedule = state.lastSchedule;
+    const hasSelection = Boolean(state.selected);
+    const selectedJob = state.selected ? jobById[state.selected] : null;
+
+    for (const pool of POOLS) {
+      const refs = poolRefs[pool.id];
+      const entries = schedule?.ok ? schedule.byPool[pool.id] : [];
+      refs.blocks.innerHTML = "";
+      refs.empty.classList.toggle("is-hidden", entries.length > 0);
+      refs.card.classList.toggle("is-target", hasSelection);
+      refs.card.classList.toggle("is-hinted", state.hintedPool === pool.id);
+      refs.placeBtn.disabled = !hasSelection;
+      refs.placeBtn.textContent = hasSelection ? `Place ${selectedJob.name.split(" ")[0]}` : "Place here";
+
+      const trackCount = entries.length ? Math.max(...entries.map((entry) => entry.track)) + 1 : 1;
+      refs.lane.style.height = `${Math.max(52, 12 + trackCount * 34)}px`;
+
+      const fragment = document.createDocumentFragment();
+      for (const entry of entries) {
+        const block = document.createElement("button");
+        block.type = "button";
+        block.className = "job-block";
+        block.dataset.job = entry.id;
+        if (state.hintedJob === entry.id || state.focusJob === entry.id) block.classList.add("is-hinted");
+        block.style.setProperty("--left", (entry.start / HORIZON) * 100);
+        block.style.setProperty("--width", (entry.dur / HORIZON) * 100);
+        block.style.setProperty("--track", entry.track);
+        block.title = `${entry.name} · beats ${entry.start}–${entry.end} · CPU ${entry.cpu}, MEM ${entry.mem}`;
+        block.setAttribute("aria-label", `${entry.name}, ${pool.name}, beats ${entry.start} to ${entry.end}`);
+        block.innerHTML = `<span class="block-name"><span class="block-name-full">${entry.name}</span><span class="block-name-short">${entry.name.split(" ")[0]}</span></span><span class="block-time">${entry.start}–${entry.end}</span>`;
+        block.addEventListener("click", (event) => {
+          event.stopPropagation();
+          focusJob(entry.id);
+        });
+        fragment.append(block);
+      }
+      refs.blocks.append(fragment);
+
+      const sampleTime = state.hoverTime;
+      let load = schedule?.ok ? schedule.peaks[pool.id] : { cpu: 0, mem: 0 };
+      let live = false;
+      if (sampleTime !== null && schedule?.ok) {
+        load = loadAt(pool.id, sampleTime);
+        live = true;
+      }
+
+      for (const res of ["cpu", "mem"]) {
+        const meter = refs.meters[res];
+        const cap = pool[res];
+        const value = load[res];
+        meter.fill.style.width = `${clamp((value / cap) * 100, 0, 100)}%`;
+        meter.value.textContent = `${value}/${cap}`;
+        meter.root.classList.toggle("is-live", live);
+      }
+    }
+
+    if (state.selected) {
+      placingBar.hidden = false;
+      const missing = selectedJob.deps.filter((depId) => !state.assignments[depId]);
+      const prereq = missing.length
+        ? ` · needs ${missing.map((depId) => jobById[depId].name).join(" + ")} first`
+        : "";
+      placingText.innerHTML = `Placing <strong>${selectedJob.name}</strong> · ${selectedJob.cpu} CPU · ${selectedJob.mem} MEM · ${selectedJob.dur} beats${prereq}`;
+    } else {
+      placingBar.hidden = true;
+    }
+  }
+
+  function renderStats() {
+    const schedule = state.lastSchedule;
+    const allAssigned = Object.keys(state.assignments).length === TOTAL_JOBS;
+    const score = allAssigned && schedule?.ok ? computeScore(schedule) : null;
+    const remaining = TOTAL_JOBS - Object.keys(state.assignments).length;
+
+    queueCount.textContent = `${remaining} left`;
+    queueJumpCount.textContent = String(remaining);
+    assignedStat.innerHTML = `${Object.keys(state.assignments).length}<small>/${TOTAL_JOBS}</small>`;
+    makespanStat.innerHTML = schedule?.ok && schedule.entriesList.length
+      ? `${schedule.makespan}<small>/${HORIZON}</small>`
+      : `—<small>/${HORIZON}</small>`;
+
+    if (score) {
+      scoreStat.textContent = String(score.total);
+      scoreStat.classList.toggle("is-gold", score.total >= 950);
+      scoreStat.classList.toggle("is-mint", score.total < 950 && score.total >= 700);
+      scoreNote.textContent = score.total >= 950 ? "par-grade · ready to seal" : "valid · seal to lock";
+    } else {
+      scoreStat.textContent = "—";
+      scoreStat.classList.remove("is-gold", "is-mint");
+      scoreNote.textContent = allAssigned ? "checking plan" : "seal when complete";
+    }
+
+    summary.classList.toggle("is-ready", Boolean(score));
+    sealBtn.disabled = !score;
+    sealBtn.classList.toggle("is-ready", Boolean(score));
+    shiftStatus.textContent = state.sealed ? "sealed" : score ? "ready" : Object.keys(state.assignments).length ? "draft" : "empty";
+  }
+
+  function renderAxis() {
+    const axis = $("#axis");
+    for (const label of axis.querySelectorAll(".axis-label")) label.remove();
+    for (let tick = 0; tick <= HORIZON; tick += 3) {
+      const label = document.createElement("span");
+      label.className = "axis-label";
+      label.style.left = `${(tick / HORIZON) * 100}%`;
+      label.style.transform = tick === 0 ? "none" : tick === HORIZON ? "translateX(-100%)" : "translateX(-50%)";
+      label.textContent = String(tick);
+      axis.append(label);
+    }
+  }
+
+  function updateAll() {
+    const schedule = computeSchedule(state.assignments);
+    state.lastSchedule = schedule;
+
+    if (!schedule.ok) {
+      state.lastSchedule = { ok: false, entries: {}, entriesList: [], byPool: { ember: [], moss: [], halcyon: [] }, peaks: { ember: { cpu: 0, mem: 0 }, moss: { cpu: 0, mem: 0 }, halcyon: { cpu: 0, mem: 0 } }, makespan: 0 };
+    }
+
+    renderJobs();
+    renderPools();
+    renderStats();
+    applyHintClasses();
+  }
+
+  function applyHintClasses() {
+    const boards = poolList.querySelectorAll(".pool");
+    boards.forEach((poolEl) => {
+      poolEl.classList.toggle("is-hinted", state.hintedPool === poolEl.dataset.pool);
+    });
+    timeline.classList.toggle("is-inspecting", state.hoverTime !== null);
+  }
+
+  function focusJob(jobId) {
+    const job = jobById[jobId];
+    if (!job) return;
+    state.focusJob = jobId;
+    state.hintedJob = null;
+    state.hintedPool = null;
+    const entry = state.lastSchedule?.entries[jobId];
+    const where = entry ? `${poolById[entry.pool].name}, beats ${entry.start}–${entry.end}` : "still in the queue";
+    setFeedback("info", `${job.name} · ${where}`, `${job.flavor} CPU ${job.cpu} · MEM ${job.mem} · ${job.dur} beats.`);
+    updateAll();
+    const card = jobList.querySelector(`.job-card[data-job="${jobId}"]`);
+    card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => {
+      const block = poolList.querySelector(`.job-block[data-job="${jobId}"]`);
+      if (block) {
+        block.animate(
+          [{ outline: "0 solid rgba(244,198,111,0)" }, { outline: "3px solid rgba(244,198,111,.4)" }, { outline: "0 solid rgba(244,198,111,0)" }],
+          { duration: 1100, easing: "ease-out" }
+        );
+      }
+    }, 20);
+  }
+
+  function setFeedback(kind, title, text, icon) {
+    feedback.className = `feedback is-${kind}`;
+    feedbackIcon.textContent = icon || (kind === "error" ? "!" : kind === "success" ? "✓" : kind === "hint" ? "✦" : "→");
+    feedbackTitle.textContent = title;
+    feedbackText.innerHTML = text;
+  }
+
+  /* ---------- actions ---------- */
+
+  function tryAssign(jobId, poolId) {
+    const job = jobById[jobId];
+    const pool = poolById[poolId];
+    if (!job || !pool) return;
+
+    const missing = job.deps.filter((depId) => !state.assignments[depId]);
+    if (missing.length) {
+      const names = missing.map((depId) => jobById[depId].name).join(" and ");
+      setFeedback("error", "Dependency refused", `${job.name} cannot start before ${names}. Seat ${names} first, then return to this job.`, "!");
+      state.hintedJob = missing[0];
+      updateAll();
+      pulseMissing(missing);
+      return;
+    }
+
+    if (job.cpu > pool.cpu || job.mem > pool.mem) {
+      const eligible = POOLS.filter((p) => job.cpu <= p.cpu && job.mem <= p.mem).map((p) => `${p.name} (${p.cpu} CPU / ${p.mem} MEM)`);
+      setFeedback(
+        "error",
+        `${pool.name} refused ${job.name}`,
+        `${job.name} needs ${job.cpu} CPU and ${job.mem} MEM over ${job.dur} beats. ${pool.name} supplies ${pool.cpu} CPU and ${pool.mem} MEM. ${eligible.length ? `It fits: ${eligible.join(" or ")}.` : "No pool has enough capacity."}`,
+        "!"
+      );
+      shakePool(poolId);
+      return;
+    }
+
+    const candidate = { ...state.assignments, [job.id]: pool.id };
+    const result = computeSchedule(candidate);
+    if (!result.ok) {
+      if (result.code === "deadline") {
+        const explanation = result.job.id === job.id
+          ? `Placing ${job.name} in ${pool.name} would push its earliest clean finish past beat ${HORIZON}. Another pool — or fewer overlapping jobs — will keep the shift inside the window.`
+          : `Placing ${job.name} in ${pool.name} delays ${result.job.name} beyond beat ${HORIZON}. Try another pool or clear a concurrent slot.`;
+        setFeedback("error", "Window overflow", explanation, "!");
+      } else if (result.code === "capacity") {
+        setFeedback("error", "Capacity refused", `${result.job.name} cannot fit inside ${result.pool.name}'s capacity.`, "!");
+      } else {
+        setFeedback("error", "Plan refused", "The scheduler could not place that job without breaking a prerequisite.", "!");
+      }
+      shakePool(poolId);
+      return;
+    }
+
+    const wasAssigned = Boolean(state.assignments[job.id]);
+    state.assignments = candidate;
+    state.selected = null;
+    state.hintedJob = null;
+    state.hintedPool = null;
+    state.focusJob = null;
+    state.hoverTime = null;
+    state.revealed = false;
+    state.sealed = false;
+
+    updateAll();
+
+    const schedule = state.lastSchedule;
+    const allAssigned = Object.keys(state.assignments).length === TOTAL_JOBS;
+    const score = allAssigned ? computeScore(schedule) : null;
+    if (allAssigned && score) {
+      setFeedback("success", "Every job seated", `The plan runs in ${schedule.makespan} beats with ${score.immediate} of ${score.edges} handoffs on the exact beat. Projected score: ${score.total}. Seal when ready.`, "✓");
+    } else {
+      setFeedback("success", wasAssigned ? "Job moved" : "Job seated", `${job.name} is in ${pool.name}. ${TOTAL_JOBS - Object.keys(state.assignments).length} job${TOTAL_JOBS - Object.keys(state.assignments).length === 1 ? "" : "s"} left to place.`, "✓");
+    }
+    sealBtn.classList.toggle("is-ready", Boolean(score));
+
+    if (window.innerWidth <= 940) {
+      boardScrollHint();
+    }
+  }
+
+  function boardScrollHint() {
+    const board = $("#board");
+    const top = board.getBoundingClientRect().top + window.scrollY - 8;
+    if (window.scrollY > top + 40 || window.scrollY < top - 260) {
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }
+
+  function removeJob(jobId) {
+    const job = jobById[jobId];
+    if (!job || !state.assignments[jobId]) return;
+    const dependents = assignedDependents(jobId);
+    if (dependents.length) {
+      const names = dependents.map((dep) => dep.name).join(" and ");
+      setFeedback("error", "Dependency lock", `${names} still depend on ${job.name}. Return ${dependents.length === 1 ? "it" : "them"} to the queue before removing ${job.name}.`, "!");
+      state.hintedJob = dependents[0].id;
+      updateAll();
+      return;
+    }
+
+    delete state.assignments[jobId];
+    state.selected = jobId;
+    state.hintedJob = null;
+    state.hintedPool = null;
+    state.focusJob = null;
+    state.hoverTime = null;
+    state.revealed = false;
+    state.sealed = false;
+    updateAll();
+    setFeedback("info", "Returned to queue", `${job.name} is unseated. Choose a different pool for it, or select another job.`, "↩");
+  }
+
+  function hint() {
+    const allAssigned = Object.keys(state.assignments).length === TOTAL_JOBS;
+    if (allAssigned && state.lastSchedule?.ok) {
+      const score = computeScore(state.lastSchedule);
+      setFeedback("hint", "The plan is valid", `It runs in ${state.lastSchedule.makespan} beats and projects ${score.total} points. Seal it to read the full breakdown, or reset to chase the 14-beat par.`, "✦");
+      return;
+    }
+
+    const target = orderedJobs.find((job) => state.assignments[job.id] !== SOLUTION[job.id]);
+    if (!target) {
+      setFeedback("hint", "Already on a sound path", "Your placements match a known efficient plan. Keep seating the rest of the chain, then seal the schedule.", "✦");
+      return;
+    }
+
+    state.selected = null;
+    const targetPool = poolById[SOLUTION[target.id]];
+    const currentPool = state.assignments[target.id] ? poolById[state.assignments[target.id]] : null;
+    const move = currentPool ? `Move ${target.name} from ${currentPool.name} to ${targetPool.name}.` : `Place ${target.name} in ${targetPool.name}.`;
+    const missing = target.deps.filter((depId) => !state.assignments[depId]);
+    const dependencyNote = missing.length
+      ? ` First seat ${missing.map((depId) => jobById[depId].name).join(" and ")}.`
+      : "";
+
+    state.hintedJob = target.id;
+    state.hintedPool = targetPool.id;
+    state.focusJob = target.id;
+    updateAll();
+    setFeedback("hint", `Hint · ${move.replace(/\.$/, "")}`, `${HINTS[target.id]}${dependencyNote}`, "✦");
+
+    const card = jobList.querySelector(`.job-card[data-job="${target.id}"]`);
+    card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function revealSolution() {
+    state.assignments = { ...SOLUTION };
+    state.selected = null;
+    state.hintedJob = null;
+    state.hintedPool = null;
+    state.focusJob = null;
+    state.hoverTime = null;
+    state.revealed = true;
+    state.sealed = false;
+    updateAll();
+    const schedule = state.lastSchedule;
+    setFeedback("success", "A valid plan is on the board", `One clean solution runs in ${schedule.makespan} beats with every meter intact. Projected score: ${computeScore(schedule).total}. Reset to try your own route.`, "✓");
+    poolList.querySelectorAll(".pool").forEach((pool, index) => {
+      setTimeout(() => {
+        pool.classList.add("is-flash");
+        setTimeout(() => pool.classList.remove("is-flash"), 950);
+      }, index * 90);
+    });
+  }
+
+  function reset() {
+    state.assignments = {};
+    state.selected = null;
+    state.hintedJob = null;
+    state.hintedPool = null;
+    state.focusJob = null;
+    state.hoverTime = null;
+    state.revealed = false;
+    state.sealed = false;
+    closeModal();
+    updateAll();
+    setFeedback("info", "New shift ready", "Nine jobs wait in the queue. Start with the roots, keep an eye on memory, and aim for a 14-beat makespan.", "→");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function shakePool(poolId) {
+    const card = poolRefs[poolId]?.card;
+    if (!card) return;
+    card.classList.remove("is-reject");
+    void card.offsetWidth;
+    card.classList.add("is-reject");
+    clearTimeout(rejectTimer);
+    rejectTimer = setTimeout(() => card.classList.remove("is-reject"), 500);
+  }
+
+  function pulseMissing(missing) {
+    // Visually ping the prerequisite cards so the dependency note has a target.
+    missing.forEach((depId, index) => {
+      const card = jobList.querySelector(`.job-card[data-job="${depId}"]`);
+      if (!card) return;
+      setTimeout(() => {
+        card.animate(
+          [{ transform: "translateX(0)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }],
+          { duration: 420, easing: "ease-in-out" }
+        );
+      }, index * 90);
+    });
+  }
+
+  /* ---------- modal ---------- */
+
+  function openResult() {
+    const schedule = state.lastSchedule;
+    if (!schedule?.ok || Object.keys(state.assignments).length !== TOTAL_JOBS) {
+      setFeedback("error", "Not yet sealable", "Seat all nine jobs before sealing the shift. Invalid assignments never reach the board.", "!");
+      return;
+    }
+    clearTimeout(modalHideTimer);
+    modalHideTimer = null;
+    const score = computeScore(schedule);
+    state.sealed = true;
+    previousFocus = document.activeElement;
+
+    modalScore.textContent = String(score.total);
+    modalStars.innerHTML = [0, 1, 2].map((index) => `<span class="${index < score.stars ? "is-on" : ""}">✦</span>`).join("");
+    modalStars.setAttribute("aria-label", `${score.stars} of 3 stars`);
+    modalCompletion.textContent = `+${score.completion}`;
+    modalMakespan.textContent = String(score.makespan);
+    modalTempo.textContent = `+${score.tempo}`;
+    modalHandoffs.textContent = `${score.immediate} / ${score.edges}`;
+    modalChain.textContent = `+${score.chain}`;
+    modalTotal.textContent = String(score.total);
+    modalRevealed.hidden = !state.revealed;
+    modalKicker.textContent = state.revealed ? "revealed plan · sealed" : "shift sealed";
+    modalResult.innerHTML = `Nine jobs, <strong>${score.makespan} beats</strong>, every meter intact. ${score.total === 1000 ? "A par-grade shift — nothing left on the table." : score.makespan <= 14 ? "A sharp, par-grade tempo." : "Valid and profitable, with room to tighten the tempo."}`;
+
+    resultModal.hidden = false;
+    resultModal.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      resultModal.classList.add("is-open");
+      $("#modalClose").focus();
+    });
+    document.body.style.overflow = "hidden";
+    renderStats();
+  }
+
+  function closeModal() {
+    if (resultModal.hidden) return;
+    resultModal.classList.remove("is-open");
+    resultModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    clearTimeout(modalHideTimer);
+    modalHideTimer = setTimeout(() => {
+      resultModal.hidden = true;
+      if (previousFocus && document.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
+    }, 230);
+  }
+
+  /* ---------- events ---------- */
+
+  jobList.addEventListener("click", (event) => {
+    const remove = event.target.closest('[data-action="remove"]');
+    if (remove) {
+      event.stopPropagation();
+      removeJob(remove.dataset.job);
+      return;
+    }
+    const main = event.target.closest('[data-action="select"]');
+    if (!main) return;
+    const jobId = main.dataset.job;
+    if (state.assignments[jobId]) {
+      focusJob(jobId);
+      return;
+    }
+    if (state.selected === jobId) {
+      state.selected = null;
+      setFeedback("info", "Selection cleared", "Pick a queued job to continue. Pool lanes light up when a job is in hand.");
+    } else {
+      state.selected = jobId;
+      state.focusJob = null;
+      state.hintedJob = null;
+      state.hintedPool = null;
+      const job = jobById[jobId];
+      setFeedback("info", "Choose a pool", `${job.name} is selected: ${job.cpu} CPU, ${job.mem} MEM, ${job.dur} beats. Click a pool lane or use “Place here”.`);
+    }
+    updateAll();
+    if (window.innerWidth <= 940) boardScrollHint();
+  });
+
+  jobList.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.selected) {
+      state.selected = null;
+      updateAll();
+      setFeedback("info", "Selection cleared", "Pick a queued job to continue.");
+    }
+  });
+
+  poolList.addEventListener("click", (event) => {
+    const block = event.target.closest(".job-block");
+    if (block) {
+      focusJob(block.dataset.job);
+    }
+  });
+
+  // Drag and drop is an optional shortcut; click placement is the primary path.
+  poolList.addEventListener("dragover", (event) => {
+    const lane = event.target.closest(".pool-lane");
+    if (!lane) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    lane.closest(".pool")?.classList.add("is-hinted");
+  });
+
+  poolList.addEventListener("dragleave", (event) => {
+    const lane = event.target.closest(".pool-lane");
+    if (!lane) return;
+    if (!lane.contains(event.relatedTarget)) lane.closest(".pool")?.classList.remove("is-hinted");
+  });
+
+  poolList.addEventListener("drop", (event) => {
+    const lane = event.target.closest(".pool-lane");
+    if (!lane) return;
+    event.preventDefault();
+    const jobId = event.dataTransfer.getData("text/plain") || state.selected;
+    const poolId = lane.dataset.poolLane;
+    lane.closest(".pool")?.classList.remove("is-hinted");
+    if (jobId) {
+      state.selected = jobId;
+      tryAssign(jobId, poolId);
+    }
+  });
+
+  timeline.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const firstLane = poolRefs.ember.lane.getBoundingClientRect();
+    const x = clamp((event.clientX - firstLane.left) / firstLane.width, 0, 1);
+    const time = x * HORIZON;
+    state.hoverTime = time;
+    timeline.classList.add("is-inspecting");
+    $("#axisCursor").style.left = `${x * 100}%`;
+    $("#axisCursor").dataset.label = time.toFixed(1);
+    for (const pool of POOLS) {
+      const head = poolRefs[pool.id].playhead;
+      head.style.left = `${x * 100}%`;
+      head.style.opacity = "1";
+    }
+    // Refresh live meters without redrawing the whole board.
+    for (const pool of POOLS) {
+      const refs = poolRefs[pool.id];
+      const load = loadAt(pool.id, time);
+      for (const res of ["cpu", "mem"]) {
+        const meter = refs.meters[res];
+        const cap = pool[res];
+        meter.fill.style.width = `${clamp((load[res] / cap) * 100, 0, 100)}%`;
+        meter.value.textContent = `${load[res]}/${cap}`;
+        meter.root.classList.add("is-live");
+      }
+    }
+  });
+
+  function clearInspection() {
+    state.hoverTime = null;
+    timeline.classList.remove("is-inspecting");
+    for (const pool of POOLS) {
+      const refs = poolRefs[pool.id];
+      const peaks = state.lastSchedule?.peaks?.[pool.id] || { cpu: 0, mem: 0 };
+      for (const res of ["cpu", "mem"]) {
+        const meter = refs.meters[res];
+        const cap = pool[res];
+        meter.fill.style.width = `${clamp((peaks[res] / cap) * 100, 0, 100)}%`;
+        meter.value.textContent = `${peaks[res]}/${cap}`;
+        meter.root.classList.remove("is-live");
+      }
+    }
+  }
+
+  timeline.addEventListener("pointerleave", clearInspection);
+
+  $("#cancelPlacement").addEventListener("click", () => {
+    state.selected = null;
+    updateAll();
+    setFeedback("info", "Selection cleared", "Pick a queued job whenever you're ready.");
+  });
+
+  $("#queueJumpBtn").addEventListener("click", () => {
+    document.querySelector(".queue-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#hintBtn").addEventListener("click", hint);
+  $("#revealBtn").addEventListener("click", revealSolution);
+  $("#resetBtn").addEventListener("click", reset);
+  sealBtn.addEventListener("click", openResult);
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#modalTune").addEventListener("click", closeModal);
+  $("#modalReset").addEventListener("click", () => { closeModal(); reset(); });
+
+  resultModal.addEventListener("click", (event) => {
+    if (event.target === resultModal) closeModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (!resultModal.hidden) {
+        closeModal();
+        return;
+      }
+      if (state.selected) {
+        state.selected = null;
+        updateAll();
+        setFeedback("info", "Selection cleared", "Pick a queued job whenever you're ready.");
+      }
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    state.hoverTime = null;
+    clearInspection();
+  });
+
+  /* ---------- boot ---------- */
+
+  renderAxis();
+  buildPools();
+  updateAll();
+  clearInspection();
+})();
+</script>
+</body>
+</html>

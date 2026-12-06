@@ -4,15 +4,12 @@
 
 ## Структура репозитория
 
-Папка верхнего уровня соответствует модели, внутри неё находятся папки отдельных задач. Промпты находятся в конце этого файла. Облачные модели в README сгруппированы по ценовым уровням OpenRouter; локальные модели вынесены отдельно, старые записи находятся в свернутом архиве.
+Путь результата: `<модель>/<effort>/<проект>/index.html`. Effort задаётся отдельно для каждого запуска; неподтверждённое значение — `unspecified`. Промпты находятся в конце файла. Модели в README свернуты, старые результаты — в архиве.
 
 ## Результаты по моделям
 
-Облачные модели сгруппированы по базовым тарифам OpenRouter, локальные — в отдельной секции без ценового уровня. Для облачных моделей показатель равен цене за 1 млн входных плюс цене за 1 млн выходных токенов. OpenRouter не задаёт официальные категории цен — это уровни данного бенчмарка. По выборке базовых тарифов: GPT-6.1 Terra — $6, GPT-6.1 Sol — $12, Gemini 4 Neon — $18, Claude Opus 4.8 — $30, GPT-6 Astra — $60 за 1 млн входных + 1 млн выходных токенов. Поэтому границы: бюджетный — ≤ $1.00; средний — > $1.00 и ≤ $10.00; премиум — > $10.00. Цены проверены 06-12-2026.
+Облачные модели сгруппированы по базовым тарифам OpenRouter, локальные — в отдельной секции без ценового уровня. Для облачных моделей показатель равен цене за 1 млн входных плюс цене за 1 млн выходных токенов.
 
-Для проверки используйте [официальный OpenRouter Models API](https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties): запрос `GET https://openrouter.ai/api/v1/models?q=<model-id>` возвращает модель с полями `pricing.prompt` и `pricing.completion`. Используйте канонический ID провайдера из метаданных запуска. Если в рантайме показано только короткое имя, найдите точное совпадение провайдера и базовой модели в `data[].id`/`name`; не выбирайте варианты `batch`, `Pro` или другую модель. Значения API указаны в USD за токен: умножьте каждое на 1,000,000. Они соответствуют базовым ставкам `In / out price`; не используйте weighted average, кэш, batch или скидки. Если у модели есть overrides для длинного контекста, для уровня берите базовые ставки `prompt` и `completion`.
-
-Для калибровки порогов использованы базовые цены карточек OpenRouter: [GPT-6.1 Terra — $1/$5](https://openrouter.ai/openai/gpt-6.1-terra), [GPT-6.1 Sol — $2/$10](https://openrouter.ai/openai/gpt-6.1-sol), [Gemini 4 Neon — $3/$15](https://openrouter.ai/google/gemini-4-neon), [Claude Opus 4.8 — $5/$25](https://openrouter.ai/anthropic/claude-opus-4.8), [GPT-6 Astra — $10/$50](https://openrouter.ai/openai/gpt-6-astra). Эта выборка показывает разрыв между $6 и $12 по принятому показателю; премиум начинается выше $10, а Terra остаётся в среднем сегменте.
 
 ### Бюджетный уровень (≤ $1.00)
 
@@ -21,10 +18,10 @@
 
 Тариф OpenRouter: $0.10/M вход + $0.50/M выход = $0.60 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6-luna)).
 
-- **06-12-2026 · Аквариум · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/aquarium/index.html)
+- **06-12-2026 · Аквариум · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/aquarium/index.html)
   - После первого запуска аквариум не загрузился из-за ошибки JavaScript. Исправление потребовало дополнительного промпта.
-- **06-12-2026 · Chrome Dino · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/game/index.html)
-- **06-12-2026 · iPhone · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/iphone/index.html)
+- **06-12-2026 · Chrome Dino · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/game/index.html)
+- **06-12-2026 · iPhone · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/iphone/index.html)
 
 </details>
 
@@ -35,9 +32,9 @@
 
 Тариф OpenRouter: $1.00/M вход + $2.70/M выход = $3.70 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/stepfun/step-5)).
 
-- **06-12-2026 · Аквариум · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/aquarium/index.html)
-- **06-12-2026 · Chrome Dino · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/game/index.html)
-- **06-12-2026 · iPhone · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/iphone/index.html)
+- **06-12-2026 · Аквариум · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/game/index.html)
+- **06-12-2026 · iPhone · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/iphone/index.html)
 
 </details>
 
@@ -46,9 +43,9 @@
 
 Тариф OpenRouter: $0.80/M вход + $3.10/M выход = $3.90 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/minimax/minimax-m4)).
 
-- **06-12-2026 · Аквариум · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/aquarium/index.html)
-- **06-12-2026 · Chrome Dino · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/game/index.html)
-- **06-12-2026 · iPhone · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/iphone/index.html)
+- **06-12-2026 · Аквариум · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/game/index.html)
+- **06-12-2026 · iPhone · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/iphone/index.html)
 
 </details>
 
@@ -57,9 +54,9 @@
 
 Тариф OpenRouter: $1.00/M вход + $5.00/M выход = $6.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.1-terra)).
 
-- **06-12-2026 · Аквариум · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/aquarium/index.html)
-- **06-12-2026 · Chrome Dino · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/game/index.html)
-- **06-12-2026 · iPhone · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/iphone/index.html)
+- **06-12-2026 · Аквариум · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/game/index.html)
+- **06-12-2026 · iPhone · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/iphone/index.html)
 
 </details>
 
@@ -76,9 +73,9 @@
 <details>
 <summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
 
-- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/aquarium/index.html)
-- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/iphone/index.html)
-- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
+- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/aquarium/index.html)
+- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/iphone/index.html)
+- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/unspecified/game/index.html)
 
 </details>
 
@@ -94,83 +91,83 @@
 <details>
 <summary><code>claude-opus-4.8</code></summary>
 
-- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/svg/index.html)
+- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>nemotron-3-super-free</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/game/index.html)
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/unspecified/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>minimax-m2.5</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/game/index.html)
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/unspecified/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>kimi-k2.6</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/game/index.html)
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/unspecified/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>grok-4.3</code></summary>
 
-- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/svg/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gpt-5.5</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/game/index.html)
-- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/unspecified/game/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>glm-4.5-air</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/game/index.html)
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/unspecified/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gemini-3.1-flash-lite</code></summary>
 
-- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/svg/index.html)
+- **10-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>deepseek-v4-flash</code></summary>
 
-- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/game/index.html)
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/svg/index.html)
+- **10-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/unspecified/game/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>qwen3.5-flash</code></summary>
 
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/svg/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>gpt-oss-120b</code></summary>
 
-- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/svg/index.html)
+- **09-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/unspecified/svg/index.html)
 
 </details>
 
@@ -179,15 +176,15 @@
 <details>
 <summary><code>qwen3.6-35b-a3b-q8_0</code></summary>
 
-- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/svg/index.html)
+- **12-06-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/unspecified/svg/index.html)
 
 </details>
 
 <details>
 <summary><code>omnicoder-9b@q6_k</code></summary>
 
-- **11-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/game/index.html)
-- **11-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/svg/index.html)
+- **11-05-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/unspecified/game/index.html)
+- **11-05-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/unspecified/svg/index.html)
 
 </details>
 
@@ -195,7 +192,7 @@
 
 ## Промпты
 
-Модель автоматически определяет свой идентификатор из метаданных запуска. Для новых запусков зафиксирован целевой effort `medium`: выставьте его в настройках раннера до генерации, если настройка доступна. Текст промпта сам по себе не меняет runtime-параметры. В README записывайте только подтверждённое значение: `medium`, `не поддерживается` (если раннер явно не поддерживает настройку) или `не зафиксирован` (если значение нельзя проверить). Для старых результатов effort не восстанавливается и отмечен как `не зафиксирован`. Новые результаты добавляются списком внутри свернутого по умолчанию блока модели. Дата — `DD-MM-YYYY`; сортировать нужно хронологически, от новых к старым.
+Модель и effort определяются по метаданным запуска; effort не задан по умолчанию. Путь: `<модель>/<effort>/<проект>/index.html`. Неподтверждённое значение — `unspecified`. Новые записи ставьте выше старых; дата — `DD-MM-YYYY`.
 
 ### Living Glass Aquarium — аквариум на Three.js
 
@@ -207,13 +204,13 @@
 
 ## Integration with the benchmark repository
 
-This benchmark replaces the previous plant-animation prompt. Save the aquarium at `aquarium/index.html` inside the model's folder. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
+This benchmark replaces the previous plant-animation prompt. Save the aquarium at `<model>/<effort>/aquarium/index.html` under the repository root. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
 
 Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `aquarium/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+Save the finished project as `aquarium/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Read the effort actually used from runtime or launch metadata; do not select or assume a default. Use its lowercase, filename-safe form as the effort-folder name. In the README, record the confirmed value; use `unsupported` / `не поддерживается` only if the runner explicitly lacks this setting, and `unspecified` / `не зафиксирован` if it cannot be verified.
 
-First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум · Effort: [actual effort]** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If effort selection is explicitly unsupported, record `Effort: не поддерживается`; if the value cannot be verified, record `Effort: не зафиксирован`. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 
 ## Goal
 
@@ -586,9 +583,9 @@ Create a single-file HTML game using Three.js that is a 3D low-poly interpretati
 
 Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `game/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+Save the finished project as `game/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Read the effort actually used from runtime or launch metadata; do not select or assume a default. Use its lowercase, filename-safe form as the effort-folder name. In the README, record the confirmed value; use `unsupported` / `не поддерживается` only if the runner explicitly lacks this setting, and `unspecified` / `не зафиксирован` if it cannot be verified.
 
-First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino · Effort: [actual effort]** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If effort selection is explicitly unsupported, record `Effort: не поддерживается`; if the value cannot be verified, record `Effort: не зафиксирован`. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -618,9 +615,9 @@ Keep all code in one HTML file. Store only simulated settings and demo app data 
 
 Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder.
 
-Save the finished project as `iphone/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+Save the finished project as `iphone/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Read the effort actually used from runtime or launch metadata; do not select or assume a default. Use its lowercase, filename-safe form as the effort-folder name. In the README, record the confirmed value; use `unsupported` / `не поддерживается` only if the runner explicitly lacks this setting, and `unspecified` / `не зафиксирован` if it cannot be verified.
 
-First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone · Effort: [actual effort]** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If effort selection is explicitly unsupported, record `Effort: не поддерживается`; if the value cannot be verified, record `Effort: не зафиксирован`. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -639,13 +636,13 @@ Complete all three projects in one run. All three are required; create separate,
 
 Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
 
-Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder. Derive the model folder once and use it for all outputs. Use the actual run date in `DD-MM-YYYY` format.
+Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches. Otherwise, normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the exact ID is unavailable, ask the operator instead of guessing. Do not ask the operator to replace a placeholder. Derive the model and actual-effort folders once and use them for all outputs. Use the actual run date in `DD-MM-YYYY` format.
 
-Save the three projects separately inside the derived model folder as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
+Save the three projects separately inside the derived effort folder under the model as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
 
-Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
+Read the effort actually used from runtime or launch metadata; do not select or assume a default. Use its lowercase, filename-safe form as the effort-folder name. In the README, record the confirmed value; use `unsupported` / `не поддерживается` only if the runner explicitly lacks this setting, and `unspecified` / `не зафиксирован` if it cannot be verified.
 
-First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. For each project, add a separate dated item using its README label (`Аквариум`, `Chrome Dino`, or `iPhone`) and actual saved path. Use the line structure `- **DD-MM-YYYY · project label · Effort: medium** — [открыть](...)`. Build each link target by appending that project's exact path relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results. Add three dated project items under the model's block, one for each saved path. Create the model block under the correct launch-type heading if needed, leave it collapsed, preserve earlier results including archived plant-animation entries, and sort model blocks and result items by date, newest first. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
+First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block under its local or price-tier heading above `### Архив`. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. For each project, add a separate dated item using its README label (`Аквариум`, `Chrome Dino`, or `iPhone`) and actual saved path. Use the line structure `- **DD-MM-YYYY · project label · Effort: [actual effort]** — [открыть](...)`. Build each link target by appending that project's exact path relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If effort selection is explicitly unsupported, record `Effort: не поддерживается`; if the value cannot be verified, record `Effort: не зафиксирован`. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results. Add three dated project items under the model's block, one for each saved path. Create the model block under the correct launch-type heading if needed, leave it collapsed, preserve earlier results including archived plant-animation entries, and sort model blocks and result items by date, newest first. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
 
 Review all three files. Fix obvious bugs and ensure the aquarium animates and its controls work, the runner is playable, and the phone navigation and mini game work. Report the three result paths and the README path.
 ````

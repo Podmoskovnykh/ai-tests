@@ -19,6 +19,17 @@
 Тариф OpenRouter: $0.10/M вход + $0.50/M выход = $0.60 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6-luna)).
 
 <details>
+<summary>Effort: low</summary>
+
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/aquarium/index.html)
+
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/game/index.html)
+
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/iphone/index.html)
+
+</details>
+
+<details>
 <summary>Effort: xhigh</summary>
 
 - **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/aquarium/index.html)

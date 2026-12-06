@@ -90,9 +90,21 @@
 
 ### Премиум-уровень (> $10.00)
 
-Пока в текущих результатах нет облачных моделей дороже $10.00 по принятому показателю.
+<details>
+<summary><code>openai/gpt-6.2-sol</code></summary>
 
+OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 млн выходных токенов. Score: $12.00. [Модель на OpenRouter](https://openrouter.ai/openai/gpt-6.2-sol).
 
+<details>
+<summary>Effort: high</summary>
+
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/aquarium/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/game/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/iphone/index.html)
+
+</details>
+
+</details>
 
 ### Локальные модели
 

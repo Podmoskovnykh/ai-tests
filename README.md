@@ -14,6 +14,15 @@
 ### Облачные модели
 
 <details>
+<summary><code>gpt-6.1 terra ultra</code></summary>
+
+- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/game/index.html)
+- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/iphone/index.html)
+
+</details>
+
+<details>
 <summary><code>gpt-6-luna</code></summary>
 
 - **06-12-2026 · Аквариум · Effort: xhigh** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/aquarium/index.html)

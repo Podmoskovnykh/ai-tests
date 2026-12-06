@@ -91,16 +91,16 @@
 ### Премиум-уровень (> $10.00)
 
 <details>
-<summary><code>openai/gpt-6.2-sol</code></summary>
+<summary><code>gpt-6.2-sol</code></summary>
 
 OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 млн выходных токенов. Score: $12.00. [Модель на OpenRouter](https://openrouter.ai/openai/gpt-6.2-sol).
 
 <details>
 <summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/aquarium/index.html)
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/game/index.html)
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/openai-gpt-6.2-sol/high/iphone/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/aquarium/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/game/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/iphone/index.html)
 
 </details>
 
@@ -321,7 +321,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 
 This benchmark replaces the previous plant-animation prompt. Save the aquarium at `<model>/<effort>/aquarium/index.html` under the repository root. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
 
-Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the model ID is missing or ambiguous, ask the operator before creating files or editing the README. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name to a lowercase folder name, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
 
 Save the finished project as `aquarium/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If the effort is explicitly stated in the request or launch instructions, use it. Otherwise, before generation, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or select a default. Use the specified value in lowercase, filename-safe form for the effort folder and record it in the README. If the runner cannot apply effort settings, tell the operator and ask how to record the run; do not guess.
 
@@ -696,7 +696,7 @@ Deliver a complete living aquarium, not an early prototype. Prioritize the combi
 ````text
 Create a single-file HTML game using Three.js that is a 3D low-poly interpretation of the Google Chrome Dinosaur endless runner. Use a procedurally generated, stylized environment such as a low-poly desert or prehistoric landscape. Build the T-Rex from basic shapes and make it run forward automatically. Let the player jump with the spacebar to avoid low-poly cacti or rocks. Increase the speed as the game progresses and show the score in a corner. Use a vibrant palette and soft lighting, and handle window resizing. Load Three.js from a CDN.
 
-Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the model ID is missing or ambiguous, ask the operator before creating files or editing the README. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name to a lowercase folder name, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
 
 Save the finished project as `game/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If the effort is explicitly stated in the request or launch instructions, use it. Otherwise, before generation, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or select a default. Use the specified value in lowercase, filename-safe form for the effort folder and record it in the README. If the runner cannot apply effort settings, tell the operator and ask how to record the run; do not guess.
 
@@ -728,7 +728,7 @@ Interactions:
 
 Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. Do not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
 
-Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the model ID is missing or ambiguous, ask the operator before creating files or editing the README. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name to a lowercase folder name, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
 
 Save the finished project as `iphone/index.html` inside that model's effort folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If the effort is explicitly stated in the request or launch instructions, use it. Otherwise, before generation, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or select a default. Use the specified value in lowercase, filename-safe form for the effort folder and record it in the README. If the runner cannot apply effort settings, tell the operator and ask how to record the run; do not guess.
 
@@ -751,7 +751,7 @@ Complete all three projects in one run. All three are required; create separate,
 
 Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
 
-Identify your exact model ID from current runtime metadata or launch context. Reuse an existing model folder if it matches; otherwise normalize the canonical ID to a lowercase folder name, replacing spaces and `/` with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. If the model ID is missing or ambiguous, ask the operator before creating files or editing the README. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Derive the model folder and the specified effort folder once and use them for all outputs. Use the actual run date in `DD-MM-YYYY` format.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name to a lowercase folder name, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Derive the model folder and the specified effort folder once and use them for all outputs. Use the actual run date in `DD-MM-YYYY` format.
 
 Save the three projects separately inside the derived effort folder under the model as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
 

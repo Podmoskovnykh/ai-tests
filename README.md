@@ -14,6 +14,24 @@
 ### Облачные модели
 
 <details>
+<summary><code>step-5</code></summary>
+
+- **06-12-2026 · Аквариум · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/game/index.html)
+- **06-12-2026 · iPhone · Effort: High** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/iphone/index.html)
+
+</details>
+
+<details>
+<summary><code>minimax-m4</code></summary>
+
+- **06-12-2026 · Аквариум · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/game/index.html)
+- **06-12-2026 · iPhone · Effort: high** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/iphone/index.html)
+
+</details>
+
+<details>
 <summary><code>gpt-6.1 terra ultra</code></summary>
 
 - **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/aquarium/index.html)

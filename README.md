@@ -8,7 +8,7 @@
 
 ## Результаты по моделям
 
-Результаты сгруппированы по типу запуска и модели. Сначала идут облачные модели, затем локальные; блоки моделей свернуты по умолчанию. Если в названии модели указана квантизация, модель относится к локальным. Остальные модели находятся в разделе облачных.
+Актуальные результаты сгруппированы по типу запуска: сначала облачные модели, затем локальные. Старые модели перенесены в архив внизу этого раздела. Блоки моделей свернуты по умолчанию. Модель с указанной в названии квантизацией относится к локальным.
 Старые результаты анимации растения сохранены как архивные. Текущий промпт SVG заменён аквариумом.
 
 ### Облачные модели
@@ -32,11 +32,11 @@
 </details>
 
 <details>
-<summary><code>gpt-6.1 terra ultra</code></summary>
+<summary><code>gpt-6.1 terra</code></summary>
 
-- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/aquarium/index.html)
-- **06-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/game/index.html)
-- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/iphone/index.html)
+- **06-12-2026 · Аквариум · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/aquarium/index.html)
+- **06-12-2026 · Chrome Dino · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/game/index.html)
+- **06-12-2026 · iPhone · Effort: ultra** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/iphone/index.html)
 
 </details>
 
@@ -50,30 +50,22 @@
 
 </details>
 
-<details>
-<summary><code>glm-5.3-flash</code></summary>
+### Локальные модели
 
-- **06-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/game/index.html)
-- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/iphone/index.html)
-- **06-12-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/svg/index.html)
+<details>
+<summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
+
+- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/aquarium/index.html)
+- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/iphone/index.html)
+- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
 
 </details>
 
-<details>
-<summary><code>deepseek-v4.1-flash</code></summary>
+### Архив
 
-- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/iphone/index.html)
-- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/game/index.html)
-- **05-12-2026 · Анимация растения (архив) · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/svg/index.html)
+Старые результаты сохранены здесь; ссылки ведут на исходные файлы в папках моделей.
 
-</details>
-
-<details>
-<summary><code>hy4-flash</code></summary>
-
-- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/game/index.html)
-
-</details>
+#### Облачные модели
 
 <details>
 <summary><code>claude-opus-4.8</code></summary>
@@ -158,16 +150,7 @@
 
 </details>
 
-### Локальные модели
-
-<details>
-<summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
-
-- **06-12-2026 · Аквариум · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/aquarium/index.html)
-- **06-12-2026 · iPhone · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/iphone/index.html)
-- **05-12-2026 · Chrome Dino · Effort: не зафиксирован** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b-ud-iq4_xs/game/index.html)
-
-</details>
+#### Локальные модели
 
 <details>
 <summary><code>qwen3.6-35b-a3b-q8_0</code></summary>
@@ -204,7 +187,7 @@ Identify your exact model ID from current runtime metadata or launch context. Re
 
 Save the finished project as `aquarium/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
 
-Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block in the active `### Облачные модели` or `### Локальные модели` section above `### Архив`. Keep archived blocks at the bottom and preserve their results; do not add new runs to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 
 ## Goal
 
@@ -579,7 +562,7 @@ Identify your exact model ID from current runtime metadata or launch context. Re
 
 Save the finished project as `game/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
 
-Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block in the active `### Облачные модели` or `### Локальные модели` section above `### Архив`. Keep archived blocks at the bottom and preserve their results; do not add new runs to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -611,7 +594,7 @@ Identify your exact model ID from current runtime metadata or launch context. Re
 
 Save the finished project as `iphone/index.html` inside that model's folder. Use the actual run date in `DD-MM-YYYY` format, not the commit date. Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
 
-Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
+Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block in the active `### Облачные модели` or `### Локальные модели` section above `### Архив`. Keep archived blocks at the bottom and preserve their results; do not add new runs to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone · Effort: medium** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
 
 </details>
@@ -636,7 +619,7 @@ Save the three projects separately inside the derived model folder as `aquarium/
 
 Benchmark effort is fixed to a target of `medium`. Effort is a runtime/runner setting; prompt text cannot change it. If you can configure launch settings, select `medium` before generation. Never claim that `medium` was applied unless the runtime metadata confirms it. In the README, record the confirmed value as `Effort: medium`; if the runner explicitly does not support effort selection, use `Effort: не поддерживается`; if you cannot verify the setting, use `Effort: не зафиксирован`.
 
-Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block under the correct heading. Preserve existing results. For each project, add a separate dated item using its README label (`Аквариум`, `Chrome Dino`, or `iPhone`) and actual saved path. Use the line structure `- **DD-MM-YYYY · project label · Effort: medium** — [открыть](...)`. Build each link target by appending that project's exact path relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort items and model blocks chronologically by their newest result date (newest first; parse `DD-MM-YYYY` as a date). Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results. Add three dated project items under the model's block, one for each saved path. Create the model block under the correct launch-type heading if needed, leave it collapsed, preserve earlier results including archived plant-animation entries, and sort model blocks and result items by date, newest first. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
+Classify a run as local if its model identifier includes a quantization marker (for example, `Q4`, `Q6_K`, `Q8_0`, or `IQ4_XS`) or launch metadata explicitly identifies local execution. Put all other runs in `### Облачные модели`; put local runs in `### Локальные модели`. In this benchmark, a quantization marker means the model is local. If the model has no block, create a collapsed `<details>` block in the active `### Облачные модели` or `### Локальные модели` section above `### Архив`. Keep archived blocks at the bottom and preserve their results; do not add new runs to the archive. For each project, add a separate dated item using its README label (`Аквариум`, `Chrome Dino`, or `iPhone`) and actual saved path. Use the line structure `- **DD-MM-YYYY · project label · Effort: medium** — [открыть](...)`. Build each link target by appending that project's exact path relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. Use `Effort: не поддерживается` instead of `medium` only when the runner explicitly lacks this setting; use `Effort: не зафиксирован` when you cannot verify it. Sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results. Add three dated project items under the model's block, one for each saved path. Create the model block under the correct launch-type heading if needed, leave it collapsed, preserve earlier results including archived plant-animation entries, and sort model blocks and result items by date, newest first. If an item for the same project and date already exists, update it instead of duplicating it. Do not create project-level tables or modify unrelated model entries.
 
 Review all three files. Fix obvious bugs and ensure the aquarium animates and its controls work, the runner is playable, and the phone navigation and mini game work. Report the three result paths and the README path.
 ````

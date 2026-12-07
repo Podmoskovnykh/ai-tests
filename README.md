@@ -14,6 +14,24 @@
 ### Бюджетный уровень (≤ $1.00)
 
 <details>
+<summary><code>hy4-flash</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `tencent/hy4-flash`, «Tencent: Hy4 flash»): $0.07/M вход + $0.281/M выход = $0.351 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/tencent/hy4-flash)).
+
+<details>
+<summary>Effort: high</summary>
+
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/aquarium/index.html)
+
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/game/index.html)
+
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>deepseek-v4.1-flash</code></summary>
 
 Тариф OpenRouter (DeepSeek V4.1 Flash 1017): $0.02/M вход + $0.20/M выход = $0.22 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017)).
@@ -136,22 +154,6 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 </details>
 
 ### Локальные модели
-
-<details>
-<summary><code>hy4-flash</code></summary>
-
-<details>
-<summary>Effort: high</summary>
-
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/aquarium/index.html)
-
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/game/index.html)
-
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/iphone/index.html)
-
-</details>
-
-</details>
 
 <details>
 <summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>

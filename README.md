@@ -14,6 +14,24 @@
 ### Бюджетный уровень (≤ $1.00)
 
 <details>
+<summary><code>glm-5.3-flash</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `z-ai/glm-5.3-flash`, «Z.ai: GLM 5.3 Flash»): $0.0356/M вход + $0.0815/M выход = $0.1171 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/z-ai/glm-5.3-flash)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/aquarium/index.html)
+
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/game/index.html)
+
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>hy4-flash</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `tencent/hy4-flash`, «Tencent: Hy4 flash»): $0.07/M вход + $0.281/M выход = $0.351 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/tencent/hy4-flash)).

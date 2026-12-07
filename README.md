@@ -4,7 +4,7 @@
 
 ## Структура репозитория
 
-Путь результата: для облачных моделей — `<модель>/<effort>/<проект>/index.html`, для локальных моделей — `<модель>/<квантизация>/<effort>/<проект>/index.html`. Внутри вкладки модели результаты сгруппированы по effort (а для локальных моделей — сначала по квантизации, затем по effort), и каждая группа свернута. Effort задаётся отдельно для каждого запуска; неподтверждённое значение — `unspecified`. Промпты находятся в конце файла; архив свернут.
+Путь результата: для облачных моделей — `<категория>/<модель>/<effort>/<проект>/index.html`, для локальных моделей — `local/<модель>/<квантизация>/<effort>/<проект>/index.html`. Категории верхнего уровня: `claude`, `gpt`, `gemini`, `china` (DeepSeek, GLM, Hy, Kimi, MiniMax, Qwen, Step и др.), `local`, а также отдельные папки для остальных семейств (`grok`, `nemotron`). Внутри вкладки модели результаты сгруппированы по effort (а для локальных моделей — сначала по квантизации, затем по effort), и каждая группа свернута. Effort задаётся отдельно для каждого запуска; неподтверждённое значение — `unspecified`. Промпты находятся в конце файла; архив свернут.
 
 ## Результаты по моделям
 
@@ -21,11 +21,11 @@
 <details>
 <summary>Effort: max</summary>
 
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/aquarium/index.html)
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/glm-5.3-flash/max/aquarium/index.html)
 
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/game/index.html)
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/glm-5.3-flash/max/game/index.html)
 
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-5.3-flash/max/iphone/index.html)
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/glm-5.3-flash/max/iphone/index.html)
 
 </details>
 
@@ -39,11 +39,11 @@
 <details>
 <summary>Effort: high</summary>
 
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/aquarium/index.html)
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/hy4-flash/high/aquarium/index.html)
 
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/game/index.html)
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/hy4-flash/high/game/index.html)
 
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/iphone/index.html)
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/hy4-flash/high/iphone/index.html)
 
 </details>
 
@@ -57,11 +57,11 @@
 <details>
 <summary>Effort: max</summary>
 
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/aquarium/index.html)
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash/max/aquarium/index.html)
 
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/game/index.html)
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash/max/game/index.html)
 
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/iphone/index.html)
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash/max/iphone/index.html)
 
 </details>
 
@@ -75,23 +75,23 @@
 <details>
 <summary>Effort: low</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/low/aquarium/index.html)
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/game/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/low/game/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/low/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/low/iphone/index.html)
 
 </details>
 
 <details>
 <summary>Effort: xhigh</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/xhigh/aquarium/index.html)
   - После первого запуска аквариум не загрузился из-за ошибки JavaScript. Исправление потребовало дополнительного промпта.
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/game/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/xhigh/game/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6-luna/xhigh/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6-luna/xhigh/iphone/index.html)
 
 </details>
 
@@ -107,11 +107,11 @@
 <details>
 <summary>Effort: high</summary>
 
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-4-hydrogen/high/aquarium/index.html)
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-hydrogen/high/aquarium/index.html)
 
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-4-hydrogen/high/game/index.html)
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-hydrogen/high/game/index.html)
 
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-4-hydrogen/high/iphone/index.html)
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-hydrogen/high/iphone/index.html)
 
 </details>
 
@@ -125,11 +125,11 @@
 <details>
 <summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/step-5/high/aquarium/index.html)
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/game/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/step-5/high/game/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/step-5/high/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/step-5/high/iphone/index.html)
 
 </details>
 
@@ -143,11 +143,11 @@
 <details>
 <summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/minimax-m4/high/aquarium/index.html)
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/game/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/minimax-m4/high/game/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m4/high/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/minimax-m4/high/iphone/index.html)
 
 </details>
 
@@ -161,11 +161,11 @@
 <details>
 <summary>Effort: ultra</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/aquarium/index.html)
 
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/game/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/game/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.1-terra/ultra/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/iphone/index.html)
 
 </details>
 
@@ -181,9 +181,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/aquarium/index.html)
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/game/index.html)
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-6.2-sol/high/iphone/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-sol/high/aquarium/index.html)
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-sol/high/game/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-sol/high/iphone/index.html)
 
 </details>
 
@@ -200,11 +200,11 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: xhigh</summary>
 
-- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq3_xxs/xhigh/aquarium/index.html)
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq3_xxs/xhigh/aquarium/index.html)
 
-- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq3_xxs/xhigh/game/index.html)
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq3_xxs/xhigh/game/index.html)
 
-- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq3_xxs/xhigh/iphone/index.html)
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq3_xxs/xhigh/iphone/index.html)
 
 </details>
 
@@ -216,11 +216,11 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: high</summary>
 
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq4_xs/high/aquarium/index.html)
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq4_xs/high/aquarium/index.html)
 
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq4_xs/high/iphone/index.html)
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq4_xs/high/iphone/index.html)
 
-- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen4-35b-a3b/ud-iq4_xs/high/game/index.html)
+- **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq4_xs/high/game/index.html)
 
 </details>
 
@@ -243,7 +243,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude-opus-4.8/unspecified/svg/index.html)
+- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/claude/claude-opus-4.8/unspecified/svg/index.html)
 
 </details>
 
@@ -255,9 +255,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron/nemotron-3-super-free/unspecified/game/index.html)
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron-3-super-free/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron/nemotron-3-super-free/unspecified/svg/index.html)
 
 </details>
 
@@ -269,9 +269,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/minimax-m2.5/unspecified/game/index.html)
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/minimax-m2.5/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/minimax-m2.5/unspecified/svg/index.html)
 
 </details>
 
@@ -283,9 +283,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/kimi-k2.6/unspecified/game/index.html)
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/kimi-k2.6/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/kimi-k2.6/unspecified/svg/index.html)
 
 </details>
 
@@ -297,7 +297,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok-4.3/unspecified/svg/index.html)
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.3/unspecified/svg/index.html)
 
 </details>
 
@@ -309,9 +309,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-5.5/unspecified/game/index.html)
 
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-5.5/unspecified/svg/index.html)
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-5.5/unspecified/svg/index.html)
 
 </details>
 
@@ -323,9 +323,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/glm-4.5-air/unspecified/game/index.html)
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/glm-4.5-air/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/glm-4.5-air/unspecified/svg/index.html)
 
 </details>
 
@@ -337,7 +337,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini-3.1-flash-lite/unspecified/svg/index.html)
+- **10-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-3.1-flash-lite/unspecified/svg/index.html)
 
 </details>
 
@@ -349,9 +349,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/unspecified/game/index.html)
+- **10-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4-flash/unspecified/game/index.html)
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4-flash/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4-flash/unspecified/svg/index.html)
 
 </details>
 
@@ -363,7 +363,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.5-flash/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/qwen3.5-flash/unspecified/svg/index.html)
 
 </details>
 
@@ -375,7 +375,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt-oss-120b/unspecified/svg/index.html)
+- **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-oss-120b/unspecified/svg/index.html)
 
 </details>
 
@@ -389,7 +389,7 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/qwen3.6-35b-a3b-q8_0/unspecified/svg/index.html)
+- **12-06-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen3.6-35b-a3b-q8_0/unspecified/svg/index.html)
 
 </details>
 
@@ -401,9 +401,9 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <details>
 <summary>Effort: не зафиксирован</summary>
 
-- **11-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/unspecified/game/index.html)
+- **11-05-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/omnicoder-9b@q6_k/unspecified/game/index.html)
 
-- **11-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/omnicoder-9b@q6_k/unspecified/svg/index.html)
+- **11-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/omnicoder-9b@q6_k/unspecified/svg/index.html)
 
 </details>
 
@@ -423,11 +423,11 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 
 ## Integration with the benchmark repository
 
-This benchmark replaces the previous plant-animation prompt. Save the aquarium at `<model>/<effort>/aquarium/index.html` for cloud models, or `<model>/<quantization>/<effort>/aquarium/index.html` for local models under the repository root. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
+This benchmark replaces the previous plant-animation prompt. Save the aquarium at `<category>/<model>/<effort>/aquarium/index.html` for cloud models, or `local/<model>/<quantization>/<effort>/aquarium/index.html` for local models under the repository root. Keep existing plant-animation results in the README as archived results and add `Аквариум` as a separate project entry under the same model. Use the repository rules below when writing the result and updating the README.
 
-Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Also derive the top-level `<category>` folder: use `local` if the runtime is local or the model identifier contains a quantization marker; otherwise for cloud models use `claude` (Anthropic Claude), `gpt` (OpenAI GPT), `gemini` (Google Gemini), `china` (Chinese cloud models such as DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, StepFun), or the lowercase model family folder for other providers (e.g., `grok`, `nemotron`).
 
-Save the finished project as `aquarium/index.html` inside that model's effort folder (for local models, inside `<model>/<quantization>/<effort>/`). Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
+Save the finished project as `aquarium/index.html` inside `<category>/<model>/<effort>/` for cloud models, or `local/<model>/<quantization>/<effort>/` for local models. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
 
 First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block using the base `<model>` label under its local or price-tier heading above `### Архив`. For local models, group results inside the model block in nested collapsed `<details><summary>Quantization: <code>[quantization]</code></summary>` sections, one per distinct quantization, sorted by their newest result date, newest first; inside each quantization section (and directly inside cloud model blocks), group results in nested collapsed `<details><summary>Effort: [confirmed README value]</summary>` sections, one per distinct effort; add each result to its matching group. Sort quantization and effort groups by their newest result date, newest first. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Аквариум** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If the operator explicitly says the runner cannot apply effort selection, record `Effort: не поддерживается`; use `Effort: не зафиксирован` only if the operator explicitly confirms that no effort value is available. Sort quantization groups and effort groups by their newest result, and sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 
@@ -800,9 +800,9 @@ Deliver a complete living aquarium, not an early prototype. Prioritize the combi
 ````text
 Create a single-file HTML game using Three.js that is a 3D low-poly interpretation of the Google Chrome Dinosaur endless runner. Use a procedurally generated, stylized environment such as a low-poly desert or prehistoric landscape. Build the T-Rex from basic shapes and make it run forward automatically. Let the player jump with the spacebar to avoid low-poly cacti or rocks. Increase the speed as the game progresses and show the score in a corner. Use a vibrant palette and soft lighting, and handle window resizing. Load Three.js from a CDN.
 
-Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Also derive the top-level `<category>` folder: use `local` if the runtime is local or the model identifier contains a quantization marker; otherwise for cloud models use `claude` (Anthropic Claude), `gpt` (OpenAI GPT), `gemini` (Google Gemini), `china` (Chinese cloud models such as DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, StepFun), or the lowercase model family folder for other providers (e.g., `grok`, `nemotron`).
 
-Save the finished project as `game/index.html` inside that model's effort folder (for local models, inside `<model>/<quantization>/<effort>/`). Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
+Save the finished project as `game/index.html` inside `<category>/<model>/<effort>/` for cloud models, or `local/<model>/<quantization>/<effort>/` for local models. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
 
 First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block using the base `<model>` label under its local or price-tier heading above `### Архив`. For local models, group results inside the model block in nested collapsed `<details><summary>Quantization: <code>[quantization]</code></summary>` sections, one per distinct quantization, sorted by their newest result date, newest first; inside each quantization section (and directly inside cloud model blocks), group results in nested collapsed `<details><summary>Effort: [confirmed README value]</summary>` sections, one per distinct effort; add each result to its matching group. Sort quantization and effort groups by their newest result date, newest first. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · Chrome Dino** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If the operator explicitly says the runner cannot apply effort selection, record `Effort: не поддерживается`; use `Effort: не зафиксирован` only if the operator explicitly confirms that no effort value is available. Sort quantization groups and effort groups by their newest result, and sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
@@ -832,9 +832,9 @@ Interactions:
 
 Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. Do not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
 
-Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Also derive the top-level `<category>` folder: use `local` if the runtime is local or the model identifier contains a quantization marker; otherwise for cloud models use `claude` (Anthropic Claude), `gpt` (OpenAI GPT), `gemini` (Google Gemini), `china` (Chinese cloud models such as DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, StepFun), or the lowercase model family folder for other providers (e.g., `grok`, `nemotron`).
 
-Save the finished project as `iphone/index.html` inside that model's effort folder (for local models, inside `<model>/<quantization>/<effort>/`). Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
+Save the finished project as `iphone/index.html` inside `<category>/<model>/<effort>/` for cloud models, or `local/<model>/<quantization>/<effort>/` for local models. Use the actual run date in `DD-MM-YYYY` format, not the commit date. If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
 
 First classify the run as local or cloud. If the runtime is local or the model identifier contains a quantization marker, place the model under `### Локальные модели`; do not search OpenRouter, assign a price tier, or record an OpenRouter price. For cloud models only, look up the current rate in OpenRouter's official Models API: request `GET https://openrouter.ai/api/v1/models?q=<URL-encoded-model-id>` using the canonical provider/model ID from runtime metadata. Match the exact base model in `data[].id` and `data[].name`; if runtime shows only a short name, verify both provider and model family and exclude `:batch`, `Pro`, or unrelated variants unless that exact variant was run. Read `pricing.prompt` and `pricing.completion` in USD per token. Multiply each by 1,000,000 to get USD per 1M tokens. Use the base `prompt` and `completion` rates (not weighted-average effective rates, cache, batch, discounts, or context overrides) and calculate `score = input rate + output rate`, representing 1M input plus 1M output tokens. These are benchmark-defined price bands, not official OpenRouter categories. Place the cloud model under exactly one tier: `### Бюджетный уровень` for score ≤ $1.00; `### Средний уровень` for score > $1.00 and ≤ $10.00; or `### Премиум-уровень` for score > $10.00. In its collapsed block, record both rates, the score, and a direct OpenRouter model-page link. Recheck the API on every run rather than reusing README prices. If an exact cloud-model record or price is unavailable, do not guess; use `### Цена OpenRouter не найдена` and explain why. If the model has no block, create a collapsed `<details>` block using the base `<model>` label under its local or price-tier heading above `### Архив`. For local models, group results inside the model block in nested collapsed `<details><summary>Quantization: <code>[quantization]</code></summary>` sections, one per distinct quantization, sorted by their newest result date, newest first; inside each quantization section (and directly inside cloud model blocks), group results in nested collapsed `<details><summary>Effort: [confirmed README value]</summary>` sections, one per distinct effort; add each result to its matching group. Sort quantization and effort groups by their newest result date, newest first. Keep the archive fully collapsed and preserve its contents; do not add new results to the archive. Add one dated item for this project, with the line structure `- **DD-MM-YYYY · iPhone** — [открыть](...)`. Build the link target by appending the exact path saved relative to the repository root to `https://podmoskovnykh.github.io/ai-tests/`; put the resulting full URL in place of `...` and leave no placeholders in the README. If the operator explicitly says the runner cannot apply effort selection, record `Effort: не поддерживается`; use `Effort: не зафиксирован` only if the operator explicitly confirms that no effort value is available. Sort quantization groups and effort groups by their newest result, and sort result items and model blocks chronologically within each active or archived source group, newest first; parse `DD-MM-YYYY` as a date. Update an existing item for the same project and date instead of duplicating it. Do not create project tables or change unrelated results.
 ````
@@ -855,9 +855,9 @@ Complete all three projects in one run. All three are required; create separate,
 
 Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
 
-Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Derive the model folder, any local quantization folder, and the specified effort folder once and use them for all outputs. Use the actual run date in `DD-MM-YYYY` format.
+Identify the model name and canonical provider/model ID from current runtime metadata or launch context. If the ID is written as `provider/model`, use only the model portion after the first `/` as the README label and folder name. Keep the full provider/model ID only for OpenRouter price lookup. For local models (or identifiers containing a quantization marker such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `ud-iq3_xxs`, `ud-iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, or `mlx` separated by `-`, `_`, `@`, or `:`), split out the base model name (`<model>`, e.g., `qwen4-35b-a3b`) and the quantization suffix (`<quantization>`, e.g., `ud-iq3_xxs`), stripping any leading separator (`-`, `_`, `@`, `:`). If a local model has no quantization marker, use `unquantized` as `<quantization>`. If the model name is missing or ambiguous, ask the operator before creating files or editing the README. Normalize the model name and any quantization name to lowercase folder names, replacing spaces with `-` and retaining only letters, numbers, `.`, `_`, `@`, and `-`. Never guess; derive the folder names automatically and do not ask the operator to fill placeholders. Also derive the top-level `<category>` folder: use `local` if the runtime is local or the model identifier contains a quantization marker; otherwise for cloud models use `claude` (Anthropic Claude), `gpt` (OpenAI GPT), `gemini` (Google Gemini), `china` (Chinese cloud models such as DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, StepFun), or the lowercase model family folder for other providers (e.g., `grok`, `nemotron`). Derive the model folder, any local quantization folder, and the specified effort folder once and use them for all outputs. Use the actual run date in `DD-MM-YYYY` format.
 
-Save the three projects separately inside the derived effort folder (under `<model>/<effort>/` for cloud models, or `<model>/<quantization>/<effort>/` for local models) as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
+Save the three projects separately inside the derived effort folder (under `<category>/<model>/<effort>/` for cloud models, or `local/<model>/<quantization>/<effort>/` for local models) as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`. The aquarium and iPhone must use no external assets or libraries. Three.js through a CDN is allowed for the aquarium and runner as specified by their individual prompts; pin matching versions and do not load unrelated assets. Keep each project's HTML, CSS, and JavaScript in its own file.
 
 If an effort is explicitly stated in the request or launch instructions, treat it as the chosen benchmark label and proceed immediately. Do not check, verify, or inspect whether the runner applied it, and do not announce plans to do so. If no effort is stated, ask the operator: “Which effort should I use?” Wait for the answer; do not infer effort from runtime metadata or choose a default. After the operator replies, accept the value without further confirmation. If the answer says “high effort” (or another “[level] effort”), use only the level (`high`). Use the supplied value in lowercase, filename-safe form for the effort folder and record it in the README.
 

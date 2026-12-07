@@ -138,6 +138,22 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 ### Локальные модели
 
 <details>
+<summary><code>hy4-flash</code></summary>
+
+<details>
+<summary>Effort: high</summary>
+
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/aquarium/index.html)
+
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/game/index.html)
+
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/hy4-flash/high/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>qwen4-35b-a3b-ud-iq4_xs</code></summary>
 
 <details>

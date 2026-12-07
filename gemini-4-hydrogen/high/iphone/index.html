@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phone Simulator</title>
+  <link rel="icon" href="data:," />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --stage-bg: radial-gradient(circle at 30% 20%, #1d2636 0%, #0d121a 60%, #07090d 100%);
+      --phone-scale: 1;
+      --bezel-outer: #262930;
+      --bezel-inner: #0b0c0f;
+      --screen-bg: #eef3fb;
+      --text-primary: #11141a;
+      --text-secondary: #5e6675;
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --app-bg: #f4f6fa;
+      --app-surface: #ffffff;
+      --accent: #2f7cf6;
+      --wallpaper: radial-gradient(circle at 20% 20%, #7dd3fc 0%, transparent 45%),
+                   radial-gradient(circle at 82% 28%, #c084fc 0%, transparent 48%),
+                   radial-gradient(circle at 50% 84%, #fb923c 0%, transparent 55%),
+                   linear-gradient(155deg, #2563eb 0%, #6d28d9 48%, #db2777 100%);
+    }
+
+    body.dark-mode {
+      --screen-bg: #0b0e14;
+      --text-primary: #f3f6fc;
+      --text-secondary: #9aa4b8;
+      --glass-bg: rgba(24, 29, 40, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --card-bg: rgba(26, 31, 42, 0.9);
+      --app-bg: #0f1219;
+      --app-surface: #1a1f2b;
+      --wallpaper: radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.45) 0%, transparent 46%),
+                   radial-gradient(circle at 80% 30%, rgba(168, 85, 247, 0.42) 0%, transparent 48%),
+                   radial-gradient(circle at 48% 84%, rgba(244, 63, 94, 0.32) 0%, transparent 52%),
+                   linear-gradient(160deg, #070d1f 0%, #151434 50%, #1f1127 100%);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: #eef2f7;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    /* Quick simulation bar outside the phone for effortless discovery */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .sim-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #dce5f2;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.1s ease;
+    }
+
+    .sim-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .sim-btn:active { transform: scale(0.96); }
+
+    .phone-stage-slot {
+      width: calc(390px * var(--phone-scale));
+      height: calc(820px * var(--phone-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Realistic Phone Frame */
+    .phone-wrap {
+      position: relative;
+      width: 390px;
+      height: 820px;
+      transform-origin: center center;
+      transform: scale(var(--phone-scale));
+      flex-shrink: 0;
+    }
+
+    /* Hardware side buttons */
+    .hw-btn {
+      position: absolute;
+      background: linear-gradient(90deg, #40444e, #24272d);
+      border-radius: 3px;
+      cursor: pointer;
+      z-index: 1;
+      transition: transform 0.08s ease;
+    }
+    .hw-btn:active { transform: translateX(1px); }
+    .hw-action { left: -4px; top: 132px; width: 4px; height: 28px; }
+    .hw-vol-up { left: -4px; top: 184px; width: 4px; height: 54px; }
+    .hw-vol-dn { left: -4px; top: 250px; width: 4px; height: 54px; }
+    .hw-power { right: -4px; top: 205px; width: 4px; height: 82px; }
+
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      border-radius: 56px;
+      background: linear-gradient(145deg, #4b505c 0%, #23262e 38%, #181a20 75%, #3b3f4a 100%);
+      box-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 2px 6px rgba(255, 255, 255, 0.22) inset;
+      z-index: 2;
+    }
+
+    .phone-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 45px;
+      background: #07080a;
+      padding: 7px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 39px;
+      overflow: hidden;
+      background: var(--wallpaper);
+      color: var(--text-primary);
+    }
+
+    .brightness-dimmer {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.15s ease;
+    }
+
+    /* Status Bar & Dynamic Island */
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 14px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 70;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .status-left, .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pure CSS Signal, Wi-Fi & Battery icons */
+    .css-signal {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+    .css-signal span {
+      width: 2.5px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+    .css-signal span:nth-child(1) { height: 4px; }
+    .css-signal span:nth-child(2) { height: 6.5px; }
+    .css-signal span:nth-child(3) { height: 9px; }
+    .css-signal span:nth-child(4) { height: 11px; }
+    .css-signal.off span { opacity: 0.28; }
+
+    .css-wifi {
+      position: relative;
+      width: 14px;
+      height: 11px;
+      overflow: hidden;
+    }
+    .css-wifi::before, .css-wifi::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+    }
+    .css-wifi::before { width: 18px; height: 18px; bottom: -8px; }
+    .css-wifi::after { width: 10px; height: 10px; bottom: -4px; }
+    .css-wifi.off { opacity: 0.28; }
+
+    .css-airplane {
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+    }
+    .css-airplane.active { display: inline-block; }
+
+    .css-battery {
+      position: relative;
+      width: 23px;
+      height: 11.5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 3.5px;
+      padding: 1.5px;
+    }
+    .css-battery::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      border-radius: 0 1.5px 1.5px 0;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .css-battery-fill {
+      width: 82%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 1.5px;
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+    .css-battery.low .css-battery-fill { background: #facc15; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 31px;
+      border-radius: 20px;
+      background: #050608;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease;
+      overflow: hidden;
+    }
+    .dynamic-island.expanded {
+      width: 298px;
+      height: 66px;
+      border-radius: 28px;
+      padding: 0 16px;
+    }
+    .di-camera {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b4570, #090c14 70%);
+      border: 1px solid #161b26;
+      flex-shrink: 0;
+    }
+    .di-pill-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8ce9c2;
+      white-space: nowrap;
+    }
+    .di-eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+    }
+    .di-eq span {
+      width: 2px;
+      background: #4ade80;
+      border-radius: 1px;
+      height: 4px;
+    }
+    .di-eq.playing span:nth-child(1) { animation: eq 0.65s infinite alternate; }
+    .di-eq.playing span:nth-child(2) { animation: eq 0.45s 0.2s infinite alternate; }
+    .di-eq.playing span:nth-child(3) { animation: eq 0.55s 0.1s infinite alternate; }
+    @keyframes eq { from { height: 3px; } to { height: 10px; } }
+
+    .di-expanded-body {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dynamic-island.expanded .di-compact { display: none; }
+    .dynamic-island.expanded .di-expanded-body { display: flex; }
+
+    /* Home Screen Pages */
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      padding: 58px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .home-screen.blurred {
+      transform: scale(0.94);
+      opacity: 0.72;
+    }
+
+    /* Widgets Row */
+    .widgets-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .widget {
+      height: 146px;
+      border-radius: 22px;
+      padding: 13px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+      color: var(--text-primary);
+    }
+    .widget:active { transform: scale(0.96); }
+
+    .widget-weather {
+      background: linear-gradient(160deg, rgba(46, 128, 224, 0.85), rgba(29, 78, 178, 0.88));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .w-city { font-size: 12px; font-weight: 700; opacity: 0.92; }
+    .w-temp { font-size: 36px; font-weight: 300; line-height: 1.05; letter-spacing: -0.03em; }
+    .w-desc { font-size: 11px; font-weight: 600; opacity: 0.9; }
+    .w-sun {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde047, #f59e0b);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
+      align-self: flex-end;
+    }
+
+    .widget-calendar .cal-day {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #ef4444;
+    }
+    .widget-calendar .cal-num {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .widget-calendar .cal-event {
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.16);
+      border-left: 3px solid #3b82f6;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* App Grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 12px;
+      margin-bottom: auto;
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+    }
+    .app-tile:active .icon-box { transform: scale(0.9); }
+
+    .app-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      max-width: 72px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      position: absolute;
+      top: -5px;
+      right: 4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 3;
+    }
+    .badge.hidden { display: none; }
+
+    /* Pure CSS Generic Icons */
+    .icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+      transition: transform 0.14s ease;
+      overflow: hidden;
+    }
+
+    /* Messages icon: green bubble */
+    .ico-messages { background: linear-gradient(180deg, #5ef57b, #1fb840); }
+    .ico-messages::before {
+      content: "";
+      width: 30px;
+      height: 23px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    .ico-messages::after {
+      content: "";
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      border-width: 6px 7px 0 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      transform: rotate(15deg);
+    }
+
+    /* Notes icon: lined pad */
+    .ico-notes { background: linear-gradient(180deg, #fffdf5 0%, #f5efe0 100%); }
+    .ico-notes::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 15px;
+      background: linear-gradient(180deg, #facc15, #eab308);
+    }
+    .ico-notes::after {
+      content: "";
+      position: absolute;
+      top: 23px;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      background: #cbd5e1;
+      box-shadow: 0 8px 0 #cbd5e1, 0 16px 0 #cbd5e1, 0 24px 0 #cbd5e1;
+    }
+
+    /* Photos icon: CSS flower/prism wheel */
+    .ico-photos { background: #ffffff; }
+    .ico-photos-petals {
+      position: relative;
+      width: 38px;
+      height: 38px;
+    }
+    .ico-photos-petals span {
+      position: absolute;
+      left: 50%;
+      top: 3px;
+      width: 11px;
+      height: 17px;
+      margin-left: -5.5px;
+      border-radius: 99px;
+      transform-origin: 50% 16px;
+      opacity: 0.86;
+    }
+    .ico-photos-petals span:nth-child(1) { background: #f97316; transform: rotate(0deg); }
+    .ico-photos-petals span:nth-child(2) { background: #eab308; transform: rotate(60deg); }
+    .ico-photos-petals span:nth-child(3) { background: #22c55e; transform: rotate(120deg); }
+    .ico-photos-petals span:nth-child(4) { background: #06b6d4; transform: rotate(180deg); }
+    .ico-photos-petals span:nth-child(5) { background: #6366f1; transform: rotate(240deg); }
+    .ico-photos-petals span:nth-child(6) { background: #ec4899; transform: rotate(300deg); }
+
+    /* Weather icon: sky + sun + cloud */
+    .ico-weather { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .ico-weather::before {
+      content: "";
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+    }
+    .ico-weather::after {
+      content: "";
+      position: absolute;
+      bottom: 13px;
+      left: 11px;
+      width: 32px;
+      height: 16px;
+      border-radius: 99px;
+      background: #ffffff;
+      box-shadow: 6px -6px 0 2px #ffffff;
+    }
+
+    /* Clock icon: dial + hands */
+    .ico-clock { background: #181b22; }
+    .ico-clock::before {
+      content: "";
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    .ico-clock::after {
+      content: "";
+      position: absolute;
+      width: 2.5px;
+      height: 14px;
+      background: #111827;
+      border-radius: 2px;
+      transform-origin: bottom center;
+      bottom: 50%;
+      transform: rotate(35deg);
+      box-shadow: -5px 6px 0 0 #ef4444;
+    }
+
+    /* Calculator icon: keypad grid */
+    .ico-calc { background: linear-gradient(180deg, #334155, #1e293b); }
+    .ico-calc-inner {
+      width: 34px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .ico-calc-inner span {
+      height: 8px;
+      border-radius: 3px;
+      background: #94a3b8;
+    }
+    .ico-calc-inner span:first-child { grid-column: span 3; height: 9px; background: #cbd5e1; }
+    .ico-calc-inner span:nth-child(4),
+    .ico-calc-inner span:nth-child(7) { background: #f97316; }
+
+    /* Music icon: twin note bars */
+    .ico-music { background: linear-gradient(145deg, #fb7185, #e11d48); }
+    .ico-music::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 6px;
+      background: #ffffff;
+      top: 14px;
+      right: 14px;
+      transform: skewY(-12deg);
+      border-radius: 2px;
+    }
+    .ico-music::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      bottom: 13px;
+      left: 14px;
+      box-shadow: 17px -3px 0 0 #ffffff, 6px -14px 0 -3px #ffffff, 23px -17px 0 -3px #ffffff;
+    }
+
+    /* Arcade icon: rocket/gem controller */
+    .ico-arcade { background: linear-gradient(145deg, #8b5cf6, #4f46e5); }
+    .ico-arcade-ship {
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 24px solid #fde047;
+      position: relative;
+    }
+    .ico-arcade-ship::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+    /* Settings icon: concentric CSS gear */
+    .ico-settings { background: linear-gradient(180deg, #94a3b8, #475569); }
+    .ico-settings-gear {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 6px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ico-settings-gear::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #475569;
+      border: 3px solid #e2e8f0;
+    }
+
+    /* Browser / Compass icon */
+    .ico-compass { background: linear-gradient(180deg, #60a5fa, #2563eb); }
+    .ico-compass::before {
+      content: "";
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+    }
+    .ico-compass::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 18px solid #ef4444;
+      transform: rotate(35deg);
+    }
+
+    /* Folder tile */
+    .ico-folder {
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 8px;
+    }
+    .mini-ico {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-compass { background: linear-gradient(180deg, #60a5fa, #2563eb); }
+    .mini-music { background: linear-gradient(145deg, #fb7185, #e11d48); }
+    .mini-settings { background: linear-gradient(180deg, #94a3b8, #475569); }
+    .mini-clock { background: #181b22; }
+    .mini-clock::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    /* Page Dots */
+    .page-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+    .page-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+    }
+    .page-dots span.active { background: #ffffff; }
+
+    /* Dock */
+    .dock {
+      border-radius: 28px;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      justify-items: center;
+    }
+    body.dark-mode .dock {
+      background: rgba(22, 26, 36, 0.45);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .dock .app-label { display: none; }
+
+    /* Home Indicator */
+    .home-indicator-area {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 85;
+      cursor: pointer;
+    }
+    .home-indicator {
+      width: 132px;
+      height: 4.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .home-indicator-area:active .home-indicator { transform: scaleX(0.92); }
+
+    /* App Window Overlay */
+    .app-window {
+      position: absolute;
+      inset: 0;
+      background: var(--app-bg);
+      color: var(--text-primary);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: 54px 16px 26px;
+      transform: scale(0.9) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .app-window.open {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(128, 138, 156, 0.18);
+    }
+    .app-back {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+    .app-body::-webkit-scrollbar { display: none; }
+
+    /* App Cards & Lists */
+    .ios-card {
+      background: var(--app-surface);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(128, 138, 156, 0.14);
+      font-size: 14px;
+    }
+    .ios-row:last-child { border-bottom: none; }
+    .ios-row small { color: var(--text-secondary); font-size: 12px; }
+
+    /* iOS Toggle Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 99px;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+      border: none;
+    }
+    body.dark-mode .switch { background: #334155; }
+    .switch.on { background: #22c55e; }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+      transition: transform 0.2s ease;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* Folder Overlay */
+    .folder-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 14, 22, 0.56);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .folder-overlay.open { opacity: 1; pointer-events: auto; }
+    .folder-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+    .folder-box {
+      width: 278px;
+      padding: 22px 18px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px 12px;
+      justify-items: center;
+    }
+
+    /* Control Center */
+    .control-center {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 16, 26, 0.72);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      z-index: 65;
+      padding: 58px 20px 30px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .control-center.open { transform: translateY(0); }
+
+    .cc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .cc-module {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 12px;
+    }
+    .cc-toggles-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cc-circle {
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: background 0.15s ease;
+    }
+    .cc-circle.active { background: #3b82f6; }
+    .cc-circle.active-orange { background: #f97316; }
+    .cc-circle.active-purple { background: #8b5cf6; }
+
+    .cc-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cc-slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--wallpaper);
+      z-index: 68;
+      padding: 68px 22px 34px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform: translateY(-100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lock-screen.locked { transform: translateY(0); }
+
+    .lock-clock-wrap {
+      text-align: center;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    }
+    .lock-date { font-size: 17px; font-weight: 600; opacity: 0.92; margin-bottom: 4px; }
+    .lock-time { font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+
+    .lock-notifs {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: auto 0;
+    }
+    .notif-card {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 11px 13px;
+      color: #ffffff;
+      text-align: left;
+    }
+    .notif-card strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+    .notif-card span { font-size: 12px; opacity: 0.9; }
+
+    .unlock-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Drop-down Fake Notification Banner */
+    .notif-banner {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      right: 14px;
+      padding: 11px 14px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      z-index: 75;
+      color: var(--text-primary);
+      cursor: pointer;
+      transform: translateY(calc(-100% - 72px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .notif-banner.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .notif-banner-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .notif-banner strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .notif-banner p { font-size: 12px; color: var(--text-secondary); }
+
+    /* Arcade Mini-Game Canvas inside Phone Screen */
+    .arcade-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+    .arcade-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #141928;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .arcade-canvas-box {
+      position: relative;
+      flex: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b1020;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    #arcade-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .arcade-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 12, 24, 0.8);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 18px;
+    }
+    .arcade-overlay.hidden { display: none; }
+    .arcade-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .arcade-pad-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      background: #334155;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arcade-pad-btn:active { background: #4f46e5; }
+
+    /* Calculator Grid */
+    .calc-display {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: right;
+      font-size: 32px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+    }
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      flex: 1;
+    }
+    .calc-key {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--app-surface);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .calc-key.op { background: #f97316; color: #ffffff; }
+    .calc-key.fn { background: #cbd5e1; color: #111827; }
+    .calc-key.zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="sim-toolbar">
+      <button class="sim-btn" id="btn-lock" type="button">Lock / Unlock</button>
+      <button class="sim-btn" id="btn-cc" type="button">Control Center</button>
+      <button class="sim-btn" id="btn-theme" type="button">Toggle Light/Dark</button>
+      <button class="sim-btn" id="btn-notif" type="button">Send Notification</button>
+      <button class="sim-btn" id="btn-arcade" type="button">Open Arcade</button>
+    </div>
+
+    <div class="phone-stage-slot">
+    <div class="phone-wrap" id="phone-wrap">
+      <!-- Hardware side buttons -->
+      <div class="hw-btn hw-action" id="hw-action" title="Silent / Action"></div>
+      <div class="hw-btn hw-vol-up" title="Volume Up"></div>
+      <div class="hw-btn hw-vol-dn" title="Volume Down"></div>
+      <div class="hw-btn hw-power" id="hw-power" title="Side Power Button (Lock / Wake)"></div>
+
+      <div class="phone-chassis">
+        <div class="phone-bezel">
+          <div class="phone-screen" id="phone-screen">
+            <div class="brightness-dimmer" id="brightness-dimmer"></div>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+              <div class="status-left" id="status-left" title="Tap for Notification">
+                <span class="status-time" id="status-time">09:41</span>
+              </div>
+              <div class="status-right" id="status-right" title="Tap for Control Center">
+                <span class="css-airplane" id="status-airplane">✈</span>
+                <div class="css-signal" id="status-signal">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="css-wifi" id="status-wifi"></div>
+                <div class="css-battery" id="status-battery">
+                  <div class="css-battery-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Island -->
+            <div class="dynamic-island" id="dynamic-island" title="Tap Dynamic Island">
+              <div class="di-compact" style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div class="di-camera"></div>
+                <div class="di-pill-info">
+                  <div class="di-eq" id="di-eq"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+              <div class="di-expanded-body">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#fb7185,#e11d48);"></div>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;" id="di-track-title">Neon Horizon</div>
+                    <div style="font-size:10px;color:#94a3b8;">Synthwave Radio</div>
+                  </div>
+                </div>
+                <button id="di-play-toggle" type="button" style="border:none;border-radius:99px;padding:6px 12px;background:#22c55e;color:#052e16;font-size:11px;font-weight:800;cursor:pointer;">Play</button>
+              </div>
+            </div>
+
+            <!-- Fake Notification Drop-Down Banner -->
+            <div class="notif-banner" id="notif-banner">
+              <div class="notif-banner-head">
+                <span id="notif-app">MESSAGES</span>
+                <span>now</span>
+              </div>
+              <strong id="notif-title">Maya Lin</strong>
+              <p id="notif-body">New high score in Meteor Dash? Beat 240 if you can!</p>
+            </div>
+
+            <!-- Home Screen -->
+            <div class="home-screen" id="home-screen">
+              <!-- Widgets -->
+              <div class="widgets-row">
+                <div class="widget widget-weather" data-open-app="weather">
+                  <div>
+                    <div class="w-city">Bayview</div>
+                    <div class="w-temp">22°</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                    <div class="w-desc">Clear Sky<br/>H:25° L:15°</div>
+                    <div class="w-sun"></div>
+                  </div>
+                </div>
+
+                <div class="widget widget-calendar" data-open-app="notes">
+                  <div>
+                    <div class="cal-day" id="cal-day">Monday</div>
+                    <div class="cal-num" id="cal-num">07</div>
+                  </div>
+                  <div class="cal-event">Design Sprint<br/>10:30 AM</div>
+                </div>
+              </div>
+
+              <!-- App Grid -->
+              <div class="app-grid">
+                <div class="app-tile" data-open-app="messages">
+                  <span class="badge" id="badge-messages">2</span>
+                  <div class="icon-box ico-messages"></div>
+                  <span class="app-label">Messages</span>
+                </div>
+
+                <div class="app-tile" data-open-app="photos">
+                  <div class="icon-box ico-photos">
+                    <div class="ico-photos-petals"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                  <span class="app-label">Photos</span>
+                </div>
+
+                <div class="app-tile" data-open-app="weather">
+                  <div class="icon-box ico-weather"></div>
+                  <span class="app-label">Weather</span>
+                </div>
+
+                <div class="app-tile" data-open-app="clock">
+                  <div class="icon-box ico-clock"></div>
+                  <span class="app-label">Clock</span>
+                </div>
+
+                <div class="app-tile" data-open-app="notes">
+                  <div class="icon-box ico-notes"></div>
+                  <span class="app-label">Notes</span>
+                </div>
+
+                <div class="app-tile" data-open-app="calculator">
+                  <div class="icon-box ico-calc">
+                    <div class="ico-calc-inner"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                  <span class="app-label">Calculator</span>
+                </div>
+
+                <div class="app-tile" data-open-app="arcade">
+                  <span class="badge" id="badge-arcade">1</span>
+                  <div class="icon-box ico-arcade"><div class="ico-arcade-ship"></div></div>
+                  <span class="app-label">Arcade</span>
+                </div>
+
+                <div class="app-tile" id="open-folder-btn">
+                  <div class="icon-box ico-folder">
+                    <div class="mini-ico mini-compass"></div>
+                    <div class="mini-ico mini-music"></div>
+                    <div class="mini-ico mini-settings"></div>
+                    <div class="mini-ico mini-clock"></div>
+                  </div>
+                  <span class="app-label">Utilities</span>
+                </div>
+              </div>
+
+              <div class="page-dots"><span class="active"></span><span></span></div>
+
+              <!-- Dock -->
+              <div class="dock">
+                <div class="app-tile" data-open-app="messages">
+                  <div class="icon-box ico-messages"></div>
+                  <span class="app-label">Messages</span>
+                </div>
+                <div class="app-tile" data-open-app="browser">
+                  <div class="icon-box ico-compass"></div>
+                  <span class="app-label">Compass</span>
+                </div>
+                <div class="app-tile" data-open-app="music">
+                  <div class="icon-box ico-music"></div>
+                  <span class="app-label">Music</span>
+                </div>
+                <div class="app-tile" data-open-app="settings">
+                  <span class="badge" id="badge-settings">1</span>
+                  <div class="icon-box ico-settings"><div class="ico-settings-gear"></div></div>
+                  <span class="app-label">Settings</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Folder Modal -->
+            <div class="folder-overlay" id="folder-overlay">
+              <div class="folder-title">Utilities</div>
+              <div class="folder-box">
+                <div class="app-tile" data-open-app="browser">
+                  <div class="icon-box ico-compass"></div>
+                  <span class="app-label">Compass</span>
+                </div>
+                <div class="app-tile" data-open-app="music">
+                  <div class="icon-box ico-music"></div>
+                  <span class="app-label">Music</span>
+                </div>
+                <div class="app-tile" data-open-app="settings">
+                  <div class="icon-box ico-settings"><div class="ico-settings-gear"></div></div>
+                  <span class="app-label">Settings</span>
+                </div>
+                <div class="app-tile" data-open-app="clock">
+                  <div class="icon-box ico-clock"></div>
+                  <span class="app-label">Clock</span>
+                </div>
+                <div class="app-tile" data-open-app="calculator">
+                  <div class="icon-box ico-calc">
+                    <div class="ico-calc-inner"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                  <span class="app-label">Calculator</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active App Screen -->
+            <div class="app-window" id="app-window">
+              <div class="app-header">
+                <button class="app-back" id="app-back-btn" type="button">‹ Home</button>
+                <div class="app-title" id="app-title">App</div>
+                <div style="width:46px;"></div>
+              </div>
+              <div class="app-body" id="app-body"></div>
+            </div>
+
+            <!-- Control Center -->
+            <div class="control-center" id="control-center">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;">Control Center</strong>
+                <button id="cc-close" type="button" style="border:none;background:rgba(255,255,255,0.16);color:#fff;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">Done</button>
+              </div>
+              <div class="cc-grid">
+                <div class="cc-module cc-toggles-4">
+                  <button class="cc-circle" id="cc-airplane" type="button"><span>✈</span><span>Air</span></button>
+                  <button class="cc-circle active" id="cc-wifi" type="button"><span>◔</span><span>Wi-Fi</span></button>
+                  <button class="cc-circle active" id="cc-bt" type="button"><span>ᛒ</span><span>BT</span></button>
+                  <button class="cc-circle" id="cc-dnd" type="button"><span>☾</span><span>Focus</span></button>
+                </div>
+                <div class="cc-module" style="display:flex;flex-direction:column;justify-content:space-between;">
+                  <div style="font-size:11px;color:#cbd5e1;">Now Playing</div>
+                  <div style="font-size:13px;font-weight:700;" id="cc-song">Neon Horizon</div>
+                  <button id="cc-play-btn" type="button" style="border:none;border-radius:10px;padding:7px;background:rgba(255,255,255,0.2);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Play / Pause</button>
+                </div>
+              </div>
+
+              <div class="cc-grid">
+                <button class="cc-circle" id="cc-dark" type="button" style="height:56px;"><span>◐</span><span id="cc-dark-label">Dark Mode: Off</span></button>
+                <button class="cc-circle" id="cc-lowpower" type="button" style="height:56px;"><span>⚡</span><span id="cc-lp-label">Low Power</span></button>
+              </div>
+
+              <div class="cc-module cc-slider-row">
+                <label for="cc-brightness">Display Brightness</label>
+                <input id="cc-brightness" type="range" min="35" max="100" value="100" />
+              </div>
+
+              <div class="cc-module cc-slider-row">
+                <label for="cc-volume">Media Volume (<span id="cc-vol-val">75</span>%)</label>
+                <input id="cc-volume" type="range" min="0" max="100" value="75" />
+              </div>
+
+              <button id="cc-lock-now" type="button" style="margin-top:auto;border:none;border-radius:16px;padding:12px;background:rgba(255,255,255,0.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Lock Screen</button>
+            </div>
+
+            <!-- Lock Screen -->
+            <div class="lock-screen" id="lock-screen">
+              <div class="lock-clock-wrap">
+                <div class="lock-date" id="lock-date">Monday, Dec 7</div>
+                <div class="lock-time" id="lock-time">09:41</div>
+              </div>
+
+              <div class="lock-notifs" id="lock-notifs">
+                <div class="notif-card">
+                  <strong>Messages · Maya Lin</strong>
+                  <span>New high score in Meteor Dash? Beat 240 if you can!</span>
+                </div>
+                <div class="notif-card">
+                  <strong>Arcade · Weekly Challenge</strong>
+                  <span>Tap-to-Dodge tournament is live.</span>
+                </div>
+              </div>
+
+              <button class="unlock-btn" id="unlock-btn" type="button">Swipe or Tap to Unlock</button>
+            </div>
+
+            <!-- Home Indicator -->
+            <div class="home-indicator-area" id="home-indicator" title="Home">
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =======================================================================
+      // State & LocalStorage Persistence (Strictly browser-local simulated data)
+      // =======================================================================
+      const STORAGE_KEY = 'sim_phone_state_v1';
+      const defaultState = {
+        darkMode: false,
+        wifi: true,
+        bluetooth: true,
+        airplane: false,
+        dnd: false,
+        lowPower: false,
+        brightness: 100,
+        volume: 75,
+        playing: false,
+        highScore: 0,
+        notes: [
+          { id: 1, title: 'Grocery List', body: 'Avocados, oat milk, espresso beans, blueberries' },
+          { id: 2, title: 'Weekend Hike', body: 'North Ridge trail at 8:00 AM, bring 2L water' }
+        ],
+        messages: [
+          { from: 'Maya Lin', text: 'New high score in Meteor Dash? Beat 240 if you can!', time: '09:32' },
+          { from: 'Sam Rivera', text: 'Coffee near Bayview Pier around noon?', time: '08:50' }
+        ]
+      };
+
+      let simState = { ...defaultState };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          simState = { ...defaultState, ...saved };
+        }
+      } catch (_) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(simState));
+        } catch (_) {}
+      }
+
+      // =======================================================================
+      // Responsive Scaling for Realistic Phone Proportions
+      // =======================================================================
+      function updatePhoneScale() {
+        const availW = window.innerWidth - 28;
+        const availH = window.innerHeight - 74;
+        const scale = Math.min(1, availW / 390, availH / 820);
+        document.documentElement.style.setProperty('--phone-scale', Math.max(0.42, scale).toFixed(3));
+      }
+      updatePhoneScale();
+      window.addEventListener('resize', updatePhoneScale);
+
+      // =======================================================================
+      // Live Clock & Date
+      // =======================================================================
+      const statusTimeEl = document.getElementById('status-time');
+      const lockTimeEl = document.getElementById('lock-time');
+      const lockDateEl = document.getElementById('lock-date');
+      const calDayEl = document.getElementById('cal-day');
+      const calNumEl = document.getElementById('cal-num');
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const tStr = `${hh}:${mm}`;
+        statusTimeEl.textContent = tStr;
+        lockTimeEl.textContent = tStr;
+
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        calDayEl.textContent = days[now.getDay()];
+        calNumEl.textContent = String(now.getDate()).padStart(2, '0');
+        lockDateEl.textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+      }
+      updateClock();
+      setInterval(updateClock, 10000);
+
+      // =======================================================================
+      // UI Sync: Theme, Control Center, Status Icons, Dynamic Island
+      // =======================================================================
+      const controlCenter = document.getElementById('control-center');
+      const lockScreen = document.getElementById('lock-screen');
+      const folderOverlay = document.getElementById('folder-overlay');
+      const appWindow = document.getElementById('app-window');
+      const appTitleEl = document.getElementById('app-title');
+      const appBodyEl = document.getElementById('app-body');
+      const homeScreen = document.getElementById('home-screen');
+      const dynamicIsland = document.getElementById('dynamic-island');
+      const diEq = document.getElementById('di-eq');
+      const diPlayBtn = document.getElementById('di-play-toggle');
+
+      let activeApp = null;
+      let arcadeCleanup = null;
+      let stopwatchInterval = null;
+
+      function syncUI() {
+        document.body.classList.toggle('dark-mode', simState.darkMode);
+        document.getElementById('cc-dark').classList.toggle('active-purple', simState.darkMode);
+        document.getElementById('cc-dark-label').textContent = `Dark Mode: ${simState.darkMode ? 'On' : 'Off'}`;
+
+        document.getElementById('cc-airplane').classList.toggle('active-orange', simState.airplane);
+        document.getElementById('cc-wifi').classList.toggle('active', simState.wifi && !simState.airplane);
+        document.getElementById('cc-bt').classList.toggle('active', simState.bluetooth && !simState.airplane);
+        document.getElementById('cc-dnd').classList.toggle('active-purple', simState.dnd);
+        document.getElementById('cc-lowpower').classList.toggle('active-orange', simState.lowPower);
+        document.getElementById('cc-lp-label').textContent = simState.lowPower ? 'Low Power: On' : 'Low Power';
+
+        document.getElementById('status-airplane').classList.toggle('active', simState.airplane);
+        document.getElementById('status-signal').classList.toggle('off', simState.airplane);
+        document.getElementById('status-wifi').classList.toggle('off', !simState.wifi || simState.airplane);
+        document.getElementById('status-battery').classList.toggle('low', simState.lowPower);
+
+        const dim = (100 - simState.brightness) * 0.0075;
+        document.getElementById('brightness-dimmer').style.opacity = dim.toFixed(2);
+        document.getElementById('cc-brightness').value = simState.brightness;
+        document.getElementById('cc-volume').value = simState.volume;
+        document.getElementById('cc-vol-val').textContent = simState.volume;
+
+        diEq.classList.toggle('playing', simState.playing);
+        diPlayBtn.textContent = simState.playing ? 'Pause' : 'Play';
+      }
+      syncUI();
+
+      // =======================================================================
+      // Notifications
+      // =======================================================================
+      const notifBanner = document.getElementById('notif-banner');
+      let notifTimer = null;
+      const sampleNotifs = [
+        { app: 'MESSAGES', title: 'Maya Lin', body: 'New high score in Meteor Dash? Beat 240 if you can!', target: 'messages' },
+        { app: 'ARCADE', title: 'Meteor Dash Challenge', body: 'Can you dodge the fast asteroid wave?', target: 'arcade' },
+        { app: 'WEATHER', title: 'Bayview Forecast', body: 'Sunny evening ahead, clear skies at 22°C.', target: 'weather' },
+        { app: 'NOTES', title: 'Reminder', body: 'Weekend Hike starts Saturday 8:00 AM.', target: 'notes' }
+      ];
+      let notifIdx = 0;
+
+      function pushFakeNotification() {
+        if (simState.dnd) return;
+        const item = sampleNotifs[notifIdx % sampleNotifs.length];
+        notifIdx++;
+        document.getElementById('notif-app').textContent = item.app;
+        document.getElementById('notif-title').textContent = item.title;
+        document.getElementById('notif-body').textContent = item.body;
+        notifBanner.dataset.target = item.target;
+        notifBanner.classList.add('visible');
+        clearTimeout(notifTimer);
+        notifTimer = setTimeout(() => notifBanner.classList.remove('visible'), 3600);
+      }
+
+      notifBanner.addEventListener('click', () => {
+        notifBanner.classList.remove('visible');
+        openApp(notifBanner.dataset.target || 'messages');
+      });
+
+      // =======================================================================
+      // Navigation: Lock / Unlock, Control Center, Folder, Home
+      // =======================================================================
+      function setLocked(locked) {
+        lockScreen.classList.toggle('locked', locked);
+        if (locked) {
+          controlCenter.classList.remove('open');
+          folderOverlay.classList.remove('open');
+        }
+      }
+
+      function closeAllToHome() {
+        if (arcadeCleanup) { arcadeCleanup(); arcadeCleanup = null; }
+        if (stopwatchInterval) { clearInterval(stopwatchInterval); stopwatchInterval = null; }
+        activeApp = null;
+        appWindow.classList.remove('open');
+        folderOverlay.classList.remove('open');
+        controlCenter.classList.remove('open');
+        homeScreen.classList.remove('blurred');
+      }
+
+      document.getElementById('home-indicator').addEventListener('click', () => {
+        if (lockScreen.classList.contains('locked')) {
+          setLocked(false);
+        } else {
+          closeAllToHome();
+        }
+      });
+
+      document.getElementById('app-back-btn').addEventListener('click', closeAllToHome);
+      document.getElementById('unlock-btn').addEventListener('click', () => setLocked(false));
+      document.getElementById('hw-power').addEventListener('click', () => {
+        setLocked(!lockScreen.classList.contains('locked'));
+      });
+      document.getElementById('hw-action').addEventListener('click', () => {
+        simState.dnd = !simState.dnd;
+        saveState();
+        syncUI();
+      });
+
+      document.getElementById('status-right').addEventListener('click', () => {
+        if (!lockScreen.classList.contains('locked')) {
+          controlCenter.classList.toggle('open');
+        }
+      });
+      document.getElementById('status-left').addEventListener('click', pushFakeNotification);
+      document.getElementById('cc-close').addEventListener('click', () => controlCenter.classList.remove('open'));
+      document.getElementById('cc-lock-now').addEventListener('click', () => setLocked(true));
+
+      document.getElementById('open-folder-btn').addEventListener('click', () => {
+        folderOverlay.classList.add('open');
+        homeScreen.classList.add('blurred');
+      });
+      folderOverlay.addEventListener('click', (e) => {
+        if (e.target === folderOverlay) {
+          folderOverlay.classList.remove('open');
+          homeScreen.classList.remove('blurred');
+        }
+      });
+
+      dynamicIsland.addEventListener('click', (e) => {
+        if (e.target === diPlayBtn) {
+          simState.playing = !simState.playing;
+          saveState();
+          syncUI();
+          return;
+        }
+        dynamicIsland.classList.toggle('expanded');
+      });
+
+      // Control center controls
+      document.getElementById('cc-airplane').addEventListener('click', () => {
+        simState.airplane = !simState.airplane;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-wifi').addEventListener('click', () => {
+        if (simState.airplane) simState.airplane = false;
+        simState.wifi = !simState.wifi;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-bt').addEventListener('click', () => {
+        simState.bluetooth = !simState.bluetooth;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-dnd').addEventListener('click', () => {
+        simState.dnd = !simState.dnd;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-dark').addEventListener('click', () => {
+        simState.darkMode = !simState.darkMode;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-lowpower').addEventListener('click', () => {
+        simState.lowPower = !simState.lowPower;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-play-btn').addEventListener('click', () => {
+        simState.playing = !simState.playing;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-brightness').addEventListener('input', (e) => {
+        simState.brightness = Number(e.target.value);
+        saveState();
+        syncUI();
+      });
+      document.getElementById('cc-volume').addEventListener('input', (e) => {
+        simState.volume = Number(e.target.value);
+        saveState();
+        syncUI();
+      });
+
+      // External quick simulation bar
+      document.getElementById('btn-lock').addEventListener('click', () => setLocked(!lockScreen.classList.contains('locked')));
+      document.getElementById('btn-cc').addEventListener('click', () => {
+        if (lockScreen.classList.contains('locked')) setLocked(false);
+        controlCenter.classList.toggle('open');
+      });
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        simState.darkMode = !simState.darkMode;
+        saveState();
+        syncUI();
+      });
+      document.getElementById('btn-notif').addEventListener('click', pushFakeNotification);
+      document.getElementById('btn-arcade').addEventListener('click', () => {
+        setLocked(false);
+        openApp('arcade');
+      });
+
+      // =======================================================================
+      // App Screens Renderer
+      // =======================================================================
+      function openApp(appId) {
+        if (arcadeCleanup) { arcadeCleanup(); arcadeCleanup = null; }
+        if (stopwatchInterval) { clearInterval(stopwatchInterval); stopwatchInterval = null; }
+
+        folderOverlay.classList.remove('open');
+        controlCenter.classList.remove('open');
+        homeScreen.classList.add('blurred');
+        activeApp = appId;
+
+        const badge = document.getElementById(`badge-${appId}`);
+        if (badge) badge.classList.add('hidden');
+
+        appWindow.classList.add('open');
+        appBodyEl.innerHTML = '';
+
+        if (appId === 'settings') renderSettingsApp();
+        else if (appId === 'arcade') renderArcadeApp();
+        else if (appId === 'messages') renderMessagesApp();
+        else if (appId === 'notes') renderNotesApp();
+        else if (appId === 'calculator') renderCalculatorApp();
+        else if (appId === 'weather') renderWeatherApp();
+        else if (appId === 'clock') renderClockApp();
+        else if (appId === 'photos') renderPhotosApp();
+        else if (appId === 'music') renderMusicApp();
+        else renderBrowserApp();
+      }
+
+      document.querySelectorAll('[data-open-app]').forEach((el) => {
+        el.addEventListener('click', () => openApp(el.dataset.openApp));
+      });
+
+      // 1. Settings & About (Subtly displays exact model family/name)
+      function renderSettingsApp() {
+        appTitleEl.textContent = 'Settings';
+        appBodyEl.innerHTML = `
+          <div class="ios-card">
+            <div class="ios-row">
+              <div><strong>Dark Appearance</strong><br/><small>Adapts wallpaper and apps</small></div>
+              <button class="switch ${simState.darkMode ? 'on' : ''}" id="set-dark" type="button"></button>
+            </div>
+            <div class="ios-row">
+              <div><strong>Wi-Fi</strong><br/><small>${simState.wifi && !simState.airplane ? 'Bayview-5G' : 'Off'}</small></div>
+              <button class="switch ${simState.wifi ? 'on' : ''}" id="set-wifi" type="button"></button>
+            </div>
+            <div class="ios-row">
+              <div><strong>Airplane Mode</strong><br/><small>Disables wireless radios</small></div>
+              <button class="switch ${simState.airplane ? 'on' : ''}" id="set-air" type="button"></button>
+            </div>
+            <div class="ios-row">
+              <div><strong>Focus / Do Not Disturb</strong><br/><small>Silence incoming banners</small></div>
+              <button class="switch ${simState.dnd ? 'on' : ''}" id="set-dnd" type="button"></button>
+            </div>
+          </div>
+
+          <div class="ios-card">
+            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:4px;">ABOUT THIS DEVICE</div>
+            <div class="ios-row"><span>Device Name</span><small>SimPhone 16 Pro</small></div>
+            <div class="ios-row"><span>OS Version</span><small>AuroraOS 18.2 (Demo)</small></div>
+            <div class="ios-row"><span>Model Family</span><small>Gemini 4 Hydrogen</small></div>
+            <div class="ios-row"><span>Model Identifier</span><small>gemini-4-hydrogen</small></div>
+            <div class="ios-row"><span>Serial Number</span><small>SYN-4820-HYD</small></div>
+            <div class="ios-row"><span>Capacity</span><small>256 GB</small></div>
+          </div>
+
+          <button id="reset-demo-btn" type="button" style="border:none;border-radius:14px;padding:12px;background:#ef4444;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Reset Demo Storage</button>
+        `;
+
+        document.getElementById('set-dark').addEventListener('click', () => {
+          simState.darkMode = !simState.darkMode;
+          saveState(); syncUI(); renderSettingsApp();
+        });
+        document.getElementById('set-wifi').addEventListener('click', () => {
+          simState.wifi = !simState.wifi;
+          saveState(); syncUI(); renderSettingsApp();
+        });
+        document.getElementById('set-air').addEventListener('click', () => {
+          simState.airplane = !simState.airplane;
+          saveState(); syncUI(); renderSettingsApp();
+        });
+        document.getElementById('set-dnd').addEventListener('click', () => {
+          simState.dnd = !simState.dnd;
+          saveState(); syncUI(); renderSettingsApp();
+        });
+        document.getElementById('reset-demo-btn').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          simState = { ...defaultState };
+          saveState(); syncUI(); renderSettingsApp();
+        });
+      }
+
+      // 2. Arcade App — Playable Tap-to-Dodge Mini Game inside phone screen
+      function renderArcadeApp() {
+        appTitleEl.textContent = 'Arcade · Meteor Dash';
+        appBodyEl.innerHTML = `
+          <div class="arcade-wrap">
+            <div class="arcade-hud">
+              <span>Score: <strong id="arc-score">0</strong></span>
+              <span>Best: <strong id="arc-best">${simState.highScore}</strong></span>
+            </div>
+            <div class="arcade-canvas-box">
+              <canvas id="arcade-canvas"></canvas>
+              <div class="arcade-overlay" id="arc-overlay">
+                <div style="font-size:20px;font-weight:800;" id="arc-status">Meteor Dash</div>
+                <div style="font-size:13px;color:#cbd5e1;" id="arc-sub">Tap left/right or use arrow keys to dodge falling meteors.</div>
+                <button id="arc-start" type="button" style="border:none;border-radius:12px;padding:10px 22px;background:linear-gradient(135deg,#8b5cf6,#4f46e5);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Start Game</button>
+              </div>
+            </div>
+            <div class="arcade-controls">
+              <button class="arcade-pad-btn" id="arc-left" type="button">◀ Move Left</button>
+              <button class="arcade-pad-btn" id="arc-right" type="button">Move Right ▶</button>
+            </div>
+          </div>
+        `;
+
+        const canvas = document.getElementById('arcade-canvas');
+        const ctx = canvas.getContext('2d');
+        const box = canvas.parentElement;
+        const overlay = document.getElementById('arc-overlay');
+        const scoreEl = document.getElementById('arc-score');
+        const bestEl = document.getElementById('arc-best');
+        const statusEl = document.getElementById('arc-status');
+        const subEl = document.getElementById('arc-sub');
+        const startBtn = document.getElementById('arc-start');
+
+        canvas.width = box.clientWidth || 340;
+        canvas.height = box.clientHeight || 420;
+
+        let running = false;
+        let gameOver = false;
+        let rafId = 0;
+        let score = 0;
+        let playerX = canvas.width * 0.5;
+        let moveDir = 0;
+        let meteors = [];
+        let stars = Array.from({ length: 28 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1 + Math.random() * 1.5,
+          s: 25 + Math.random() * 40
+        }));
+        let spawnTimer = 0;
+        let lastT = performance.now();
+
+        function startRun() {
+          score = 0;
+          playerX = canvas.width * 0.5;
+          meteors = [];
+          spawnTimer = 0.2;
+          running = true;
+          gameOver = false;
+          scoreEl.textContent = '0';
+          overlay.classList.add('hidden');
+          lastT = performance.now();
+        }
+
+        startBtn.addEventListener('click', startRun);
+
+        const setDir = (d) => { moveDir = d; };
+        const leftBtn = document.getElementById('arc-left');
+        const rightBtn = document.getElementById('arc-right');
+        leftBtn.addEventListener('pointerdown', () => setDir(-1));
+        leftBtn.addEventListener('pointerup', () => setDir(0));
+        leftBtn.addEventListener('pointerleave', () => setDir(0));
+        rightBtn.addEventListener('pointerdown', () => setDir(1));
+        rightBtn.addEventListener('pointerup', () => setDir(0));
+        rightBtn.addEventListener('pointerleave', () => setDir(0));
+
+        // Direct tap/drag on the game canvas
+        canvas.addEventListener('pointerdown', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const rx = e.clientX - rect.left;
+          moveDir = rx < rect.width * 0.5 ? -1 : 1;
+        });
+        canvas.addEventListener('pointerup', () => { moveDir = 0; });
+
+        function onKeyDown(e) {
+          if (activeApp !== 'arcade') return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveDir = -1;
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveDir = 1;
+          else if ((e.key === ' ' || e.key === 'Enter') && !running) {
+            e.preventDefault();
+            startRun();
+          }
+        }
+        function onKeyUp(e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' ||
+              e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            moveDir = 0;
+          }
+        }
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+
+        function loop(now) {
+          rafId = requestAnimationFrame(loop);
+          const dt = Math.min((now - lastT) / 1000, 0.05);
+          lastT = now;
+
+          ctx.fillStyle = '#090e1c';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Twinkling starfield
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+          for (const st of stars) {
+            if (running) {
+              st.y += st.s * dt;
+              if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
+            }
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const py = canvas.height - 46;
+          if (running) {
+            const speedMult = 1 + score * 0.008;
+            playerX = Math.max(22, Math.min(canvas.width - 22, playerX + moveDir * 280 * dt));
+            score += dt * 18;
+            scoreEl.textContent = String(Math.floor(score));
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              const r = 13 + Math.random() * 14;
+              meteors.push({
+                x: r + Math.random() * (canvas.width - r * 2),
+                y: -r,
+                r,
+                vy: (165 + Math.random() * 85) * speedMult,
+                col: Math.random() > 0.22 ? '#f97316' : '#38bdf8',
+                bonus: false
+              });
+              spawnTimer = Math.max(0.26, 0.65 - score * 0.002);
+            }
+
+            for (let i = meteors.length - 1; i >= 0; i--) {
+              const m = meteors[i];
+              m.y += m.vy * dt;
+              const dist = Math.hypot(m.x - playerX, m.y - py);
+              if (dist < m.r + 13) {
+                running = false;
+                gameOver = true;
+                const finalS = Math.floor(score);
+                if (finalS > simState.highScore) {
+                  simState.highScore = finalS;
+                  saveState();
+                  bestEl.textContent = String(finalS);
+                }
+                statusEl.textContent = `Crashed! Score: ${finalS}`;
+                subEl.textContent = `Best: ${simState.highScore}. Tap Restart to try again.`;
+                startBtn.textContent = 'Restart';
+                overlay.classList.remove('hidden');
+              }
+              if (m.y > canvas.height + 30) meteors.splice(i, 1);
+            }
+          }
+
+          // Draw falling meteors
+          for (const m of meteors) {
+            const grad = ctx.createRadialGradient(m.x - m.r * 0.3, m.y - m.r * 0.3, 2, m.x, m.y, m.r);
+            grad.addColorStop(0, '#fde047');
+            grad.addColorStop(1, m.col);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Draw player ship
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(playerX, py - 18);
+          ctx.lineTo(playerX - 15, py + 13);
+          ctx.lineTo(playerX + 15, py + 13);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(playerX, py + 2, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(loop);
+
+        arcadeCleanup = () => {
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('keyup', onKeyUp);
+        };
+      }
+
+      // 3. Messages App
+      function renderMessagesApp() {
+        appTitleEl.textContent = 'Messages';
+        const listHtml = simState.messages.map((m) => `
+          <div class="ios-card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <strong style="font-size:14px;">${m.from}</strong>
+              <small style="color:var(--text-secondary);">${m.time}</small>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);">${m.text}</div>
+          </div>
+        `).join('');
+
+        appBodyEl.innerHTML = `
+          ${listHtml}
+          <form id="msg-form" style="margin-top:auto;display:flex;gap:8px;">
+            <input id="msg-input" type="text" placeholder="Reply to Maya..." style="flex:1;padding:10px 12px;border-radius:14px;border:1px solid rgba(128,138,156,0.3);background:var(--app-surface);color:var(--text-primary);font-size:13px;" />
+            <button type="submit" style="border:none;border-radius:14px;padding:10px 14px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">Send</button>
+          </form>
+        `;
+
+        document.getElementById('msg-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('msg-input');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          const now = new Date();
+          const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          simState.messages.unshift({ from: 'You → Maya Lin', text: txt, time: tStr });
+          saveState();
+          renderMessagesApp();
+        });
+      }
+
+      // 4. Notes App
+      function renderNotesApp() {
+        appTitleEl.textContent = 'Notes';
+        const cards = simState.notes.map((n, idx) => `
+          <div class="ios-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:14px;">${n.title}</strong>
+              <button data-del-note="${idx}" type="button" style="border:none;background:none;color:#ef4444;font-size:12px;font-weight:700;cursor:pointer;">Delete</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);">${n.body}</div>
+          </div>
+        `).join('');
+
+        appBodyEl.innerHTML = `
+          ${cards || '<div class="ios-card">No notes yet.</div>'}
+          <form id="note-form" class="ios-card" style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+            <input id="note-title" type="text" placeholder="New note title" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(128,138,156,0.3);background:var(--app-bg);color:var(--text-primary);font-size:13px;" />
+            <input id="note-body" type="text" placeholder="Write a note..." style="padding:8px 10px;border-radius:10px;border:1px solid rgba(128,138,156,0.3);background:var(--app-bg);color:var(--text-primary);font-size:13px;" />
+            <button type="submit" style="border:none;border-radius:10px;padding:9px;background:#eab308;color:#1f1600;font-weight:700;cursor:pointer;">Add Note</button>
+          </form>
+        `;
+
+        appBodyEl.querySelectorAll('[data-del-note]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            simState.notes.splice(Number(btn.dataset.delNote), 1);
+            saveState();
+            renderNotesApp();
+          });
+        });
+
+        document.getElementById('note-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = document.getElementById('note-title').value.trim();
+          const b = document.getElementById('note-body').value.trim();
+          if (!t && !b) return;
+          simState.notes.unshift({ id: Date.now(), title: t || 'Untitled', body: b || '' });
+          saveState();
+          renderNotesApp();
+        });
+      }
+
+      // 5. Calculator App
+      function renderCalculatorApp() {
+        appTitleEl.textContent = 'Calculator';
+        let cur = '0';
+        let prev = null;
+        let op = null;
+        let resetNext = false;
+
+        appBodyEl.innerHTML = `
+          <div class="calc-display" id="calc-disp">0</div>
+          <div class="calc-keys">
+            <button class="calc-key fn" data-k="C">C</button>
+            <button class="calc-key fn" data-k="±">±</button>
+            <button class="calc-key fn" data-k="%">%</button>
+            <button class="calc-key op" data-k="/">÷</button>
+            <button class="calc-key" data-k="7">7</button>
+            <button class="calc-key" data-k="8">8</button>
+            <button class="calc-key" data-k="9">9</button>
+            <button class="calc-key op" data-k="*">×</button>
+            <button class="calc-key" data-k="4">4</button>
+            <button class="calc-key" data-k="5">5</button>
+            <button class="calc-key" data-k="6">6</button>
+            <button class="calc-key op" data-k="-">−</button>
+            <button class="calc-key" data-k="1">1</button>
+            <button class="calc-key" data-k="2">2</button>
+            <button class="calc-key" data-k="3">3</button>
+            <button class="calc-key op" data-k="+">+</button>
+            <button class="calc-key zero" data-k="0">0</button>
+            <button class="calc-key" data-k=".">.</button>
+            <button class="calc-key op" data-k="=">=</button>
+          </div>
+        `;
+
+        const disp = document.getElementById('calc-disp');
+        const evalOp = (a, b, o) => {
+          if (o === '+') return a + b;
+          if (o === '-') return a - b;
+          if (o === '*') return a * b;
+          if (o === '/') return b === 0 ? 0 : a / b;
+          return b;
+        };
+
+        appBodyEl.querySelectorAll('.calc-key').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.k;
+            if (/^[0-9]$/.test(k)) {
+              cur = resetNext || cur === '0' ? k : cur + k;
+              resetNext = false;
+            } else if (k === '.') {
+              if (!cur.includes('.')) cur += '.';
+              resetNext = false;
+            } else if (k === 'C') {
+              cur = '0'; prev = null; op = null; resetNext = false;
+            } else if (k === '±') {
+              cur = String(-Number(cur));
+            } else if (k === '%') {
+              cur = String(Number(cur) / 100);
+            } else if (['+', '-', '*', '/'].includes(k)) {
+              if (prev !== null && op && !resetNext) {
+                cur = String(Number(evalOp(prev, Number(cur), op).toFixed(8)));
+              }
+              prev = Number(cur);
+              op = k;
+              resetNext = true;
+            } else if (k === '=' && prev !== null && op) {
+              cur = String(Number(evalOp(prev, Number(cur), op).toFixed(8)));
+              prev = null; op = null; resetNext = true;
+            }
+            disp.textContent = cur.slice(0, 12);
+          });
+        });
+      }
+
+      // 6. Weather, Clock, Photos, Music, Compass
+      function renderWeatherApp() {
+        appTitleEl.textContent = 'Weather';
+        appBodyEl.innerHTML = `
+          <div class="ios-card" style="background:linear-gradient(155deg,#2563eb,#0284c7);color:#fff;text-align:center;padding:24px 16px;">
+            <div style="font-size:18px;font-weight:700;">Bayview</div>
+            <div style="font-size:56px;font-weight:200;line-height:1.1;">22°</div>
+            <div style="font-size:14px;opacity:0.9;">Clear Sky · UV Index 4</div>
+          </div>
+          <div class="ios-card">
+            <div class="ios-row"><span>Today</span><strong>25° / 15°</strong></div>
+            <div class="ios-row"><span>Tomorrow</span><strong>23° / 14°</strong></div>
+            <div class="ios-row"><span>Wednesday</span><strong>20° / 13°</strong></div>
+            <div class="ios-row"><span>Thursday</span><strong>21° / 14°</strong></div>
+          </div>
+        `;
+      }
+
+      function renderClockApp() {
+        appTitleEl.textContent = 'Clock · Stopwatch';
+        let ms = 0;
+        let running = false;
+        let last = 0;
+
+        appBodyEl.innerHTML = `
+          <div class="ios-card" style="text-align:center;padding:28px 14px;">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">STOPWATCH</div>
+            <div id="sw-time" style="font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;">00:00.0</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button id="sw-toggle" type="button" style="border:none;border-radius:14px;padding:12px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">Start</button>
+            <button id="sw-reset" type="button" style="border:none;border-radius:14px;padding:12px;background:#64748b;color:#fff;font-weight:700;cursor:pointer;">Reset</button>
+          </div>
+        `;
+
+        const disp = document.getElementById('sw-time');
+        const toggleBtn = document.getElementById('sw-toggle');
+        const fmt = (v) => {
+          const totalTenths = Math.floor(v / 100);
+          const tenths = totalTenths % 10;
+          const secs = Math.floor(totalTenths / 10) % 60;
+          const mins = Math.floor(totalTenths / 600);
+          return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+        };
+
+        toggleBtn.addEventListener('click', () => {
+          running = !running;
+          toggleBtn.textContent = running ? 'Pause' : 'Start';
+          toggleBtn.style.background = running ? '#f97316' : '#22c55e';
+          if (running) {
+            last = performance.now();
+            stopwatchInterval = setInterval(() => {
+              const now = performance.now();
+              ms += now - last;
+              last = now;
+              disp.textContent = fmt(ms);
+            }, 80);
+          } else {
+            clearInterval(stopwatchInterval);
+            stopwatchInterval = null;
+          }
+        });
+
+        document.getElementById('sw-reset').addEventListener('click', () => {
+          ms = 0;
+          disp.textContent = '00:00.0';
+        });
+      }
+
+      function renderPhotosApp() {
+        appTitleEl.textContent = 'Photos';
+        const gradients = [
+          'linear-gradient(135deg,#0ea5e9,#1d4ed8)',
+          'linear-gradient(135deg,#f97316,#db2777)',
+          'linear-gradient(135deg,#10b981,#0f766e)',
+          'linear-gradient(135deg,#8b5cf6,#4338ca)',
+          'linear-gradient(135deg,#f59e0b,#b45309)',
+          'linear-gradient(135deg,#ec4899,#7e22ce)'
+        ];
+        appBodyEl.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+            ${gradients.map((g, i) => `
+              <div class="ios-card" style="height:130px;background:${g};color:#fff;display:flex;align-items:flex-end;font-size:12px;font-weight:700;">
+                Sunset Frame #${i + 1}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderMusicApp() {
+        appTitleEl.textContent = 'Music';
+        appBodyEl.innerHTML = `
+          <div class="ios-card" style="text-align:center;padding:24px 16px;">
+            <div style="width:120px;height:120px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#fb7185,#e11d48);"></div>
+            <strong style="font-size:18px;display:block;">Neon Horizon</strong>
+            <small style="color:var(--text-secondary);">Synthwave Radio · Demo Audio</small>
+            <div style="margin-top:16px;">
+              <button id="mus-toggle" type="button" style="border:none;border-radius:99px;padding:10px 26px;background:#e11d48;color:#fff;font-weight:700;cursor:pointer;">
+                ${simState.playing ? 'Pause Track' : 'Play Track'}
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('mus-toggle').addEventListener('click', () => {
+          simState.playing = !simState.playing;
+          saveState();
+          syncUI();
+          renderMusicApp();
+        });
+      }
+
+      function renderBrowserApp() {
+        appTitleEl.textContent = 'Compass Browser';
+        appBodyEl.innerHTML = `
+          <div class="ios-card">
+            <div style="padding:8px 12px;border-radius:10px;background:var(--app-bg);font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+              aurora://welcome.local
+            </div>
+            <strong style="display:block;font-size:16px;margin-bottom:6px;">Offline Sandbox Reader</strong>
+            <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;">
+              This simulated browser runs entirely inside the device frame with zero external network requests.
+            </p>
+          </div>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Chrome Dino — Low-Poly Runner</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0d1b24; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .hud {
+    position: fixed; z-index: 10; pointer-events: none;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    color: #2b2b2b;
+  }
+  #scoreBox {
+    top: max(14px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
+    text-align: right; user-select: none;
+  }
+  #score { font-size: clamp(20px, 3.4vw, 34px); font-weight: 700; letter-spacing: 2px;
+           text-shadow: 0 1px 0 rgba(255,255,255,0.55); font-variant-numeric: tabular-nums; }
+  #hiScore { font-size: clamp(11px, 1.6vw, 14px); opacity: 0.7; letter-spacing: 1px; margin-top: 2px; }
+
+  #hint {
+    left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    font-size: clamp(12px, 1.8vw, 15px); letter-spacing: 1px; text-align: center;
+    background: rgba(255,255,255,0.55); padding: 8px 16px; border-radius: 999px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: opacity 0.6s ease; white-space: nowrap;
+  }
+  #hint.hidden { opacity: 0; }
+
+  #overlay {
+    inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(10, 22, 30, 0.35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    pointer-events: none;
+  }
+  #overlay.show { display: flex; }
+  #overlay .card {
+    text-align: center; color: #fff; padding: 26px 40px; border-radius: 22px;
+    background: rgba(20, 34, 44, 0.72); border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+  }
+  #overlay h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 46px); letter-spacing: 2px; }
+  #overlay p { margin: 4px 0; font-size: clamp(13px, 2vw, 17px); opacity: 0.9; }
+  #overlay .blink { animation: blink 1.1s steps(2, start) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  #credit {
+    left: max(14px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
+    font-size: 11px; opacity: 0.55; letter-spacing: 0.5px; user-select: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud" id="scoreBox">
+  <div id="score">00000</div>
+  <div id="hiScore">HI 00000</div>
+</div>
+
+<div class="hud" id="hint">PRESS <b>SPACE</b> TO JUMP</div>
+
+<div class="hud" id="overlay">
+  <div class="card">
+    <h1 id="overTitle">GAME OVER</h1>
+    <p id="overScore">SCORE 00000</p>
+    <p class="blink" id="overHint">PRESS SPACE TO RESTART</p>
+  </div>
+</div>
+
+<div class="hud" id="credit">low-poly dino runner · three.js</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+/* =========================================================================
+ * Chrome Dino — a 3D low-poly endless runner.
+ * Everything (terrain, dino, cacti, rocks, clouds, sky) is generated
+ * procedurally at runtime. No external assets, no downloads.
+ * ========================================================================= */
+
+/* ------------------------------ tuning ---------------------------------- */
+
+const CFG = {
+  gravity: 26,
+  jumpVel: 10.4,          // gives ~2.08u apex, ~0.8s airtime
+  startSpeed: 7.5,
+  maxSpeed: 17,
+  accel: 0.16,            // speed gained per second
+  scoreScale: 1.35,       // score units per world unit travelled
+  groundY: 0,
+  dinoX: 0,               // dino stays here; the world scrolls past
+  recycleX: -15,          // obstacles/props behind this get re-used
+  spawnAhead: 22,         // first obstacle distance
+  gapMin: 0.72,           // gap = (gapMin..gapMax) * speed + base
+  gapMax: 1.35,
+  gapBase: 2.2,
+};
+
+const PALETTE = {
+  skyTop: 0x2f86c8,
+  skyHorizon: 0xffe6bd,
+  sun: 0xfff3c4,
+  sand: 0xe9c27c,
+  sandDark: 0xd8a75e,
+  duneFar: 0xd9b06a,
+  mesa: 0xc4673f,
+  mesaDark: 0xa9522f,
+  cactus: 0x4f9440,
+  cactusDark: 0x3d7a33,
+  rock: 0x9b8d78,
+  rockDark: 0x7c705f,
+  dino: 0x3c4147,
+  dinoBelly: 0x8b9299,
+  cloud: 0xffffff,
+};
+
+/* --------------------------- renderer/scene ----------------------------- */
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(PALETTE.skyHorizon, 46, 105);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 260);
+const CAM_POS = new THREE.Vector3(2.6, 4.7, 12.6);
+const CAM_TARGET = new THREE.Vector3(0.2, 1.7, 0);
+camera.position.copy(CAM_POS);
+camera.lookAt(CAM_TARGET);
+
+/* ------------------------------ lighting -------------------------------- */
+
+const hemi = new THREE.HemisphereLight(PALETTE.skyTop, PALETTE.sandDark, 0.85);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.1);
+sun.position.set(-14, 22, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 70;
+sun.shadow.camera.left = -26;
+sun.shadow.camera.right = 26;
+sun.shadow.camera.top = 22;
+sun.shadow.camera.bottom = -12;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+scene.add(sun.target);
+sun.target.position.set(0, 0, 0);
+
+/* ------------------------- gradient sky dome ---------------------------- */
+{
+  // Vertical gradient painted on a canvas -> used as the scene background.
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, '#2f86c8');
+  g.addColorStop(0.55, '#8fc4e4');
+  g.addColorStop(0.78, '#ffe6bd');
+  g.addColorStop(1.00, '#ffd9a0');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 2, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = tex;
+}
+
+/* A soft sun disc low on the horizon for warmth. */
+{
+  const sunDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(7, 32),
+    new THREE.MeshBasicMaterial({ color: PALETTE.sun, fog: false, transparent: true, opacity: 0.95 })
+  );
+  sunDisc.position.set(-34, 16, -85);
+  scene.add(sunDisc);
+  const glow = new THREE.Mesh(
+    new THREE.CircleGeometry(13, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfff0c0, fog: false, transparent: true, opacity: 0.28 })
+  );
+  glow.position.copy(sunDisc.position).z -= 0.5;
+  scene.add(glow);
+}
+
+/* --------------------------- shared materials --------------------------- */
+
+const matSand = new THREE.MeshStandardMaterial({ color: PALETTE.sand, roughness: 1, metalness: 0, flatShading: true });
+const matCactus = new THREE.MeshStandardMaterial({ color: PALETTE.cactus, roughness: 0.85, metalness: 0, flatShading: true });
+const matCactusDark = new THREE.MeshStandardMaterial({ color: PALETTE.cactusDark, roughness: 0.85, metalness: 0, flatShading: true });
+const matRock = new THREE.MeshStandardMaterial({ color: PALETTE.rock, roughness: 1, metalness: 0, flatShading: true });
+const matRockDark = new THREE.MeshStandardMaterial({ color: PALETTE.rockDark, roughness: 1, metalness: 0, flatShading: true });
+const matDino = new THREE.MeshStandardMaterial({ color: PALETTE.dino, roughness: 0.7, metalness: 0.05, flatShading: true });
+const matDinoBelly = new THREE.MeshStandardMaterial({ color: PALETTE.dinoBelly, roughness: 0.8, metalness: 0, flatShading: true });
+
+/* ------------------------------ helpers --------------------------------- */
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* =========================================================================
+ * Ground — scrolling low-poly desert tiles
+ * ========================================================================= */
+
+const TILE_LEN = 22;
+const TILE_COUNT = 6;
+const TILE_SPAN = TILE_LEN * TILE_COUNT;      // 132
+const GROUND_WIDTH = 95;
+
+function makeGroundTile() {
+  const geo = new THREE.PlaneGeometry(TILE_LEN, GROUND_WIDTH, 12, 30);
+  geo.rotateX(-Math.PI / 2);
+  // Flat running track near the centre; subtle faceting just off it; rolling
+  // dunes only far toward the horizon so props and gameplay stay level.
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const dist = Math.abs(z);
+    let y = 0;
+    if (dist > 3) {
+      y += (Math.sin(x * 0.9 + z * 0.7) * 0.5 + 0.5) * 0.06;
+    }
+    if (dist > 22) {
+      const t = clamp((dist - 22) / 24, 0, 1);
+      const dune = (Math.sin(x * 0.3 + z * 0.18) * 0.5 + Math.sin(x * 0.11 - z * 0.27) * 0.5 + 1) * 0.5;
+      y += dune * 1.7 * t * t;
+    }
+    pos.setY(i, y);
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, matSand);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+const groundTiles = [];
+for (let i = 0; i < TILE_COUNT; i++) {
+  const tile = makeGroundTile();
+  tile.position.x = -TILE_SPAN / 2 + TILE_LEN / 2 + i * TILE_LEN;
+  scene.add(tile);
+  groundTiles.push(tile);
+}
+
+/* =========================================================================
+ * Distant scenery — mesas, clouds (static-ish, parallax life)
+ * ========================================================================= */
+
+function makeMesa(x, z, scale) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: Math.random() < 0.5 ? PALETTE.mesa : PALETTE.mesaDark,
+    roughness: 1, metalness: 0, flatShading: true,
+  });
+  const h = rand(4, 9) * scale;
+  const r = rand(2.2, 4.2) * scale;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r, h, 7, 1), mat);
+  body.position.y = h / 2;
+  g.add(body);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.74, h * 0.28, 7, 1), mat);
+  cap.position.y = h + h * 0.1;
+  g.add(cap);
+  g.position.set(x, 0, z);
+  g.rotation.y = rand(0, Math.PI);
+  return g;
+}
+
+const mesas = [];
+for (let i = 0; i < 9; i++) {
+  const side = i % 2 === 0 ? 1 : -1;
+  const m = makeMesa(side * rand(14, 40), rand(-52, -30), rand(0.8, 1.5));
+  scene.add(m);
+  mesas.push(m);
+}
+
+function makeCloud() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: PALETTE.cloud, roughness: 1, metalness: 0, flatShading: true });
+  const puffs = randInt(3, 5);
+  for (let i = 0; i < puffs; i++) {
+    const s = rand(1.2, 2.6);
+    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), mat);
+    puff.position.set(i * rand(1.4, 2.2) - puffs * 0.7, rand(-0.3, 0.5), rand(-0.6, 0.6));
+    puff.scale.y = 0.7;
+    g.add(puff);
+  }
+  g.position.set(rand(-40, 40), rand(13, 20), rand(-70, -45));
+  g.userData.speed = rand(0.3, 0.8);
+  return g;
+}
+
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const c = makeCloud();
+  scene.add(c);
+  clouds.push(c);
+}
+
+/* =========================================================================
+ * T-Rex — built from basic shapes, faces +X
+ * ========================================================================= */
+
+function buildTrex() {
+  const root = new THREE.Group();
+  root.name = 'dinoRoot';
+
+  // Body bob group (lets us bounce without affecting jump height).
+  const body = new THREE.Group();
+  root.add(body);
+
+  function box(w, h, d, mat, x, y, z, rz = 0, ry = 0) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.z = rz;
+    m.rotation.y = ry;
+    m.castShadow = true;
+    return m;
+  }
+
+  // Torso (slight forward lean).
+  const torso = box(1.15, 0.72, 0.6, matDino, 0.05, 1.18, 0, 0.06);
+  body.add(torso);
+  // Belly underside for a two-tone read.
+  const belly = box(0.9, 0.3, 0.5, matDinoBelly, 0.1, 0.9, 0, 0.06);
+  body.add(belly);
+  // Hip block.
+  const hip = box(0.5, 0.55, 0.5, matDino, -0.42, 1.1, 0);
+  body.add(hip);
+
+  // Neck + head leaning up and forward.
+  const neck = box(0.4, 0.5, 0.42, matDino, 0.55, 1.55, 0, 0.5);
+  body.add(neck);
+  const head = box(0.62, 0.42, 0.5, matDino, 0.86, 1.86, 0, 0.08);
+  body.add(head);
+  // Snout.
+  const snout = box(0.34, 0.26, 0.4, matDino, 1.2, 1.8, 0);
+  body.add(snout);
+  // Lower jaw.
+  const jaw = box(0.4, 0.14, 0.36, matDinoBelly, 1.05, 1.66, 0);
+  body.add(jaw);
+  // Eye (side) + brow.
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x111417, roughness: 0.4 });
+  for (const s of [1, -1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), eyeMat);
+    eye.position.set(0.95, 1.95, s * 0.26);
+    body.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), pupilMat);
+    pupil.position.set(0.99, 1.95, s * 0.3);
+    body.add(pupil);
+  }
+  // Tiny teeth line.
+  const teeth = box(0.3, 0.05, 0.3, matDinoBelly, 1.28, 1.72, 0);
+  body.add(teeth);
+
+  // Tail: two tapering segments angled up.
+  const tail1 = box(0.7, 0.42, 0.4, matDino, -0.95, 1.16, 0, 0.25);
+  body.add(tail1);
+  const tail2 = box(0.7, 0.28, 0.26, matDino, -1.5, 1.3, 0, 0.5);
+  body.add(tail2);
+
+  // Little arms.
+  for (const s of [1, -1]) {
+    const arm = box(0.3, 0.14, 0.12, matDino, 0.42, 1.28, s * 0.3, -0.4);
+    body.add(arm);
+  }
+
+  // Dorsal ridge bumps for silhouette.
+  for (let i = 0; i < 4; i++) {
+    const spike = box(0.16, 0.16, 0.1, matDinoBelly, -0.1 + i * 0.28, 1.56, 0, 0.2);
+    body.add(spike);
+  }
+
+  // Legs — each a pivot group at the hip so rotation reads as a stride.
+  const legs = [];
+  for (const s of [1, -1]) {
+    const leg = new THREE.Group();
+    leg.position.set(-0.18, 1.0, s * 0.24);
+    const thigh = box(0.34, 0.5, 0.3, matDino, 0, -0.25, 0);
+    leg.add(thigh);
+    const shin = box(0.22, 0.42, 0.24, matDino, 0.02, -0.66, 0);
+    leg.add(shin);
+    const foot = box(0.44, 0.16, 0.3, matDino, 0.12, -0.92, 0);
+    leg.add(foot);
+    const toe = box(0.2, 0.1, 0.24, matDino, 0.3, -0.95, 0);
+    leg.add(toe);
+    body.add(leg);
+    legs.push(leg);
+  }
+
+  // Collision box (forgiving): covers torso+head, not the thin tail/legs.
+  const hit = { cx: 0.15, cy: 1.05, hx: 0.62, hy: 0.82, hz: 0.3 };
+
+  return { root, body, legs, hit };
+}
+
+const dino = buildTrex();
+scene.add(dino.root);
+dino.root.position.set(CFG.dinoX, 0, 0);
+
+/* =========================================================================
+ * Obstacles — cacti and rocks, pooled and recycled
+ * ========================================================================= */
+
+function buildCactus(kind) {
+  const g = new THREE.Group();
+  const mat = Math.random() < 0.5 ? matCactus : matCactusDark;
+  const trunkH = kind === 0 ? rand(1.0, 1.5) : kind === 1 ? rand(1.5, 2.0) : rand(0.75, 1.1);
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.36, trunkH, 0.36), mat);
+  trunk.position.y = trunkH / 2;
+  trunk.castShadow = true;
+  g.add(trunk);
+  // Rounded top.
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), mat);
+  top.position.y = trunkH;
+  top.castShadow = true;
+  g.add(top);
+
+  if (kind >= 1) {
+    // One or two arms.
+    const arms = kind === 1 ? 2 : 1;
+    for (let i = 0; i < arms; i++) {
+      const s = i === 0 ? 1 : -1;
+      const armY = trunkH * rand(0.45, 0.7);
+      const armH = rand(0.4, 0.7);
+      const horiz = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.22), mat);
+      horiz.position.set(s * 0.3, armY, 0);
+      horiz.castShadow = true;
+      g.add(horiz);
+      const vert = new THREE.Mesh(new THREE.BoxGeometry(0.22, armH, 0.22), mat);
+      vert.position.set(s * 0.44, armY + armH / 2, 0);
+      vert.castShadow = true;
+      g.add(vert);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), mat);
+      cap.position.set(s * 0.44, armY + armH, 0);
+      g.add(cap);
+    }
+  }
+  g.userData.hit = { hx: 0.34, hy: trunkH / 2, hz: 0.34, cy: trunkH / 2 };
+  return g;
+}
+
+function buildRock() {
+  const g = new THREE.Group();
+  const geo = new THREE.DodecahedronGeometry(rand(0.5, 0.8), 0);
+  // Squash and jitter for a natural boulder.
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setX(i, pos.getX(i) * rand(0.85, 1.15));
+    pos.setY(i, pos.getY(i) * rand(0.6, 0.85));
+    pos.setZ(i, pos.getZ(i) * rand(0.85, 1.15));
+  }
+  geo.computeVertexNormals();
+  const rock = new THREE.Mesh(geo, Math.random() < 0.6 ? matRock : matRockDark);
+  rock.castShadow = true;
+  const h = rand(0.5, 0.95);
+  rock.position.y = h * 0.4;
+  rock.scale.y = h / 0.7;
+  g.add(rock);
+  // A couple of smaller companion stones.
+  for (let i = 0; i < 2; i++) {
+    const peb = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.14, 0.24), 0), matRock);
+    peb.position.set(rand(-0.6, 0.6), rand(0.06, 0.14), rand(-0.4, 0.4));
+    peb.castShadow = true;
+    g.add(peb);
+  }
+  g.userData.hit = { hx: 0.62, hy: h * 0.5, hz: 0.5, cy: h * 0.5 };
+  return g;
+}
+
+const OBSTACLE_COUNT = 12;
+
+// Prototype library built once at startup. Pool slots hold clones of these,
+// so geometry and materials are shared and never re-allocated while playing.
+const obstaclePrototypes = [];
+for (let i = 0; i < OBSTACLE_COUNT; i++) {
+  obstaclePrototypes.push(Math.random() < 0.62 ? buildCactus(randInt(0, 2)) : buildRock());
+}
+
+const obstacles = [];
+for (let i = 0; i < OBSTACLE_COUNT; i++) {
+  const slot = new THREE.Group();
+  slot.add(obstaclePrototypes[i].clone()); // shares geometry + material
+  slot.userData.hit = obstaclePrototypes[i].userData.hit;
+  scene.add(slot);
+  obstacles.push(slot);
+}
+
+function repositionObstacle(group, x) {
+  group.position.set(x, CFG.groundY, rand(-0.15, 0.15));
+  group.rotation.y = rand(-0.25, 0.25);
+}
+
+/* =========================================================================
+ * Decorative roadside props (scroll + wrap) for depth
+ * ========================================================================= */
+
+const props = [];
+const PROP_COUNT = 14;
+function makeProp() {
+  const g = new THREE.Group();
+  const kind = Math.random();
+  if (kind < 0.5) {
+    const c = buildCactus(randInt(0, 2));
+    c.scale.setScalar(rand(0.6, 1.1));
+    g.add(c);
+  } else {
+    const r = buildRock();
+    r.scale.setScalar(rand(0.5, 1.0));
+    g.add(r);
+  }
+  g.position.set(rand(-40, 60), CFG.groundY, rand(4.5, 16) * (Math.random() < 0.5 ? 1 : -1));
+  g.rotation.y = rand(0, Math.PI);
+  scene.add(g);
+  return g;
+}
+for (let i = 0; i < PROP_COUNT; i++) props.push(makeProp());
+
+/* =========================================================================
+ * Game state
+ * ========================================================================= */
+
+const state = {
+  running: false,
+  over: false,
+  speed: CFG.startSpeed,
+  distance: 0,
+  score: 0,
+  hiScore: 0,
+  runPhase: 0,
+};
+
+const dinoPhys = { y: 0, vy: 0, onGround: true };
+
+const scoreEl = document.getElementById('score');
+const hiEl = document.getElementById('hiScore');
+const overlay = document.getElementById('overlay');
+const overScore = document.getElementById('overScore');
+const hint = document.getElementById('hint');
+
+function fmt(n) { return String(Math.floor(n)).padStart(5, '0'); }
+
+function resetGame() {
+  state.running = true;
+  state.over = false;
+  state.speed = CFG.startSpeed;
+  state.distance = 0;
+  state.score = 0;
+  state.runPhase = 0;
+  dinoPhys.y = 0; dinoPhys.vy = 0; dinoPhys.onGround = true;
+  dino.root.position.y = 0;
+  dino.root.rotation.z = 0;
+
+  // Spread obstacles out ahead with jumpable gaps.
+  let x = CFG.spawnAhead;
+  for (let i = 0; i < obstacles.length; i++) {
+    repositionObstacle(obstacles[i], x);
+    x += rand(CFG.gapMin, CFG.gapMax) * CFG.startSpeed + CFG.gapBase;
+  }
+  overlay.classList.remove('show');
+  hint.classList.remove('hidden');
+  clearTimeout(resetGame._hintTimer);
+  resetGame._hintTimer = setTimeout(() => hint.classList.add('hidden'), 4000);
+}
+
+function gameOver() {
+  state.running = false;
+  state.over = true;
+  state.hiScore = Math.max(state.hiScore, state.score);
+  hiEl.textContent = 'HI ' + fmt(state.hiScore);
+  overScore.textContent = 'SCORE ' + fmt(state.score);
+  overlay.classList.add('show');
+}
+
+function tryJump() {
+  if (state.over) { resetGame(); return; }
+  if (!state.running) return;
+  if (dinoPhys.onGround) {
+    dinoPhys.vy = CFG.jumpVel;
+    dinoPhys.onGround = false;
+    hint.classList.add('hidden');
+  }
+}
+
+/* ------------------------------ input ----------------------------------- */
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    e.preventDefault();
+    tryJump();
+  } else if (e.code === 'KeyR') {
+    e.preventDefault();
+    resetGame();
+  }
+}, { passive: false });
+
+// Pointer/touch also jumps (handy on mobile); does not replace spacebar.
+window.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('a,button')) return;
+  tryJump();
+});
+
+/* --------------------------- collision ---------------------------------- */
+
+const _dinoBox = new THREE.Box3();
+const _obstBox = new THREE.Box3();
+const TOL = 0.09; // forgiveness
+
+function checkCollisions() {
+  const dh = dino.hit;
+  const dcy = dinoPhys.y + dh.cy;
+  _dinoBox.min.set(CFG.dinoX + dh.cx - dh.hx + TOL, dcy - dh.hy + TOL, -dh.hz + TOL);
+  _dinoBox.max.set(CFG.dinoX + dh.cx + dh.hx - TOL, dcy + dh.hy - TOL, dh.hz - TOL);
+
+  for (const ob of obstacles) {
+    const oh = ob.userData.hit;
+    if (!oh) continue;
+    const ox = ob.position.x;
+    // Cheap broad-phase on X before building boxes.
+    if (Math.abs(ox - (CFG.dinoX + dh.cx)) > oh.hx + dh.hx + 1) continue;
+    _obstBox.min.set(ox - oh.hx + TOL, ob.position.y + oh.cy - oh.hy + TOL, ob.position.z - oh.hz + TOL);
+    _obstBox.max.set(ox + oh.hx - TOL, ob.position.y + oh.cy + oh.hy - TOL, ob.position.z + oh.hz - TOL);
+    if (_dinoBox.intersectsBox(_obstBox)) { gameOver(); return; }
+  }
+}
+
+/* --------------------------- main loop ---------------------------------- */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (state.running) {
+    // Speed ramp.
+    state.speed = Math.min(CFG.maxSpeed, state.speed + CFG.accel * dt);
+    const move = state.speed * dt;
+    state.distance += move;
+    state.score += move * CFG.scoreScale;
+    scoreEl.textContent = fmt(state.score);
+
+    // Scroll ground.
+    for (const tile of groundTiles) {
+      tile.position.x -= move;
+      if (tile.position.x < -TILE_SPAN / 2) tile.position.x += TILE_SPAN;
+    }
+
+    // Scroll + recycle obstacles.
+    let farthest = -Infinity;
+    for (const ob of obstacles) if (ob.position.x > farthest) farthest = ob.position.x;
+    for (const ob of obstacles) {
+      ob.position.x -= move;
+      if (ob.position.x < CFG.recycleX) {
+        farthest += rand(CFG.gapMin, CFG.gapMax) * state.speed + CFG.gapBase;
+        repositionObstacle(ob, farthest);
+      }
+    }
+
+    // Scroll + recycle roadside props (same world speed as the ground).
+    for (const p of props) {
+      p.position.x -= move;
+      if (p.position.x < -45) {
+        p.position.x += rand(80, 110);
+        p.position.z = rand(5, 17) * (Math.random() < 0.5 ? 1 : -1);
+      }
+    }
+
+    // Dino physics + run animation.
+    dinoPhys.vy -= CFG.gravity * dt;
+    dinoPhys.y += dinoPhys.vy * dt;
+    if (dinoPhys.y <= 0) { dinoPhys.y = 0; dinoPhys.vy = 0; dinoPhys.onGround = true; }
+
+    state.runPhase += dt * (6 + state.speed * 1.1);
+    const swing = Math.sin(state.runPhase);
+    if (dinoPhys.onGround) {
+      dino.legs[0].rotation.z = swing * 0.95;
+      dino.legs[1].rotation.z = -swing * 0.95;
+      dino.body.position.y = Math.abs(Math.sin(state.runPhase)) * 0.05;
+      dino.body.rotation.z = Math.sin(state.runPhase * 0.5) * 0.02;
+    } else {
+      // Tuck legs mid-air.
+      dino.legs[0].rotation.z += (0.5 - dino.legs[0].rotation.z) * clamp(dt * 10, 0, 1);
+      dino.legs[1].rotation.z += (0.5 - dino.legs[1].rotation.z) * clamp(dt * 10, 0, 1);
+      dino.body.position.y += (0.04 - dino.body.position.y) * clamp(dt * 8, 0, 1);
+    }
+    dino.root.position.y = dinoPhys.y;
+
+    // Subtle camera lift following the jump for feel.
+    camera.position.y += ((CAM_POS.y + dinoPhys.y * 0.12) - camera.position.y) * clamp(dt * 5, 0, 1);
+    camera.lookAt(CAM_TARGET);
+
+    checkCollisions();
+  } else if (state.over) {
+    // Small death settle: tip the dino forward.
+    dino.root.rotation.z += (-0.5 - dino.root.rotation.z) * clamp(dt * 6, 0, 1);
+    dino.body.position.y += (0 - dino.body.position.y) * clamp(dt * 6, 0, 1);
+  }
+
+  // Clouds drift regardless of state.
+  for (const c of clouds) {
+    c.position.x += c.userData.speed * dt;
+    if (c.position.x > 55) c.position.x = -55;
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* ------------------------------ resize ---------------------------------- */
+
+function onResize() {
+  const w = window.innerWidth;
+  const h = Math.max(1, window.innerHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+/* ------------------------------- start ---------------------------------- */
+
+hiEl.textContent = 'HI ' + fmt(state.hiScore);
+resetGame();
+animate();
+</script>
+</body>
+</html>

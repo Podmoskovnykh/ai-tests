@@ -14,6 +14,24 @@
 ### Бюджетный уровень (≤ $1.00)
 
 <details>
+<summary><code>deepseek-v4.1-flash</code></summary>
+
+Тариф OpenRouter (DeepSeek V4.1 Flash 1017): $0.02/M вход + $0.20/M выход = $0.22 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **07-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/aquarium/index.html)
+
+- **07-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/game/index.html)
+
+- **07-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/deepseek-v4.1-flash/max/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>gpt-6-luna</code></summary>
 
 Тариф OpenRouter: $0.10/M вход + $0.50/M выход = $0.60 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6-luna)).

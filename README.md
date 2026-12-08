@@ -12,7 +12,25 @@
 
 
 ### Бюджетный уровень (≤ $1.00)
+... (existing blocks)
 
+<details>
+<summary><code>grok-4.7</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `xai/grok-4.7`, «xAI: Grok 4.7»): $0.10/M вход + $0.50/M выход = $0.60 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/xai/grok-4.7)).
+
+<details>
+<summary>Effort: xhigh</summary>
+
+- **08-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/aquarium/index.html)
+- **08-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/game/index.html)
+- **08-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/iphone/index.html)
+
+</details>
+
+</details>
+
+... (existing blocks after this)
 <details>
 <summary><code>glm-5.3-flash</code></summary>
 
@@ -431,13 +449,19 @@ The operator selects the running model and effort before launch. The model ID an
 - In your first reply, ask for all missing metadata in a single message before writing project files or editing the README. If everything is already supplied, start implementing immediately. A short reply with the missing values, even on separate lines, supplies the metadata for the original task. In that same turn, resume the original task and use workspace tools to implement, save, and verify every requested project and update the README. No second confirmation or “Do it” message is required.
 - If the operator explicitly says effort selection is unsupported, use the folder `unspecified` and the README label `не поддерживается`. If the operator confirms the effort was not recorded, use `unspecified` and `не зафиксирован`. Ask when the value is merely missing from the prompt.
 
+## Independent benchmark run
+
+- Implement the projects from scratch for this run. Keep existing benchmark implementations out of your inputs, including earlier runs of the same model. Do not open, search, preview, or copy them from neighboring directories, Git history, or hosted result pages. You may inspect and test the files you create during this run.
+- Read the root `README.md` for the project requirements, repository conventions, and results format. Use existing entries to locate the current model block and match the results format. Leave linked benchmark projects unopened.
+- Use available development and testing tools, including a local server, browser, shell, and temporary files. You may consult library documentation. Keep test artifacts out of the saved repository changes.
+
 ## Output paths and write scope
 
 - Derive the run directory from this run's metadata. For cloud models, use `<category>/<model>/<effort>/`. Use the model portion of `provider/model` for the label and folder. Categories are `claude` for Anthropic Claude, `gpt` for OpenAI GPT, `gemini` for Google Gemini, `china` for DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, and StepFun, or the lowercase family name for other cloud models such as `grok` and `nemotron`.
 - For a local runtime or a model ID with a quantization suffix, use `local/<model>/<quantization>/<effort>/`. Split off the quantization suffix, including compound suffixes such as `ud-iq3_xxs` and `ud-iq4_xs`. Recognize suffixes separated by `-`, `_`, `@`, or `:`, such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, and `mlx`. Use `unquantized` for a local model with no quantization marker.
 - Normalize folder names to lowercase, replace spaces with hyphens, and retain only letters, digits, `.`, `_`, `@`, and `-`. Use the same derived run directory for every output in this request.
 - Save the aquarium as `aquarium/index.html` inside the derived run directory.
-- Limit workspace writes to the requested HTML files in the derived run directory and the current model's active block in the root `README.md`. A new model block or price heading may be added when needed. Use the root README for benchmark instructions and the results layout. Keep other model blocks and the archive untouched, and leave all other benchmark project directories out of inspection and editing.
+- Limit saved repository changes to this run's requested HTML files and the current model's active block in the root `README.md`. Add a model block or its price heading if needed. Keep other runs' files, README blocks, and archives intact.
 
 ## Goal
 
@@ -803,7 +827,7 @@ Deliver a complete living aquarium, not an early prototype. Prioritize the combi
 - Use the actual run date in `DD-MM-YYYY` format. Update or create the current model's collapsed `<details>` block in the active results. Match an existing block by exact model identity, allowing for differences in its display label. For a local model, use `### Локальные модели` with `<summary>Quantization: <code>…</code></summary>` groups and no price lookup. Put a collapsed `<summary>Effort: …</summary>` group for the recorded label inside the local quantization group or directly inside a cloud model block.
 - For a cloud model, check the current price in the official OpenRouter Models API (`GET https://openrouter.ai/api/v1/models`). Use the full `provider/model` ID when available. With a short ID, accept only an exact model match with a verified provider. Multiply the base `pricing.prompt` and `pricing.completion` by 1,000,000 to get USD per 1M tokens for each. Record both rates, their sum, and the model page link. Use the existing price headings `### Бюджетный уровень (≤ $1.00)`, `### Средний уровень ($1.00 < score ≤ $10.00)`, and `### Премиум-уровень (> $10.00)`. If the lookup fails or the exact model or price is unavailable, use `### Цена OpenRouter не найдена` with the reason and continue saving, checking, and recording the projects.
 - Add `- **DD-MM-YYYY · Аквариум** — [открыть](...)` to the matching Effort group. Use the exact repo-relative path of the saved HTML after `https://podmoskovnykh.github.io/ai-tests/` to build each link. Update the existing item for the same project and date in the same effort group. Sort results and groups in the current model block by date, newest first. Insert or move only the current model block to its chronological position in the target section. Preserve the relative order and content of all other blocks.
-- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and your diff is within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
+- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and the paths changed by this run are within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
 ````
 
 </details>
@@ -825,13 +849,19 @@ The operator selects the running model and effort before launch. The model ID an
 - In your first reply, ask for all missing metadata in a single message before writing project files or editing the README. If everything is already supplied, start implementing immediately. A short reply with the missing values, even on separate lines, supplies the metadata for the original task. In that same turn, resume the original task and use workspace tools to implement, save, and verify every requested project and update the README. No second confirmation or “Do it” message is required.
 - If the operator explicitly says effort selection is unsupported, use the folder `unspecified` and the README label `не поддерживается`. If the operator confirms the effort was not recorded, use `unspecified` and `не зафиксирован`. Ask when the value is merely missing from the prompt.
 
+## Independent benchmark run
+
+- Implement the projects from scratch for this run. Keep existing benchmark implementations out of your inputs, including earlier runs of the same model. Do not open, search, preview, or copy them from neighboring directories, Git history, or hosted result pages. You may inspect and test the files you create during this run.
+- Read the root `README.md` for the project requirements, repository conventions, and results format. Use existing entries to locate the current model block and match the results format. Leave linked benchmark projects unopened.
+- Use available development and testing tools, including a local server, browser, shell, and temporary files. You may consult library documentation. Keep test artifacts out of the saved repository changes.
+
 ## Output paths and write scope
 
 - Derive the run directory from this run's metadata. For cloud models, use `<category>/<model>/<effort>/`. Use the model portion of `provider/model` for the label and folder. Categories are `claude` for Anthropic Claude, `gpt` for OpenAI GPT, `gemini` for Google Gemini, `china` for DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, and StepFun, or the lowercase family name for other cloud models such as `grok` and `nemotron`.
 - For a local runtime or a model ID with a quantization suffix, use `local/<model>/<quantization>/<effort>/`. Split off the quantization suffix, including compound suffixes such as `ud-iq3_xxs` and `ud-iq4_xs`. Recognize suffixes separated by `-`, `_`, `@`, or `:`, such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, and `mlx`. Use `unquantized` for a local model with no quantization marker.
 - Normalize folder names to lowercase, replace spaces with hyphens, and retain only letters, digits, `.`, `_`, `@`, and `-`. Use the same derived run directory for every output in this request.
 - Save the runner as `game/index.html` inside the derived run directory.
-- Limit workspace writes to the requested HTML files in the derived run directory and the current model's active block in the root `README.md`. A new model block or price heading may be added when needed. Use the root README for benchmark instructions and the results layout. Keep other model blocks and the archive untouched, and leave all other benchmark project directories out of inspection and editing.
+- Limit saved repository changes to this run's requested HTML files and the current model's active block in the root `README.md`. Add a model block or its price heading if needed. Keep other runs' files, README blocks, and archives intact.
 
 ## Project requirements
 
@@ -843,7 +873,7 @@ Create a single-file HTML game using Three.js that is a 3D low-poly interpretati
 - Use the actual run date in `DD-MM-YYYY` format. Update or create the current model's collapsed `<details>` block in the active results. Match an existing block by exact model identity, allowing for differences in its display label. For a local model, use `### Локальные модели` with `<summary>Quantization: <code>…</code></summary>` groups and no price lookup. Put a collapsed `<summary>Effort: …</summary>` group for the recorded label inside the local quantization group or directly inside a cloud model block.
 - For a cloud model, check the current price in the official OpenRouter Models API (`GET https://openrouter.ai/api/v1/models`). Use the full `provider/model` ID when available. With a short ID, accept only an exact model match with a verified provider. Multiply the base `pricing.prompt` and `pricing.completion` by 1,000,000 to get USD per 1M tokens for each. Record both rates, their sum, and the model page link. Use the existing price headings `### Бюджетный уровень (≤ $1.00)`, `### Средний уровень ($1.00 < score ≤ $10.00)`, and `### Премиум-уровень (> $10.00)`. If the lookup fails or the exact model or price is unavailable, use `### Цена OpenRouter не найдена` with the reason and continue saving, checking, and recording the projects.
 - Add `- **DD-MM-YYYY · Chrome Dino** — [открыть](...)` to the matching Effort group. Use the exact repo-relative path of the saved HTML after `https://podmoskovnykh.github.io/ai-tests/` to build each link. Update the existing item for the same project and date in the same effort group. Sort results and groups in the current model block by date, newest first. Insert or move only the current model block to its chronological position in the target section. Preserve the relative order and content of all other blocks.
-- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and your diff is within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
+- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and the paths changed by this run are within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
 ````
 
 </details>
@@ -865,13 +895,19 @@ The operator selects the running model and effort before launch. The model ID an
 - In your first reply, ask for all missing metadata in a single message before writing project files or editing the README. If everything is already supplied, start implementing immediately. A short reply with the missing values, even on separate lines, supplies the metadata for the original task. In that same turn, resume the original task and use workspace tools to implement, save, and verify every requested project and update the README. No second confirmation or “Do it” message is required.
 - If the operator explicitly says effort selection is unsupported, use the folder `unspecified` and the README label `не поддерживается`. If the operator confirms the effort was not recorded, use `unspecified` and `не зафиксирован`. Ask when the value is merely missing from the prompt.
 
+## Independent benchmark run
+
+- Implement the projects from scratch for this run. Keep existing benchmark implementations out of your inputs, including earlier runs of the same model. Do not open, search, preview, or copy them from neighboring directories, Git history, or hosted result pages. You may inspect and test the files you create during this run.
+- Read the root `README.md` for the project requirements, repository conventions, and results format. Use existing entries to locate the current model block and match the results format. Leave linked benchmark projects unopened.
+- Use available development and testing tools, including a local server, browser, shell, and temporary files. You may consult library documentation. Keep test artifacts out of the saved repository changes.
+
 ## Output paths and write scope
 
 - Derive the run directory from this run's metadata. For cloud models, use `<category>/<model>/<effort>/`. Use the model portion of `provider/model` for the label and folder. Categories are `claude` for Anthropic Claude, `gpt` for OpenAI GPT, `gemini` for Google Gemini, `china` for DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, and StepFun, or the lowercase family name for other cloud models such as `grok` and `nemotron`.
 - For a local runtime or a model ID with a quantization suffix, use `local/<model>/<quantization>/<effort>/`. Split off the quantization suffix, including compound suffixes such as `ud-iq3_xxs` and `ud-iq4_xs`. Recognize suffixes separated by `-`, `_`, `@`, or `:`, such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, and `mlx`. Use `unquantized` for a local model with no quantization marker.
 - Normalize folder names to lowercase, replace spaces with hyphens, and retain only letters, digits, `.`, `_`, `@`, and `-`. Use the same derived run directory for every output in this request.
 - Save the phone simulation as `iphone/index.html` inside the derived run directory.
-- Limit workspace writes to the requested HTML files in the derived run directory and the current model's active block in the root `README.md`. A new model block or price heading may be added when needed. Use the root README for benchmark instructions and the results layout. Keep other model blocks and the archive untouched, and leave all other benchmark project directories out of inspection and editing.
+- Limit saved repository changes to this run's requested HTML files and the current model's active block in the root `README.md`. Add a model block or its price heading if needed. Keep other runs' files, README blocks, and archives intact.
 
 ## Project requirements
 
@@ -890,7 +926,7 @@ Interactions:
 - Include an Arcade app with a playable tap-to-dodge mini game. It must run inside the phone screen and have working score and restart controls; support both touch/click and keyboard input.
 - Make every visible control functional and provide clear feedback for actions.
 
-Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. The delivered HTML runs entirely in the browser. It must not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data. Do not inspect or imitate any unrelated project, repository, brand, architecture, configuration, or real user data.
+Keep all code in one HTML file. Store only simulated settings and demo app data in browser local storage. The delivered HTML runs entirely in the browser. It must not run shell commands, request system permissions, access the host file system, or make network requests. Use fictional names and sample data.
 
 ## Verify and record the results
 
@@ -898,7 +934,7 @@ Keep all code in one HTML file. Store only simulated settings and demo app data 
 - Use the actual run date in `DD-MM-YYYY` format. Update or create the current model's collapsed `<details>` block in the active results. Match an existing block by exact model identity, allowing for differences in its display label. For a local model, use `### Локальные модели` with `<summary>Quantization: <code>…</code></summary>` groups and no price lookup. Put a collapsed `<summary>Effort: …</summary>` group for the recorded label inside the local quantization group or directly inside a cloud model block.
 - For a cloud model, check the current price in the official OpenRouter Models API (`GET https://openrouter.ai/api/v1/models`). Use the full `provider/model` ID when available. With a short ID, accept only an exact model match with a verified provider. Multiply the base `pricing.prompt` and `pricing.completion` by 1,000,000 to get USD per 1M tokens for each. Record both rates, their sum, and the model page link. Use the existing price headings `### Бюджетный уровень (≤ $1.00)`, `### Средний уровень ($1.00 < score ≤ $10.00)`, and `### Премиум-уровень (> $10.00)`. If the lookup fails or the exact model or price is unavailable, use `### Цена OpenRouter не найдена` with the reason and continue saving, checking, and recording the projects.
 - Add `- **DD-MM-YYYY · iPhone** — [открыть](...)` to the matching Effort group. Use the exact repo-relative path of the saved HTML after `https://podmoskovnykh.github.io/ai-tests/` to build each link. Update the existing item for the same project and date in the same effort group. Sort results and groups in the current model block by date, newest first. Insert or move only the current model block to its chronological position in the target section. Preserve the relative order and content of all other blocks.
-- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and your diff is within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
+- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and the paths changed by this run are within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
 ````
 
 </details>
@@ -920,33 +956,36 @@ The operator selects the running model and effort before launch. The model ID an
 - In your first reply, ask for all missing metadata in a single message before writing project files or editing the README. If everything is already supplied, start implementing immediately. A short reply with the missing values, even on separate lines, supplies the metadata for the original task. In that same turn, resume the original task and use workspace tools to implement, save, and verify every requested project and update the README. No second confirmation or “Do it” message is required.
 - If the operator explicitly says effort selection is unsupported, use the folder `unspecified` and the README label `не поддерживается`. If the operator confirms the effort was not recorded, use `unspecified` and `не зафиксирован`. Ask when the value is merely missing from the prompt.
 
+## Independent benchmark run
+
+- Implement the projects from scratch for this run. Keep existing benchmark implementations out of your inputs, including earlier runs of the same model. Do not open, search, preview, or copy them from neighboring directories, Git history, or hosted result pages. You may inspect and test the files you create during this run.
+- Read the root `README.md` for the project requirements, repository conventions, and results format. Use existing entries to locate the current model block and match the results format. Leave linked benchmark projects unopened.
+- Use available development and testing tools, including a local server, browser, shell, and temporary files. You may consult library documentation. Keep test artifacts out of the saved repository changes.
+
+## Build and verify all three projects
+
+Complete three separate, polished, interactive, responsive single-file HTML projects in this run. Allow enough time to implement and check all 16 aquarium stages. For each project, run it in a browser if available, exercise the required interactions, fix the problems you find, and rerun the checks. If browser testing is unavailable, use the execution and static checks you have and say which browser checks remain unverified.
+
+1. **Living Glass Aquarium.** Read the full aquarium prompt in `README.md` before implementing. Follow its 16 stages and final acceptance checklist. Use matching pinned CDN versions for Three.js and its addons, including OrbitControls. Verify that the scene renders, the water visibly refracts and reflects, the caustics move, and bubbles from the filter create surface ripples. Orbit and zoom to check the individually modeled creatures and plants, then test pause/resume and reset view. Apply this combined prompt's metadata, output, and README instructions once for all three projects.
+2. **Chrome Dino.** Build a stylized, procedural low-poly endless runner using pinned Three.js from a CDN. Verify that the dinosaur runs automatically, Space jumps over visible obstacles, a collision ends the run, speed and score increase during play, restart starts a fresh run, and the page handles resizing.
+3. **iPhone home screen.** Build a browser-only simulation with a realistic frame, Dynamic Island, status icons, original wallpaper, app grid, dock, widgets, folders, notification badges, and generic CSS icons. Use fictional labels and synthetic values. Keep all assets and code within the HTML file. Test opening and leaving apps, lock and unlock, light and dark mode, Control Center toggles, notifications, and the playable tap-to-dodge Arcade game with score and restart. Show the recorded model name in Settings/About.
+
+Complete the project's visible behavior and presentation before counting it as finished. A saved file or a syntax check alone cannot confirm that browser interactions work. Continue with the remaining projects when an individual check is blocked.
+
 ## Output paths and write scope
 
 - Derive the run directory from this run's metadata. For cloud models, use `<category>/<model>/<effort>/`. Use the model portion of `provider/model` for the label and folder. Categories are `claude` for Anthropic Claude, `gpt` for OpenAI GPT, `gemini` for Google Gemini, `china` for DeepSeek, GLM, Hunyuan/Hy, Kimi, MiniMax, Qwen, and StepFun, or the lowercase family name for other cloud models such as `grok` and `nemotron`.
 - For a local runtime or a model ID with a quantization suffix, use `local/<model>/<quantization>/<effort>/`. Split off the quantization suffix, including compound suffixes such as `ud-iq3_xxs` and `ud-iq4_xs`. Recognize suffixes separated by `-`, `_`, `@`, or `:`, such as `q4_k_m`, `q6_k`, `q8_0`, `iq3_xxs`, `iq4_xs`, `fp16`, `bf16`, `awq`, `gptq`, `exl2`, and `mlx`. Use `unquantized` for a local model with no quantization marker.
 - Normalize folder names to lowercase, replace spaces with hyphens, and retain only letters, digits, `.`, `_`, `@`, and `-`. Use the same derived run directory for every output in this request.
 - Save all three projects under the same run directory as `aquarium/index.html`, `game/index.html`, and `iphone/index.html`.
-- Limit workspace writes to the requested HTML files in the derived run directory and the current model's active block in the root `README.md`. A new model block or price heading may be added when needed. Use the root README for benchmark instructions and the results layout. Keep other model blocks and the archive untouched, and leave all other benchmark project directories out of inspection and editing.
+- Limit saved repository changes to this run's requested HTML files and the current model's active block in the root `README.md`. Add a model block or its price heading if needed. Keep other runs' files, README blocks, and archives intact.
 
-## Project requirements
+## Record the results
 
-Complete all three projects in one run. All three are required; create separate, polished, interactive, responsive single-file HTML projects. Do not stop after the first or combine them into one page.
-
-1. Aquarium: first read the full `Living Glass Aquarium` prompt under `## Промпты` in the root `README.md` and implement every technical stage and acceptance criterion. Apply this combined prompt's metadata, output, and README instructions once for all three projects. Do not simplify it to a tank with placeholder fish.
-2. Chrome Dino: create a low-poly endless-runner game. The character runs automatically, jumps with the spacebar over obstacles, the speed increases over time, and the score is visible. Load Three.js from a CDN. Include restart and handle window resizing.
-3. iPhone home screen: recreate a modern iPhone home screen in the browser with a realistic frame, Dynamic Island, status icons, wallpaper, app grid, dock, widgets, folders, and notification badges. Use CSS-only generic icons; no Apple logos, real app logos, or copyrighted icons. Implement app screens, simulated lock/unlock, light/dark mode, a working Control Center, fake notifications, and an Arcade app with a playable tap-to-dodge mini game, score, and restart. Show the exact model family/name for this run subtly in Settings/About.
-
-Use fictional labels and synthetic values. Do not inspect, quote, or imitate any unrelated project, repository, source code, brand, service names, configuration, URLs, screenshots, architecture, or real user data. All phone and computer interactions must remain simulations in the browser; do not access or modify host files or settings.
-
-Keep each project's HTML, CSS, and JavaScript in its own file. Use pinned Three.js CDN imports for the aquarium and runner. Pin the aquarium's core and addon imports to the same version. Generate their visual assets procedurally. The iPhone simulation uses only its own HTML, CSS, and JavaScript.
-
-## Verify and record the results
-
-- When a browser is available, open all three files. Check the aquarium's rendering, animation and controls, the runner's movement, jumping, obstacles, scoring and restart, and the phone's navigation and Arcade game, including score and restart. Fix issues you find and recheck.
 - Use the actual run date in `DD-MM-YYYY` format. Update or create the current model's collapsed `<details>` block in the active results. Match an existing block by exact model identity, allowing for differences in its display label. For a local model, use `### Локальные модели` with `<summary>Quantization: <code>…</code></summary>` groups and no price lookup. Put a collapsed `<summary>Effort: …</summary>` group for the recorded label inside the local quantization group or directly inside a cloud model block.
-- For a cloud model, check the current price in the official OpenRouter Models API (`GET https://openrouter.ai/api/v1/models`). Use the full `provider/model` ID when available. With a short ID, accept only an exact model match with a verified provider. Multiply the base `pricing.prompt` and `pricing.completion` by 1,000,000 to get USD per 1M tokens for each. Record both rates, their sum, and the model page link. Use the existing price headings `### Бюджетный уровень (≤ $1.00)`, `### Средний уровень ($1.00 < score ≤ $10.00)`, and `### Премиум-уровень (> $10.00)`. If the lookup fails or the exact model or price is unavailable, use `### Цена OpenRouter не найдена` with the reason and continue saving, checking, and recording the projects.
+- For a cloud model, check the current price in the official OpenRouter Models API (`GET https://openrouter.ai/api/v1/models`). Use the full `provider/model` ID when available. With a short ID, accept only an exact model match with a verified provider. Multiply the base `pricing.prompt` and `pricing.completion` by 1,000,000 to get USD per 1M tokens for each. Record both rates, their sum, and the model page link. Use the existing price headings `### Бюджетный уровень (≤ $1.00)`, `### Средний уровень ($1.00 < score ≤ $10.00)`, and `### Премиум-уровень (> $10.00)`. If the lookup fails or the exact model or price is unavailable, use `### Цена OpenRouter не найдена` with the reason and continue recording the projects.
 - Add a separate line in the matching Effort group for each project using `- **DD-MM-YYYY · project label** — [открыть](...)` and the labels `Аквариум`, `Chrome Dino`, and `iPhone`. Use the exact repo-relative path of the saved HTML after `https://podmoskovnykh.github.io/ai-tests/` to build each link. Update the existing item for the same project and date in the same effort group. Sort results and groups in the current model block by date, newest first. Insert or move only the current model block to its chronological position in the target section. Preserve the relative order and content of all other blocks.
-- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and your diff is within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
+- Before reporting completion, confirm the requested HTML files exist at their reported paths, the README links match, and the paths changed by this run are within the write scope. In the final reply, give the recorded model ID and effort, the saved file paths, the README path, and the checks you actually ran. Report any unfinished item or browser check you could not run.
 ````
 
 </details>

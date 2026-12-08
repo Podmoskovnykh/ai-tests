@@ -154,6 +154,24 @@
 </details>
 
 
+<details>
+<summary><code>gpt-6.1 terra</code></summary>
+
+Тариф OpenRouter: $1.00/M вход + $5.00/M выход = $6.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.1-terra)).
+
+<details>
+<summary>Effort: ultra</summary>
+
+- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/aquarium/index.html)
+
+- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/game/index.html)
+
+- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/iphone/index.html)
+
+</details>
+
+</details>
+
 ### Премиум-уровень (> $10.00)
 
 <details>
@@ -206,37 +224,6 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 - **05-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/local/qwen4-35b-a3b/ud-iq4_xs/high/game/index.html)
 
 </details>
-
-</details>
-
-</details>
-
-### Цена OpenRouter не найдена
-
-<details>
-<summary><code>gpt-6.1-terra</code></summary>
-
-Текущая цена OpenRouter не найдена: API недоступен при проверке, точную запись и тариф не удалось подтвердить.
-
-<details>
-<summary>Effort: low</summary>
-
-- **08-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/low/aquarium/index.html)
-
-- **08-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/low/game/index.html)
-
-- **08-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/low/iphone/index.html)
-
-</details>
-
-<details>
-<summary>Effort: ultra</summary>
-
-- **06-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/aquarium/index.html)
-
-- **06-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/game/index.html)
-
-- **06-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.1-terra/ultra/iphone/index.html)
 
 </details>
 

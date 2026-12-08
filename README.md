@@ -12,25 +12,7 @@
 
 
 ### Бюджетный уровень (≤ $1.00)
-... (existing blocks)
 
-<details>
-<summary><code>grok-4.7</code></summary>
-
-Тариф OpenRouter (точное совпадение модели `xai/grok-4.7`, «xAI: Grok 4.7»): $0.10/M вход + $0.50/M выход = $0.60 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/xai/grok-4.7)).
-
-<details>
-<summary>Effort: xhigh</summary>
-
-- **08-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/aquarium/index.html)
-- **08-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/game/index.html)
-- **08-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/grok/grok-4.7/xhigh/iphone/index.html)
-
-</details>
-
-</details>
-
-... (existing blocks after this)
 <details>
 <summary><code>glm-5.3-flash</code></summary>
 

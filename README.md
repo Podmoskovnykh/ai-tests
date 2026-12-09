@@ -173,7 +173,7 @@
 
 
 <details>
-<summary><code>gpt-6.1 terra</code></summary>
+<summary><code>gpt-6.1-terra</code></summary>
 
 Тариф OpenRouter: $1.00/M вход + $5.00/M выход = $6.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.1-terra)).
 

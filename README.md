@@ -14,6 +14,24 @@
 ### Бюджетный уровень (≤ $1.00)
 
 <details>
+<summary><code>muse-ember-1.1</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `meta/muse-ember-1.1:free`, «Meta: Muse Ember 1.1 (free)», бесплатный вариант): $0.00/M вход + $0.00/M выход = $0.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/meta/muse-ember-1.1:free)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **09-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/muse/muse-ember-1.1/max/aquarium/index.html)
+
+- **09-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/muse/muse-ember-1.1/max/game/index.html)
+
+- **09-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/muse/muse-ember-1.1/max/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>glm-5.3-flash</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `z-ai/glm-5.3-flash`, «Z.ai: GLM 5.3 Flash»): $0.0356/M вход + $0.0815/M выход = $0.1171 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/z-ai/glm-5.3-flash)).

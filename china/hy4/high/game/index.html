@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Canyon Dash — Low-Poly Runner</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#f5c26b}
+  body{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#3b2a1a;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  #c{display:block;width:100%;height:100%}
+  #ui{position:fixed;inset:0;pointer-events:none}
+  .hud{position:absolute;top:22px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 26px;font-weight:800;letter-spacing:.12em;text-shadow:0 2px 0 rgba(255,255,255,.35)}
+  .pill{background:rgba(255,250,235,.72);border:2px solid rgba(80,54,28,.25);border-radius:999px;padding:9px 16px;font-size:14px;box-shadow:0 4px 14px rgba(80,50,20,.12);backdrop-filter:blur(6px)}
+  .score{font-size:17px}
+  #hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.16em;opacity:.72;text-transform:uppercase}
+  #panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,86vw);background:rgba(255,249,232,.93);border:3px solid rgba(80,54,28,.28);border-radius:26px;padding:30px 28px;text-align:center;box-shadow:0 20px 60px rgba(70,40,15,.28);pointer-events:auto;display:none;backdrop-filter:blur(10px)}
+  #panel.show{display:block;animation:pop .25s ease-out}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  #panel h1{font-size:26px;letter-spacing:.04em;margin-bottom:8px}
+  #panel .big{font-size:44px;color:#c2532f;margin:10px 0 2px}
+  #panel p{font-size:13px;line-height:1.6;opacity:.75;margin-bottom:16px}
+  button{font:inherit;font-weight:800;letter-spacing:.08em;color:#fff;background:#c2532f;border:none;border-radius:999px;padding:13px 30px;cursor:pointer;box-shadow:0 5px 0 #8f3a20;transition:transform .1s,box-shadow .1s}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 #8f3a20}
+  .keys{display:flex;gap:8px;justify-content:center;margin-top:18px;font-size:11px;opacity:.6;flex-wrap:wrap}
+  kbd{background:rgba(80,54,28,.12);border-radius:5px;padding:3px 8px}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .35s}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div class="hud"><div class="pill" id="status">READY</div><div class="pill score">SCORE <span id="score">00000</span> · BEST <span id="best">00000</span></div></div>
+  <div id="panel"><h1 id="ptitle">Canyon Dash</h1><div class="big" id="pbig">00000</div><p id="ptext">A little T-Rex, a big desert. Jump the cacti and rocks.<br>Speed climbs as you run.</p><button id="btn">START RUN</button><div class="keys"><kbd>SPACE</kbd><kbd>↑ / W</kbd><kbd>TAP</kbd> to jump · <kbd>R</kbd> restart</div></div>
+  <div id="hint">space / tap to jump</div>
+  <div id="flash"></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const PAL = {
+  sky:0xf7c977, sand:0xe8b469, sandDark:0xd79a52, dune:0xf0c07a,
+  dino:0x4f9d7a, dinoLight:0x73c294, dinoDark:0x356b53, belly:0xbfe2ac,
+  cactus:0x3f8f62, cactusDark:0x2e6b49, rock:0x9a6a52, rockLight:0xb98a68,
+  white:0xfff6e2, eye:0x24342c, sun:0xffecc0, mesa:0xc97a58
+};
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAL.sky);
+scene.fog = new THREE.Fog(PAL.sky, 42, 105);
+
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, .1, 220);
+const CAM_BASE = new THREE.Vector3(0, 4.4, 12.6);
+camera.position.copy(CAM_BASE);
+camera.lookAt(0,2.0,-6);
+
+scene.add(new THREE.HemisphereLight(0xffeccd, 0xb07753, 1.35));
+const sun = new THREE.DirectionalLight(0xffe8bd, 2.1);
+sun.position.set(-9,16,9); sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-16; sun.shadow.camera.right=16;
+sun.shadow.camera.top=14; sun.shadow.camera.bottom=-8;
+sun.shadow.camera.near=1; sun.shadow.camera.far=48;
+sun.shadow.bias=-0.0015; sun.shadow.normalBias=0.03;
+scene.add(sun); scene.add(sun.target);
+const rim = new THREE.DirectionalLight(0xff9d6e,.55); rim.position.set(8,6,-12); scene.add(rim);
+
+// --- sun disc & clouds -----------------------------------------------------
+const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(6.5,32), new THREE.MeshBasicMaterial({color:PAL.sun,transparent:true,opacity:.85,fog:false}));
+sunDisc.position.set(-24,20,-95); scene.add(sunDisc);
+function cloud(x,y,z,s){
+  const g=new THREE.Group(), m=new THREE.MeshBasicMaterial({color:0xfff2d4,transparent:true,opacity:.68,fog:false});
+  for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),m);b.position.set((i-1.5)*1.5,Math.sin(i*2.1)*.35,0);b.scale.set(1.5,.62,.7);g.add(b)}
+  g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);return g;
+}
+const clouds=[cloud(-20,17,-70,1.6),cloud(16,21,-82,2.1),cloud(34,13,-60,1.3),cloud(-38,11,-64,1.1)];
+
+// --- static landscape ------------------------------------------------------
+const mat = (c,opts={}) => new THREE.MeshLambertMaterial({color:c,flatShading:true,...opts});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), mat(PAL.sand));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.set(0,-.01,-60); scene.add(ground);
+
+// track: a long strip with slightly different tone
+const track = new THREE.Mesh(new THREE.PlaneGeometry(7.4,400), mat(PAL.dune));
+track.rotation.x=-Math.PI/2;track.position.set(0,.005,-60);track.receiveShadow=true;scene.add(track);
+
+// mesas in the distance (parallax group)
+const mesas = new THREE.Group(); scene.add(mesas);
+function mesa(x,z,h,w,col){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(w*.72,w,h,6,1),mat(col));
+  body.position.y=h/2;body.rotation.y=Math.random()*3;g.add(body);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(w*.78,w*.74,.35,6),mat(0xdd8f68));cap.position.y=h+.15;cap.rotation.y=body.rotation.y;g.add(cap);
+  g.position.set(x,0,z);mesas.add(g);
+}
+for(let i=0;i<10;i++) mesa((i%2?1:-1)*(18+Math.random()*30), -18-i*11, 4+Math.random()*9, 2+Math.random()*3, i%2?PAL.mesa:0xb96b51);
+
+// ground detail stripes (small pebbles / scrub) recycled in a pool
+const details = new THREE.Group(); scene.add(details);
+const pebbleGeo = new THREE.IcosahedronGeometry(1,0);
+const pebbleMat = mat(PAL.sandDark), scrubMat = mat(0x8c9d5c);
+const detailPool=[];
+for(let i=0;i<54;i++){
+  const scr = i%5===0;
+  const m = new THREE.Mesh(scr?new THREE.ConeGeometry(.3,.8,4):pebbleGeo, scr?scrubMat:pebbleMat);
+  const side = Math.random()<.5?-1:1;
+  m.position.set(side*(4.3+Math.random()*14), scr?.36:.08, -Math.random()*90);
+  m.scale.setScalar(.15+Math.random()*.4); if(!scr) m.scale.y*=.5;
+  m.rotation.set(Math.random(),Math.random()*6,Math.random());
+  details.add(m); detailPool.push(m);
+}
+
+// --- dinosaur --------------------------------------------------------------
+function box(w,h,d,col,x,y,z,parent){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(col));
+  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function makeDino(){
+  const g=new THREE.Group();
+  // body & belly
+  box(.82,.78,1.32,PAL.dino,0,1.55,0,g);
+  box(.7,.34,1.1,PAL.belly,0,1.37,.02,g);
+  // neck + head
+  const neck=box(.56,.58,.5,PAL.dino,0,2.01,-.56,g);neck.rotation.x=-.22;
+  const head=box(.66,.52,.86,PAL.dinoLight,0,2.34,-.98,g);
+  box(.6,.16,.8,PAL.belly,0,2.13,-1.0,g); // jaw
+  box(.55,.1,.62,0x2f5c48,0,2.1,-1.34,g).rotation.x=.07;
+  // snout & nostrils
+  box(.5,.22,.24,PAL.dinoLight,0,2.27,-1.46,g);
+  for(const s of [-1,1]) box(.07,.06,.05,PAL.eye,s*.17,2.33,-1.58,g);
+  // eyes
+  for(const s of [-1,1]){
+    box(.15,.17,.12,PAL.white,s*.33,2.45,-1.18,g);
+    const e=box(.08,.09,.06,PAL.eye,s*.37,2.45,-1.245,g);
+    box(.025,.03,.02,0xffffff,s*.39,2.48,-1.28,g);
+  }
+  // brow ridges
+  for(const s of [-1,1]) box(.2,.07,.3,PAL.dinoDark,s*.3,2.6,-1.12,g);
+  // back plates
+  for(let i=0;i<5;i++){
+    const p=new THREE.Mesh(new THREE.ConeGeometry(.11,.2+.04*(5-i),4),mat(PAL.dinoDark));
+    p.position.set(0,1.98,-.5+i*.3);p.rotation.y=Math.PI/4;p.castShadow=true;g.add(p);
+  }
+  // tail (tapered segments)
+  const tail=new THREE.Group();g.add(tail);
+  let tz=.66;
+  for(let i=0;i<4;i++){
+    const s=1-i*.19;
+    const seg=box(.5*s,.48*s,.42,PAL.dino,0,1.52-i*.07,tz+.2,tail);
+    tz+=.4;
+  }
+  // arms
+  const arms=[];
+  for(const s of [-1,1]){
+    const a=box(.14,.14,.36,PAL.dinoDark,s*.45,1.72,-.45,g);
+    a.rotation.x=-.5;const b=box(.1,.1,.22,PAL.dinoLight,s*.45,1.62,-.65,g);arms.push(a,b);
+  }
+  // legs (two animated groups)
+  const legs=[];
+  for(const s of [-1,1]){
+    const L=new THREE.Group();L.position.set(s*.28,1.28,.18);g.add(L);
+    box(.32,.62,.36,PAL.dino,0,-.3,0,L); // thigh
+    const shin=new THREE.Group();shin.position.set(0,-.58,0);L.add(shin);
+    box(.24,.56,.28,PAL.dinoDark,0,-.28,0,shin);
+    const foot=box(.34,.16,.62,PAL.dinoLight,0,-.56,-.16,shin);
+    for(let k=-1;k<=1;k+=2) box(.07,.1,.12,PAL.white,k*.11,-.56,-.45,shin);
+    legs.push({L,shin});
+  }
+  return {group:g,legs,tail,arms};
+}
+const dino = makeDino();
+scene.add(dino.group);
+const dinoX=0, DINO_Y=0;
+dino.group.position.set(0,0,2.6);
+
+// shadow blob under dino (helps when jumping)
+const blob = new THREE.Mesh(new THREE.CircleGeometry(.62,20),new THREE.MeshBasicMaterial({color:0x8a5b34,transparent:true,opacity:.28,depthWrite:false}));
+blob.rotation.x=-Math.PI/2;blob.position.set(0,.02,2.6);scene.add(blob);
+
+// --- obstacles pool --------------------------------------------------------
+function cactus(){
+  const g=new THREE.Group(),m=mat(PAL.cactus),md=mat(PAL.cactusDark);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,1.5,6),m);trunk.position.y=.75;trunk.castShadow=true;g.add(trunk);
+  for(const s of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.7,5),m);
+    arm.position.set(s*.34,.72+Math.random()*.25,0);arm.rotation.z=-s*1.05;arm.castShadow=true;g.add(arm);
+    const up=new THREE.Mesh(new THREE.CylinderGeometry(.1,.11,.42,5),m);
+    up.position.set(s*.55,.98+Math.random()*.25,0);up.castShadow=true;g.add(up);
+  }
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.19,6,4),md);top.position.y=1.5;g.add(top);
+  return {g,h:1.5,w:.75,type:'cactus'};
+}
+function rock(){
+  const g=new THREE.Group();
+  for(let i=0;i<3;i++){
+    const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.55-Math.abs(i-1)*.12,0),mat(i===1?PAL.rockLight:PAL.rock));
+    m.position.set((i-1)*.42,.28+(i===1?.16:0),(i-1)*.12);
+    m.rotation.set(Math.random()*2,Math.random()*3,Math.random()*2);
+    m.scale.set(1,.65,.8);m.castShadow=true;g.add(m);
+  }
+  return {g,h:.9,w:1.65,type:'rock'};
+}
+function bird(){
+  const g=new THREE.Group(),m=mat(0x8c6a8f);
+  const b=new THREE.Mesh(new THREE.ConeGeometry(.2,.7,4),m);b.rotation.z=Math.PI/2;g.add(b);
+  const wl=new THREE.Group();
+  for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(.1,.06,.75),m);w.position.set(0,0,s*.4);wl.add(w)}
+  g.add(wl);g.userData.wings=wl;
+  return {g,h:.55,w:1.5,type:'bird'};
+}
+const obstacles=[];
+function spawnObstacle(z){
+  const r=Math.random(), o = r<.52?cactus():r<.84?rock():bird();
+  o.g.position.set((Math.random()-.5)*.7,0,z);
+  if(o.type==='bird') o.g.position.y=1.5+Math.random()*1.1;
+  o.g.rotation.y=(Math.random()-.5)*.5;
+  o.active=true;o.passed=false;
+  scene.add(o.g);obstacles.push(o);
+}
+function clearObstacles(){for(const o of obstacles)scene.remove(o.g);obstacles.length=0}
+
+// --- game state -------------------------------------------------------------
+let mode='ready'; // ready | playing | over
+let score=0, best=+(localStorage.getItem('canyondash_best')||0);
+let speed=9, dist=0, jumpV=0, jumpY=0, runT=0, spawnZ=-34, shake=0;
+const GRAV=26, JUMP=9.4;
+const $=id=>document.getElementById(id);
+$('best').textContent=String(best).padStart(5,'0');
+function pad(n){return String(Math.floor(n)).padStart(5,'0')}
+
+function reset(){
+  clearObstacles();
+  score=0;speed=9;dist=0;jumpV=0;jumpY=0;runT=0;spawnZ=-34;shake=0;
+  $('score').textContent='00000';$('status').textContent='RUNNING';
+  mode='playing';$('panel').classList.remove('show');
+}
+function jump(){
+  if(mode==='ready'||mode==='over'){reset();return}
+  if(jumpY<=.001){jumpV=JUMP;flash(.18)}
+}
+function flash(a){const f=$('flash');f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
+function gameOver(){
+  mode='over';$('status').textContent='GAME OVER';
+  if(score>best){best=score;localStorage.setItem('canyondash_best',best);$('best').textContent=pad(best)}
+  $('ptitle').textContent='Ouch!';$('pbig').textContent=pad(score);
+  $('ptext').innerHTML=`You cleared ${Math.floor(dist)} metres of canyon.<br>${score>=best&&score>0?'New personal best!':'Try to beat your best.'}`;
+  $('btn').textContent='RESTART';$('panel').classList.add('show');
+  shake=.35;flash(.35);
+}
+$('btn').addEventListener('click',e=>{e.stopPropagation();reset()});
+addEventListener('keydown',e=>{
+  if(['Space','ArrowUp','KeyW','Enter'].includes(e.code)){e.preventDefault();jump()}
+  if(e.code==='KeyR')reset();
+});
+addEventListener('pointerdown',e=>{if(!e.target.closest('#panel'))jump()});
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov = innerWidth<600?58:48;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+}
+addEventListener('resize',resize);resize();
+
+// --- loop -------------------------------------------------------------------
+const clock=new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const dt=Math.min(clock.getDelta(),.05);
+  const t=clock.elapsedTime;
+
+  if(mode==='playing'){
+    dist+=speed*dt;
+    score=Math.floor(dist*1.7);
+    speed=Math.min(9+dist*.012,27);
+    $('score').textContent=pad(score);
+    spawnZ+=speed*dt;
+    if(spawnZ>-14){
+      spawnObstacle(-38-Math.random()*10);
+      spawnZ=-14-(3.5+Math.random()*(12-Math.min(speed,22)*.35));
+    }
+    // jump physics
+    if(jumpV!==0||jumpY>0){
+      jumpV-=GRAV*dt;jumpY+=jumpV*dt;
+      if(jumpY<=0){jumpY=0;jumpV=0}
+    }
+    runT+=dt*(4.5+speed*.42);
+  } else runT+=dt*3.2;
+
+  // animate dino
+  const stride=mode==='playing'?1:.35;
+  const air=jumpY>0;
+  dino.group.position.y=jumpY;
+  dino.group.rotation.x=air?Math.min(jumpV*.014,.16):0;
+  dino.legs.forEach((l,i)=>{
+    const p=runT+i*Math.PI;
+    if(air){l.L.rotation.x=-.45+(i?-.15:.15);l.shin.rotation.x=.7}
+    else{l.L.rotation.x=Math.sin(p)*.62*stride;l.shin.rotation.x=Math.max(0,-Math.cos(p))*.55*stride}
+  });
+  dino.tail.rotation.y=Math.sin(runT*.8)*.13;
+  dino.tail.rotation.x=air?-.12:Math.sin(runT*1.6)*.05;
+  dino.arms.forEach((a,i)=>a.rotation.x=-.5+Math.sin(runT+i)*.12);
+  blob.scale.setScalar(1-jumpY*.18);blob.material.opacity=.28-jumpY*.045;
+
+  // move obstacles, scroll world
+  const move=mode==='playing'?speed*dt:0;
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o=obstacles[i];o.g.position.z+=move;
+    if(o.type==='bird'&&o.g.userData.wings)o.g.userData.wings.rotation.x=Math.sin(t*12+i)*.45;
+    if(o.g.position.z>12){scene.remove(o.g);obstacles.splice(i,1);continue}
+    if(mode==='playing'){
+      if(!o.passed&&o.g.position.z>dino.group.position.z){o.passed=true;score+=10;$('score').textContent=pad(score)}
+      // AABB collision in x/z + vertical overlap
+      const dz=Math.abs(o.g.position.z-dino.group.position.z);
+      const dx=Math.abs(o.g.position.x-dino.group.position.x);
+      const oLow=o.type==='bird'?o.g.position.y-.3:0;
+      const oHigh=oLow+o.h;
+      const dLow=jumpY+.95, dHigh=jumpY+2.65;
+      if(dz<(.45+o.w*.38)&&dx<(.42+o.w*.3)&&dLow<oHigh&&dHigh>oLow) gameOver();
+    }
+  }
+  for(const d of detailPool){
+    d.position.z+=move;
+    if(d.position.z>14)d.position.z-=100;
+  }
+  for(const c of clouds){c.position.x+=dt*.28;if(c.position.x>48)c.position.x=-48}
+  mesas.position.z+=move*.08;if(mesas.position.z>22)mesas.position.z-=22;
+
+  // camera gentle follow + shake
+  camera.position.set(CAM_BASE.x+(shake?Math.sin(t*90)*shake:0),CAM_BASE.y+jumpY*.12,CAM_BASE.z);
+  camera.lookAt(0,2.0+jumpY*.1,-6);
+  shake=Math.max(0,shake-dt*1.2);
+  sun.position.set(-9,16,9+move*.02);
+  renderer.render(scene,camera);
+}
+$('ptitle').textContent='Canyon Dash';$('btn').textContent='START RUN';$('panel').classList.add('show');
+tick();
+</script>
+</body>
+</html>

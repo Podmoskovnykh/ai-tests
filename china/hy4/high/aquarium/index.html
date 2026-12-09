@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Living Glass Aquarium</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#06121d}
+  body{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dceef4;-webkit-user-select:none;user-select:none;touch-action:none}
+  canvas{display:block;width:100%;height:100%}
+  #ui{position:fixed;left:18px;top:16px;z-index:5;pointer-events:none}
+  #ui h1{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.82;text-shadow:0 2px 8px #000}
+  #ui p{font-size:11px;opacity:.48;margin-top:4px;letter-spacing:.04em;text-shadow:0 1px 6px #000;max-width:280px;line-height:1.5}
+  #bar{position:fixed;right:18px;top:16px;z-index:6;display:flex;gap:8px}
+  button{font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#dceef4;background:rgba(10,28,40,.55);border:1px solid rgba(180,225,240,.24);border-radius:999px;padding:9px 15px;cursor:pointer;backdrop-filter:blur(10px);transition:.2s}
+  button:hover{background:rgba(30,80,100,.65);border-color:rgba(180,225,240,.5)}
+  button:active{transform:scale(.95)}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;background:#06121d;z-index:10;font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.7;transition:opacity .8s}
+  #loading.gone{opacity:0;pointer-events:none}
+  @media(max-width:600px){#ui{left:12px;top:12px}#ui p{display:none}#bar{right:12px;top:12px;gap:6px}button{padding:8px 11px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="ui"><h1>Living Glass Aquarium</h1><p>Drag to orbit · scroll to zoom · right-drag to pan</p></div>
+<div id="bar"><button id="pause">Pause</button><button id="reset">Reset view</button></div>
+<div id="loading">Filling the tank…</div>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =========================================================================
+   Living Glass Aquarium — one-file procedural Three.js experience
+   Stages 1–16 are implemented as named creation functions and update systems.
+   ========================================================================= */
+
+const V = THREE.Vector3, V2 = THREE.Vector2, V3 = THREE.Vector3;
+const PI = Math.PI, TAU = PI*2;
+const clamp = (v,a,b)=>v<a?a:v>b?b:v;
+const lerp = (a,b,t)=>a+(b-a)*t;
+const smooth = t=>t*t*(3-2*t);
+const rnd = (a=1,b=0)=>b+Math.random()*(a-b);
+// deterministic pseudo-random for repeatable composition
+let SEED=9137;
+function sr(){SEED=(SEED*16807)%2147483647;return SEED/2147483647}
+const srand=(a,b)=>a+sr()*(b-a);
+
+// Tank dimensions (Stage 1)
+const TW=8, TD=4, TH=5, WATER=4.55;
+const HX=TW/2, HZ=TD/2;
+
+/* ---- shared gentle spatial current (Stage 2) ---------------------------- */
+const FILTER_X=2.85, FILTER_Z=-1.25;
+const _cur=new V3();
+function currentAt(x,y,z,t,out=_cur){
+  const swirl=.055;
+  let cx=Math.sin(z*.72+t*.23)*swirl + Math.sin(y*1.1+t*.31)*.018;
+  let cy=Math.sin(x*.55-t*.19)*.012;
+  let cz=Math.cos(x*.62+t*.21)*swirl*.7;
+  // localized upward flow around the bubble plume
+  const d2=(x-FILTER_X)**2+(z-FILTER_Z)**2;
+  const plume=Math.exp(-d2*1.35)*clamp((y-.4)/3.6,0,1);
+  cy+=plume*.34; cx+=plume*Math.sin(t*1.4+y)*.035;
+  return out.set(cx,cy,cz);
+}
+
+/* ---- substrate height query (Stage 4) ----------------------------------- */
+function bedHeight(x,z){
+  const slope=.075*(z+HZ)/TD;          // rises toward the back
+  const bump=.028*Math.sin(x*1.6+z*.9)+.02*Math.cos(x*2.3-z*1.4);
+  return .115+slope+bump;
+}
+
+/* ---- procedural canvases ------------------------------------------------ */
+function canvasTex(w,h,draw,srgb=true){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');draw(g,w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+  t.anisotropy=4;return t;
+}
+function noise(ctx,w,h,amt=16,alpha=.08){
+  for(let i=0;i<w*h/90;i++){
+    const v=Math.floor(srand(0,255));
+    ctx.fillStyle=`rgba(${v},${v},${v},${alpha})`;
+    ctx.fillRect(sr()*w,sr()*h,sr()*amt,sr()*amt);
+  }
+}
+function stoneTex(){
+  return canvasTex(256,256,(g,w,h)=>{
+    g.fillStyle='#a9a493';g.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=22){
+      g.fillStyle=`rgba(${100+sr()*40|0},${98+sr()*36|0},${86+sr()*30|0},.32)`;
+      g.fillRect(0,y,w,2);
+      for(let x=(y/22%2)*38;x<w;x+=76){g.fillStyle='rgba(70,68,60,.16)';g.fillRect(x,y,1.5,22)}
+    }
+    g.fillStyle='rgba(66,92,66,.20)';g.fillRect(0,h-52,w,52);
+    noise(g,w,h,10,.09);
+    for(let i=0;i<20;i++){g.strokeStyle='rgba(60,58,52,.16)';g.beginPath();const x=sr()*w,y=sr()*h;g.moveTo(x,y);g.lineTo(x+srand(-18,18),y+srand(4,22));g.stroke()}
+  });
+}
+function spongeTex(){
+  return canvasTex(256,256,(g,w,h)=>{
+    g.fillStyle='#14171a';g.fillRect(0,0,w,h);
+    for(let i=0;i<2600;i++){
+      const r=srand(1,5);g.fillStyle=sr()<.5?'rgba(70,76,80,.55)':'rgba(2,4,6,.75)';
+      g.beginPath();g.arc(sr()*w,sr()*h,r,0,TAU);g.fill();
+    }
+  });
+}
+
+/* ---- caustic material injection (Stage 14) ------------------------------ */
+const causticUniforms={uTime:{value:0},uWater:{value:WATER}};
+const causticMats=[];
+function causticize(mat,intensity=.28){
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uTime=causticUniforms.uTime;
+    sh.uniforms.uWater=causticUniforms.uWater;
+    sh.uniforms.uCaus={value:intensity};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPosC;');
+    sh.vertexShader=sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWPosC=worldPosition.xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vWPosC; uniform float uTime; uniform float uWater; uniform float uCaus;
+      float causticField(vec2 p,float t){
+        float a=sin(p.x*2.05+t*.62+sin(p.y*1.55-t*.42));
+        float b=sin(p.y*2.35-t*.51+sin(p.x*1.72+t*.33));
+        float c=sin((p.x+p.y)*1.63+t*.44);
+        float d=sin((p.x-p.y)*1.9-t*.37);
+        return pow(max(0.0,(a+b+c+d)*.25),5.0);
+      }`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      float cmask=smoothstep(uWater+.05,uWater-1.2,vWPosC.y);
+      float cf=causticField(vWPosC.xz*1.35, uTime)*cmask;
+      reflectedLight.indirectDiffuse+=vec3(.38,.82,.92)*cf*uCaus;`);
+  };
+  mat.customProgramCacheKey=()=>'caustic'+intensity;
+  causticMats.push(mat);return mat;
+}
+const mat=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.85,metalness:0,...o});
+const caus=(color,o={},i)=>causticize(mat(color,o),i);
+
+/* ---- reusable geometry helpers ------------------------------------------ */
+function tube(points,r,segments=32,material=null){
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>p.isVector3?p:new V3(...p)));
+  const g=new THREE.TubeGeometry(curve,segments,r,6,false);
+  return material?new THREE.Mesh(g,material):g;
+}
+function ball(r,color,x,y,z,parent,o={}){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),typeof color==='number'?caus(color,o):color);
+  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function cyl(rt,rb,h,color,x,y,z,parent,seg=12,o={}){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),typeof color==='number'?caus(color,o):color);
+  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function box(w,h,d,color,x,y,z,parent,o={}){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof color==='number'?caus(color,o):color);
+  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function segment(mesh,a,b){
+  // orient a unit-height cylinder between two local-space points
+  const d=new V3().subVectors(b,a);const len=d.length();
+  mesh.position.copy(a).addScaledVector(d,.5);
+  mesh.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());
+  mesh.scale.set(1,len,1);
+  return len;
+}
+
+/* =========================================================================
+   Stage 1 — renderer, scene, camera, lights, composition
+   ========================================================================= */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.16;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+// deep navy-to-teal studio background
+const bgTex=canvasTex(16,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#071523');gr.addColorStop(.42,'#0a2634');gr.addColorStop(.78,'#0b3040');gr.addColorStop(1,'#07141e');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+});
+bgTex.mapping=THREE.EquirectangularReflectionMapping;
+scene.background=bgTex;
+scene.fog=new THREE.FogExp2(0x081c28,.0075);
+
+// procedural environment lighting texture (for glass & water reflections)
+const envTex=canvasTex(512,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#d9f3ff');gr.addColorStop(.3,'#7fb5c8');gr.addColorStop(.52,'#244c60');gr.addColorStop(.75,'#10222f');gr.addColorStop(1,'#050c13');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,250,225,.95)';g.beginPath();g.ellipse(150,42,58,22,0,0,TAU);g.fill();
+  g.fillStyle='rgba(180,235,255,.35)';g.beginPath();g.ellipse(380,88,90,16,0,0,TAU);g.fill();
+  for(let i=0;i<8;i++){g.fillStyle='rgba(255,255,255,.06)';g.fillRect(sr()*w,40+sr()*80,srand(30,120),3)}
+});
+envTex.mapping=THREE.EquirectangularReflectionMapping;
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromEquirectangular(envTex).texture;
+
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);
+const HOME=new V3(8.4,6.5,11.4), TARGET=new V3(0,2.25,0);
+camera.position.copy(HOME);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping=true;controls.dampingFactor=.06;
+controls.minDistance=7.2;controls.maxDistance=24;
+controls.minPolarAngle=.22;controls.maxPolarAngle=1.62;
+controls.enablePan=true;controls.panSpeed=.55;controls.rotateSpeed=.65;controls.zoomSpeed=.8;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+const _tmin=new V3(-1.4,1.4,-1.0),_tmax=new V3(1.4,3.3,1.0);
+controls.addEventListener('change',()=>{
+  controls.target.clamp(_tmin,_tmax);
+  const p=camera.position;
+  const d=p.clone().sub(controls.target);
+  if(d.length()<controls.minDistance)p.copy(controls.target).add(d.setLength(controls.minDistance));
+  p.y=Math.max(p.y,1.35);
+  if(Math.abs(p.x)<HX+.55&&Math.abs(p.z)<HZ+.55&&p.y<TH+.55){
+    const out=new V3(p.x-controls.target.x,0,p.z-controls.target.z).normalize();
+    p.x=controls.target.x+out.x*(HX+1.05);p.z=controls.target.z+out.z*(HZ+1.05);
+  }
+});
+controls.update();
+
+// lighting (Stage 14 key + cool fill)
+const hemi=new THREE.HemisphereLight(0xbfe9ff,0x1c372f,1.15);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff3dd,2.25);
+key.position.set(-3.4,11,4.2);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-7;key.shadow.camera.right=7;
+key.shadow.camera.top=7;key.shadow.camera.bottom=-7;
+key.shadow.camera.near=1;key.shadow.camera.far=26;
+key.shadow.bias=-.0008;key.shadow.normalBias=.025;
+scene.add(key);
+const fill=new THREE.DirectionalLight(0x78b9e8,.65);fill.position.set(5,6,-6);scene.add(fill);
+const lamp=new THREE.PointLight(0xcfe9ff,14,16,2);lamp.position.set(0,7.2,0);scene.add(lamp);
+// visible aquarium light hood above the water
+const hood=new THREE.Group();scene.add(hood);
+const hoodMat=new THREE.MeshStandardMaterial({color:0x18232c,roughness:.5,metalness:.35});
+const hb=new THREE.Mesh(new THREE.BoxGeometry(TW+.45,.18,TD+.45),hoodMat);hb.position.y=6.02;hood.add(hb);
+const strip=new THREE.Mesh(new THREE.BoxGeometry(TW-.5,.035,TD-.7),new THREE.MeshBasicMaterial({color:0xfff1d2}));
+strip.position.y=5.91;hood.add(strip);
+for(const sx of [-1,1])for(const sz of [-1,1]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.95,8),hoodMat);
+  post.position.set(sx*(HX+.1),5.53,sz*(HZ+.1));hood.add(post);
+}
+
+/* =========================================================================
+   Stage 1 (cont.) — glass panels, frame, pedestal
+   Stage 2 — water surface, refraction target, reflections, ripples
+   ========================================================================= */
+const glassGeoCache={};
+function glassPanel(w,h,d){
+  const k=w+'|'+h+'|'+d;if(!glassGeoCache[k])glassGeoCache[k]=new THREE.BoxGeometry(w,h,d);
+  const m=new THREE.MeshPhysicalMaterial({
+    color:0xcfeaf2, metalness:0, roughness:.045, ior:1.5,
+    transmission:.97, thickness:.09, attenuationColor:new THREE.Color(0xbfe6ec),
+    attenuationDistance:8, envMapIntensity:1.25, clearcoat:.85, clearcoatRoughness:.06,
+    transparent:true, opacity:1, side:THREE.DoubleSide, depthWrite:false
+  });
+  const mesh=new THREE.Mesh(glassGeoCache[k],m);
+  mesh.renderOrder=6;return mesh;
+}
+const tank=new THREE.Group();tank.name='GlassAquarium';scene.add(tank);
+const t=.075; // believable wall thickness
+const panels=[
+  [TW,TH,t, 0,TH/2,-HZ],       // back
+  [TW,TH,t, 0,TH/2, HZ],       // front
+  [t,TH,TD, -HX,TH/2,0],       // left
+  [t,TH,TD,  HX,TH/2,0],       // right
+  [TW+.1,t,TD+.1, 0,-t/2,0]    // bottom
+];
+for(const [w,h,d,x,y,z] of panels){
+  const p=glassPanel(w,h,d);p.position.set(x,y,z);tank.add(p);
+}
+// edge tint seams, clean highlights
+const seamMat=new THREE.MeshStandardMaterial({color:0x9fd8e2,roughness:.15,metalness:.15,transparent:true,opacity:.5});
+function edge(a,b,r=.012){const g=new THREE.CylinderGeometry(r,r,new V3(...a).distanceTo(new V3(...b)),6);const m=new THREE.Mesh(g,seamMat);segment(m,new V3(...a),new V3(...b));tank.add(m)}
+for(const sx of [-1,1])for(const sz of [-1,1]){
+  edge([sx*HX,0,sz*HZ],[sx*HX,TH,sz*HZ],.014);
+}
+for(const sy of [0,TH])for(const sz of [-1,1])edge([-HX,sy,sz*HZ],[HX,sy,sz*HZ],.01);
+for(const sy of [0,TH])for(const sx of [-1,1])edge([sx*HX,sy,-HZ],[sx*HX,sy,HZ],.01);
+
+// matte-black bottom frame + narrow upper rim
+const frameMat=new THREE.MeshStandardMaterial({color:0x11181d,roughness:.72,metalness:.18});
+function frameBar(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),frameMat);m.position.set(x,y,z);m.castShadow=true;tank.add(m)}
+for(const sz of [-1,1]){frameBar(TW+.24,.16,.13,0,-.04,sz*(HZ+.02));frameBar(TW+.14,.055,.07,0,TH-.03,sz*(HZ+.01))}
+for(const sx of [-1,1]){frameBar(.13,.16,TD+.24,sx*(HX+.02),-.04,0);frameBar(.07,.055,TD+.14,sx*(HX+.01),TH-.03,0)}
+// pedestal with soft contact shadow
+const pedestal=new THREE.Group();scene.add(pedestal);
+const pm=new THREE.MeshStandardMaterial({color:0x10161b,roughness:.82,metalness:.12});
+const pb=new THREE.Mesh(new THREE.BoxGeometry(TW+.6,.42,TD+.6),pm);pb.position.y=-.29;pb.castShadow=true;pedestal.add(pb);
+const pb2=new THREE.Mesh(new THREE.BoxGeometry(TW+.35,.09,TD+.35),new THREE.MeshStandardMaterial({color:0x1a242b,roughness:.6,metalness:.3}));
+pb2.position.y=-.075;pedestal.add(pb2);
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(15,11),new THREE.MeshBasicMaterial({map:canvasTex(128,128,(g,w,h)=>{
+  const gr=g.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);
+  gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.55,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+}),transparent:true,depthWrite:false}));
+contact.rotation.x=-PI/2;contact.position.y=-.505;pedestal.add(contact);
+
+/* ---- wave state: shared by water, caustics, plants, bubbles ------------- */
+const WAVES=[
+  {a:.032,kx:1.15,kz:.55,w:.85,ph:0.0},
+  {a:.022,kx:-.72,kz:1.45,w:1.13,ph:1.7},
+  {a:.014,kx:1.95,kz:-1.05,w:1.55,ph:3.1},
+  {a:.009,kx:2.6,kz:2.1,w:2.05,ph:5.0}
+];
+// expanding fading ripple rings, driven by bubble arrivals (Stage 3)
+const RIPPLES=new Array(14).fill(0).map(()=>({x:0,z:0,t:-99,amp:0}));
+let rippleIdx=0;
+function addRipple(x,z,amp=.018){const r=RIPPLES[rippleIdx++%RIPPLES.length];r.x=x;r.z=z;r.t=simTime;r.amp=amp}
+function waveHeight(x,z,t){
+  let y=0;
+  for(const w of WAVES)y+=w.a*Math.sin(w.kx*x+w.kz*z-w.w*t+w.ph);
+  for(const r of RIPPLES){
+    const age=t-r.t;if(age<0||age>2.6)continue;
+    const d=Math.hypot(x-r.x,z-r.z);
+    const ring=Math.exp(-((d-age*.62)**2)*7)*Math.exp(-age*1.5);
+    y+=r.amp*ring*Math.sin((d-age*.62)*16);
+  }
+  return y;
+}
+function waveNormal(x,z,t,out){
+  const e=.045;
+  const dx=(waveHeight(x+e,z,t)-waveHeight(x-e,z,t))/(2*e);
+  const dz=(waveHeight(x,z+e,t)-waveHeight(x,z-e,t))/(2*e);
+  return out.set(-dx,1,-dz).normalize();
+}
+let simTime=0;
+const _wn=new V3(),_tmpV=new V3();
+
+/* ---- refraction render target & water shader (Stage 2) ------------------ */
+const refractTarget=new THREE.WebGLRenderTarget(1,1,{
+  minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
+  type:THREE.HalfFloatType,depthBuffer:true
+});
+const refractUniforms={
+  uScene:{value:refractTarget.texture},
+  uDepth:{value:refractTarget.depthTexture},
+  uTime:{value:0},uWater:{value:WATER},
+  uResolution:{value:new V2(1,1)},
+  uCamNear:{value:camera.near},uCamFar:{value:camera.far},
+  uRipples:{value:null},
+  uEnv:{value:scene.environment},
+  uLightDir:{value:new V3(-3.4,11,4.2).normalize()}
+};
+const ripUniform=RIPPLES.map(()=>new THREE.Vector4());
+refractUniforms.uRipples.value=ripUniform;
+
+const waterUniforms={
+  uScene:refractUniforms.uScene,uDepth:refractUniforms.uDepth,
+  uTime:refractUniforms.uTime,uResolution:refractUniforms.uResolution,
+  uCamNear:refractUniforms.uCamNear,uCamFar:refractUniforms.uCamFar,
+  uRipples:refractUniforms.uRipples,uEnv:refractUniforms.uEnv,
+  uLightDir:refractUniforms.uLightDir
+};
+const WATER_COMMON=`
+  uniform sampler2D uScene; uniform sampler2D uDepth; uniform float uTime;
+  uniform vec2 uResolution; uniform float uCamNear; uniform float uCamFar;
+  uniform vec4 uRipples[14]; uniform sampler2D uEnv; uniform vec3 uLightDir;
+  float viewZ(float d){ float z=d*2.0-1.0; return (2.0*uCamNear*uCamFar)/(uCamFar+uCamNear-z*(uCamFar-uCamNear)); }
+  float waveH(vec2 p){
+    float y=0.0;
+    y+=0.032*sin(p.x*1.15+p.y*0.55-uTime*0.85);
+    y+=0.022*sin(-p.x*0.72+p.y*1.45-uTime*1.13+1.7);
+    y+=0.014*sin(p.x*1.95-p.y*1.05-uTime*1.55+3.1);
+    y+=0.009*sin(p.x*2.6+p.y*2.1-uTime*2.05+5.0);
+    for(int i=0;i<14;i++){
+      vec4 r=uRipples[i]; float age=uTime-r.z;
+      if(age<0.0||age>2.6)continue;
+      float d=distance(p,r.xy);
+      float ring=exp(-pow(d-age*0.62,2.0)*7.0)*exp(-age*1.5);
+      y+=r.w*ring*sin((d-age*0.62)*16.0);
+    }
+    return y;
+  }
+  vec3 waveN(vec2 p){ float e=0.045;
+    float dx=(waveH(p+vec2(e,0.0))-waveH(p-vec2(e,0.0)))/(2.0*e);
+    float dz=(waveH(p+vec2(0.0,e))-waveH(p-vec2(0.0,e)))/(2.0*e);
+    return normalize(vec3(-dx,1.0,-dz));
+  }
+  vec3 envSample(vec3 d){
+    vec2 uv=vec2(atan(d.z,d.x)/6.2831853+0.5, acos(clamp(d.y,-1.0,1.0))/3.14159265);
+    return texture2D(uEnv,uv).rgb;
+  }
+`;
+function waterMaterial(vertExtra='',fragExtra=''){
+  return new THREE.ShaderMaterial({
+    uniforms:Object.assign({},waterUniforms,{uProjInverse:{value:new THREE.Matrix4()},uViewInverse:{value:new THREE.Matrix4()},uCameraPos:{value:new V3()}}),
+    vertexShader:`
+      varying vec3 vWorld; varying vec3 vNormalW; varying vec2 vXZ;
+      ${WATER_COMMON}
+      void main(){
+        vec3 p=position;
+        ${vertExtra}
+        p.y+=waveH(p.xz);
+        vXZ=p.xz;
+        vNormalW=waveN(p.xz);
+        vec4 wp=modelMatrix*vec4(p,1.0);
+        vWorld=wp.xyz;
+        gl_Position=projectionMatrix*viewMatrix*wp;
+      }`,
+    fragmentShader:`
+      varying vec3 vWorld; varying vec3 vNormalW; varying vec2 vXZ;
+      uniform vec3 uCameraPos;
+      ${WATER_COMMON}
+      void main(){
+        vec3 N=normalize(vNormalW);
+        vec3 V=normalize(uCameraPos-vWorld);
+        if(dot(N,V)<0.0)N=-N;
+        // Fresnel: reflective at grazing angles, clear from above (IOR 1.333)
+        float f0=pow((1.0-1.333)/(1.0+1.333),2.0);
+        float fres=f0+(1.0-f0)*pow(1.0-max(dot(N,V),0.0),5.0);
+        // refracted ray -> screen-space distortion of submerged scene color
+        vec3 R=refract(-V,N,1.0/1.333);
+        vec2 uv=gl_FragCoord.xy/uResolution;
+        vec2 offset=N.xz*0.055+R.xz*0.012;
+        // depth-aware clamp: don't sample a closer (dry) object
+        float sceneZ=viewZ(texture2D(uDepth,uv).x);
+        vec2 duv=clamp(uv+offset,vec2(0.002),vec2(0.998));
+        float sampleZ=viewZ(texture2D(uDepth,duv).x);
+        if(sampleZ<sceneZ-0.55)duv=uv;   // depth discontinuity guard
+        vec3 refr=texture2D(uScene,duv).rgb;
+        // depth-dependent cool absorption along the view path through water
+        float path=clamp((4.55-vWorld.y)*0.0+length(uCameraPos-vWorld)*0.09,0.0,1.4);
+        vec3 absorb=vec3(0.66,0.92,0.98);
+        refr*=mix(vec3(1.0),absorb,clamp(path*0.42,0.0,0.55));
+        refr+=vec3(0.012,0.055,0.07)*clamp(path,0.0,1.0);
+        vec3 refl=envSample(reflect(-V,N));
+        vec3 H=normalize(V+uLightDir);
+        float spec=pow(max(dot(N,H),0.0),140.0);
+        refl+=vec3(1.0,0.97,0.86)*spec*1.1;
+        vec3 col=mix(refr,refl,clamp(fres*1.55,0.0,0.92));
+        col+=vec3(1.0,0.98,0.9)*spec*0.5;
+        ${fragExtra}
+        gl_FragColor=vec4(col,1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side:THREE.FrontSide
+  });
+}
+// Water surface: subdivided, contained inside the tank
+const surfGeo=new THREE.PlaneGeometry(TW-.16,TD-.16,96,48);
+surfGeo.rotateX(-PI/2);
+const waterMat=waterMaterial('','');
+const waterSurf=new THREE.Mesh(surfGeo,waterMat);
+waterSurf.position.y=WATER;waterSurf.renderOrder=8;waterSurf.name='WaterSurface';scene.add(waterSurf);
+// Water body: the glass panes themselves use MeshPhysicalMaterial transmission
+// (IOR 1.5), while the surface above uses the dedicated IOR-1.333 shader, so
+// nested glass and water are handled by separate passes rather than stacked
+// transparent boxes.
+// dedicated thin waterline + meniscus-like edge along the glass
+const lineMat=new THREE.MeshBasicMaterial({color:0xa9e8f0,transparent:true,opacity:.42});
+const meniscus=new THREE.Group();scene.add(meniscus);
+for(const [w,d,x,z] of [[TW-.14,.03,0,HZ-.085],[TW-.14,.03,0,-HZ+.085],[.03,TD-.14,HX-.085,0],[.03,TD-.14,-HX+.085,0]]){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.014,d),lineMat);m.position.set(x,WATER,z);meniscus.add(m);
+}
+const meniscus2=new THREE.Mesh(new THREE.BoxGeometry(TW-.15,.012,TD-.15),new THREE.MeshBasicMaterial({color:0x6fd0dc,transparent:true,opacity:.07,depthWrite:false}));
+meniscus2.position.y=WATER-.012;scene.add(meniscus2);
+
+/* ---- refraction pass (Stage 2 / 16) ------------------------------------- */
+function updateRefraction(){
+  // hide water & glass to avoid recursive feedback
+  const hidden=[waterSurf,meniscus,meniscus2,...tank.children];
+  const vis=hidden.map(o=>o.visible);hidden.forEach(o=>o.visible=false);
+  renderer.setRenderTarget(refractTarget);
+  renderer.clear();
+  renderer.render(scene,camera);
+  renderer.setRenderTarget(null);
+  hidden.forEach((o,i)=>o.visible=vis[i]);
+  // ripple uniform data (x,z,birth,amplitude)
+  for(let i=0;i<RIPPLES.length;i++){
+    const r=RIPPLES[i];ripUniform[i].set(r.x,r.z,r.t,r.amp);
+  }
+  waterMat.uniforms.uCameraPos.value.copy(camera.position);
+  waterMat.uniforms.uProjInverse.value.copy(camera.projectionMatrixInverse);
+  waterMat.uniforms.uViewInverse.value.copy(camera.matrixWorld);
+  causticUniforms.uTime.value=simTime;
+  refractUniforms.uTime.value=simTime;
+}
+
+
+/* =========================================================================
+   Stage 3 — black sponge filter + pooled bubble plume
+   ========================================================================= */
+const OUTLET=new V3(FILTER_X,1.48,FILTER_Z);
+function makeFilter(){
+  const g=new THREE.Group();g.name='InternalSpongeFilter';g.position.set(FILTER_X,0,FILTER_Z);scene.add(g);
+  const dark=mat(0x12161a,{roughness:.95});
+  const sponge=caus(0x1b2024,{roughness:1,map:spongeTex()},.1);
+  // weighted base
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.46,.5,.14,20),dark);
+  base.position.y=.14;base.castShadow=true;g.add(base);
+  const weight=new THREE.Mesh(new THREE.TorusGeometry(.38,.055,8,20),dark);
+  weight.rotation.x=PI/2;weight.position.y=.2;g.add(weight);
+  // rounded rectangular sponge body with grooves & porous surface
+  const sb=new THREE.Mesh(new THREE.CylinderGeometry(.36,.38,.86,20,4),sponge);
+  sb.position.y=.67;sb.castShadow=true;g.add(sb);
+  for(let i=0;i<4;i++){
+    const gr=new THREE.Mesh(new THREE.TorusGeometry(.375,.018,6,24),dark);
+    gr.rotation.x=PI/2;gr.position.y=.35+i*.2;g.add(gr);
+  }
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.09,20),dark);cap.position.y=1.14;g.add(cap);
+  // vertical airlift tube, outlet and elbow
+  const lift=cyl(.075,.075,1.5,dark,0,.79,-.33,g,12);
+  const elbow=new THREE.Mesh(new THREE.TorusGeometry(.14,.075,8,14,PI/2),dark);
+  elbow.position.set(0,1.5,-.19);elbow.rotation.set(0,PI/2,PI);g.add(elbow);
+  const outlet=cyl(.085,.095,.26,dark,0,1.51,-.05,g,12);
+  outlet.rotation.x=PI/2;
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.088,.018,6,14),mat(0x394349,{roughness:.6}));
+  lip.position.set(0,1.51,.085);g.add(lip);
+  // airline hose over the rear rim
+  const hose=tube([
+    new V3(-.08,1.5,-.36),new V3(-.22,1.9,-.55),new V3(-.3,3.1,-1.25),
+    new V3(-.15,4.7,-1.85),new V3(0,5.15,-2.15),new V3(.2,5.25,-2.6)
+  ],.028,40,new THREE.MeshStandardMaterial({color:0x2e3c42,roughness:.45,transparent:true,opacity:.9}));
+  g.add(hose);
+  // suction cups
+  for(const sx of [-1,1]){
+    const cup=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.05,12),dark);
+    cup.rotation.z=PI/2;cup.position.set(sx*.44,.36,-.18);g.add(cup);
+  }
+  return g;
+}
+const filter=makeFilter();
+
+// bubble pool — clear forms with bright curved highlights, no per-frame allocation
+const BUB_MAX=170;
+const bubbleGeo=new THREE.SphereGeometry(1,10,8);
+const bubbleMat=new THREE.MeshPhysicalMaterial({
+  color:0xeafcff,roughness:.04,metalness:0,transmission:.88,thickness:.035,
+  ior:1.12,transparent:true,opacity:.72,envMapIntensity:2.2,
+  clearcoat:1,clearcoatRoughness:.02,depthWrite:false,side:THREE.DoubleSide
+});
+const bubbles=new THREE.InstancedMesh(bubbleGeo,bubbleMat,BUB_MAX);
+bubbles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+bubbles.frustumCulled=false;bubbles.renderOrder=5;scene.add(bubbles);
+const bubbleHi=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}),BUB_MAX);
+bubbleHi.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+bubbleHi.frustumCulled=false;bubbleHi.renderOrder=5;scene.add(bubbleHi);
+const BUB=new Array(BUB_MAX).fill(0).map(()=>({active:false,x:0,y:0,z:0,r:.03,vy:.6,ph:0,wob:.2,life:0}));
+const _dummy=new THREE.Object3D();
+let emitAcc=0;
+function emitBubble(){
+  const b=BUB.find(b=>!b.active);if(!b)return;
+  b.active=true;b.x=OUTLET.x+srand(-.045,.045);b.y=1.55;b.z=OUTLET.z+.1+srand(-.04,.04);
+  b.r=sr()<.13?srand(.055,.085):srand(.018,.046);
+  b.vy=srand(.62,1.05)*(1+b.r*1.2);
+  b.ph=sr()*TAU;b.wob=srand(.1,.35);b.life=0;
+}
+function updateBubbles(dt,t){
+  emitAcc+=dt*15;
+  while(emitAcc>=1){emitBubble();emitAcc-=1}
+  const surfaceY=WATER+waveHeight(OUTLET.x,OUTLET.z,t)-.02;
+  for(let i=0;i<BUB_MAX;i++){
+    const b=BUB[i];
+    if(b.active){
+      b.life+=dt;
+      currentAt(b.x,b.y,b.z,t,_tmpV);
+      const plume=Math.exp(-((b.x-FILTER_X)**2+(b.z-FILTER_Z)**2)*3);
+      b.y+=b.vy*dt + _tmpV.y*dt*.55;
+      b.x+=(Math.sin(t*2.1+b.ph)*b.wob*.12+_tmpV.x*.55+plume*.012)*dt;
+      b.z+=(Math.cos(t*1.7+b.ph)*b.wob*.09+_tmpV.z*.55)*dt;
+      if(b.y>=surfaceY-.03){
+        b.active=false;addRipple(b.x,b.z,.008+b.r*.22);
+      }
+    }
+    _dummy.position.set(b.active?b.x:0,b.active?b.y:-50,b.active?b.z:0);
+    _dummy.scale.setScalar(b.active?b.r:.0001);
+    _dummy.updateMatrix();bubbles.setMatrixAt(i,_dummy.matrix);
+    // small offset highlight cap -> curved bright specular
+    _dummy.position.set(b.active?b.x+b.r*.32:-50,b.active?b.y+b.r*.42:-50,b.active?b.z+b.r*.18:-50);
+    _dummy.scale.set(b.active?b.r*.26:.0001,b.active?b.r*.16:.0001,b.active?b.r*.26:.0001);
+    _dummy.updateMatrix();bubbleHi.setMatrixAt(i,_dummy.matrix);
+  }
+  bubbles.instanceMatrix.needsUpdate=true;bubbleHi.instanceMatrix.needsUpdate=true;
+}
+
+/* =========================================================================
+   Stage 4 — dense pebble bed (instanced, several irregular shapes)
+   ========================================================================= */
+function makePebbleGeo(seed){
+  const g=new THREE.IcosahedronGeometry(1,1);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const n=1+.13*Math.sin(x*7+seed)*Math.cos(z*6-seed)+.07*Math.sin(y*11+seed*3);
+    p.setXYZ(i,x*n,y*n*.82,z*n);
+  }
+  g.computeVertexNormals();return g;
+}
+const PEBBLE_COLORS=[0xd8c9a8,0xb6aa92,0x6f7474,0x3b4143,0x9b7d62,0xe4dbc4,0x8d8a7b,0x5c625f];
+function makePebbleBed(){
+  const group=new THREE.Group();group.name='PebbleBed';scene.add(group);
+  // continuous shallow substrate layer
+  const sub=new THREE.Mesh(new THREE.PlaneGeometry(TW-.18,TD-.18,24,12),caus(0x9a8f79,{roughness:1},.3));
+  sub.rotation.x=-PI/2;
+  const sp=sub.geometry.attributes.position;
+  for(let i=0;i<sp.count;i++){
+    const x=sp.getX(i),y=sp.getY(i); // plane local: y maps to -z after rotation
+    sp.setZ(i,bedHeight(x,-y)-.03);
+  }
+  sub.geometry.computeVertexNormals();sub.receiveShadow=true;group.add(sub);
+  const shapes=[0,1,2,3,4].map(i=>makePebbleGeo(i*2.3));
+  const stoneMats=PEBBLE_COLORS.map(c=>caus(c,{roughness:.97,flatShading:true},.34));
+  const counts=[130,110,105,100,90];
+  let total=counts.reduce((a,b)=>a+b,0);
+  const inst=shapes.map((geo,si)=>{
+    const im=new THREE.InstancedMesh(geo,stoneMats[si%stoneMats.length],counts[si]);
+    im.castShadow=true;im.receiveShadow=true;group.add(im);return im;
+  });
+  const idx=new Array(shapes.length).fill(0);
+  const d=new THREE.Object3D();
+  for(let n=0;n<total;n++){
+    const si=n%shapes.length,x=srand(-HX+.12,HX-.12),z=srand(-HZ+.12,HZ-.12);
+    const s=sr()<.045?srand(.16,.26):srand(.055,.135);
+    d.position.set(x,bedHeight(x,z)+s*.30,z);
+    d.rotation.set(sr()*TAU,sr()*TAU,sr()*TAU);
+    d.scale.set(s*srand(.85,1.35),s*srand(.45,.85),s*srand(.8,1.3));
+    d.updateMatrix();inst[si].setMatrixAt(idx[si]++,d.matrix);
+  }
+  // a few larger accent stones, clear of creature routes
+  const accents=[[-2.7,-1.35,.24],[3.35,.9,.2],[-.5,-1.62,.19],[2.1,1.55,.16]];
+  for(const [x,z,s] of accents){
+    const m=new THREE.Mesh(shapes[2],stoneMats[3]);
+    m.position.set(x,bedHeight(x,z)+s*.3,z);
+    m.scale.set(s*1.3,s*.8,s);m.rotation.set(sr(),sr()*TAU,sr());
+    m.castShadow=true;group.add(m);
+  }
+  return group;
+}
+const pebbleBed=makePebbleBed();
+// simplified collision volumes for fish / crab / snail
+const OBSTACLES=[
+  // castle solids
+  {x:-.35,z:-1.15,r:.95},{x:-1.35,z:-1.2,r:.42},{x:.65,z:-1.2,r:.42},
+  // filter
+  {x:FILTER_X,z:FILTER_Z,r:.55},
+  // larger stones & plant bases
+  {x:-2.7,z:-1.35,r:.34},{x:3.35,z:.9,r:.3},{x:-.5,z:-1.62,r:.28},
+  {x:-3.25,z:-1.45,r:.3},{x:2.75,z:1.45,r:.3},{x:-1.95,z:1.05,r:.3},{x:1.25,z:-1.5,r:.3}
+];
+
+
+/* =========================================================================
+   Stage 5 — miniature weathered castle ornament (real arched doorway)
+   ========================================================================= */
+function makeCastle(){
+  const g=new THREE.Group();g.name='MiniatureCastle';g.position.set(-.35,0,-1.15);scene.add(g);
+  const stone=caus(0x9d9889,{roughness:.95,flatShading:true},.3);
+  const stoneDark=caus(0x7a756a,{roughness:1,flatShading:true},.24);
+  const stain=caus(0x76866b,{roughness:1},.2);
+  const baseY=bedHeight(-.35,-1.15)-.04;
+  // buried foundation
+  const f=new THREE.Mesh(new THREE.BoxGeometry(2.5,.22,1.15),stoneDark);
+  f.position.set(0,baseY+.06,0);f.castShadow=true;g.add(f);
+  // stone courses helper
+  function wall(w,h,d,x,y,z,mat0=stone){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat0);
+    m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);
+    for(let k=1;k<Math.floor(h/.19);k++){
+      const seam=new THREE.Mesh(new THREE.BoxGeometry(w+.006,.008,d+.006),stoneDark);
+      seam.position.set(x,y-h/2+k*.19,z);g.add(seam);
+    }
+    return m;
+  }
+  function crenellate(w,d,cx,cy,cz){
+    const step=.19;
+    for(let x=-w/2;x<w/2-step/2;x+=step*2){
+      for(const zz of [-d/2,d/2]){
+        const m=new THREE.Mesh(new THREE.BoxGeometry(step*.95,.17,.085),stone);
+        m.position.set(cx+x+step/2,cy,cz+zz);m.castShadow=true;g.add(m);
+      }
+    }
+  }
+  // central wall with a REAL arched opening built from geometry
+  const wallY=baseY+.12;
+  const doorW=.52,doorH=.72;
+  // left & right jambs
+  wall(.66,1.22,.30,-doorW/2-.33,wallY+.61,0);
+  wall(.66,1.22,.30, doorW/2+.33,wallY+.61,0);
+  // lintel and arch voussoirs above the opening
+  wall(1.98,.30,.30,0,wallY+1.22-.15,0);
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(doorW/2,.075,6,14,PI),stoneDark);
+  arch.position.set(0,wallY+doorH,0);g.add(arch);
+  for(let i=0;i<7;i++){
+    const a=PI/7*(i+.5);
+    const k=new THREE.Mesh(new THREE.BoxGeometry(.11,.09,.31),stone);
+    k.position.set(Math.cos(a)*doorW/2,wallY+doorH+Math.sin(a)*doorW/2,0);
+    k.rotation.z=a-PI/2;k.castShadow=true;g.add(k);
+  }
+  // interior passage: dark floor & side walls so depth is visible through the opening
+  const passage=new THREE.Mesh(new THREE.BoxGeometry(doorW,.03,.9),stoneDark);
+  passage.position.set(0,wallY+.02,-.12);g.add(passage);
+  for(const sx of [-1,1]){
+    const inner=new THREE.Mesh(new THREE.BoxGeometry(.045,doorH,.85),stoneDark);
+    inner.position.set(sx*doorW/2,wallY+doorH/2,-.12);g.add(inner);
+  }
+  const innerBack=new THREE.Mesh(new THREE.BoxGeometry(doorW,.62,.04),caus(0x4b4a43,{roughness:1},.1));
+  innerBack.position.set(0,wallY+.32,-.56);g.add(innerBack);
+  crenellate(1.98,.30,0,wallY+1.3,0);
+  // towers with different heights
+  const towers=[[-1.18,-.12,1.72,.42],[1.18,-.12,1.45,.38],[-.72,.48,1.05,.3]];
+  for(const [x,z,h,r] of towers){
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.94,h,9),stone);
+    t.position.set(x,wallY+h/2,z);t.castShadow=true;g.add(t);
+    for(let k=1;k<Math.floor(h/.2);k++){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(r*.99,.008,4,12),stoneDark);
+      ring.rotation.x=PI/2;ring.position.set(x,wallY+k*.2,z);g.add(ring);
+    }
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*1.12,r*1.12,.07,9),stoneDark);
+    cap.position.set(x,wallY+h,z);g.add(cap);
+    crenellate(r*1.5,r*1.5,x,wallY+h+.12,z);
+    // conical roof on tallest tower
+    if(h>1.6){
+      const roof=new THREE.Mesh(new THREE.ConeGeometry(r*.95,.62,9),caus(0x6d6a63,{roughness:1,flatShading:true},.2));
+      roof.position.set(x,wallY+h+.42,z);roof.castShadow=true;g.add(roof);
+    }
+    // recessed window
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,.03),caus(0x333a38,{roughness:1},.05));
+    win.position.set(x,wallY+h*.62,z+r*.97);g.add(win);
+    const archW=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,4,8,PI),stoneDark);
+    archW.position.set(x,wallY+h*.62+.09,z+r*.99);g.add(archW);
+  }
+  // connecting walls to towers
+  wall(.75,.9,.26,-.83,wallY+.45,-.08,stoneDark);
+  wall(.75,.9,.26, .83,wallY+.45,-.08,stoneDark);
+  // greenish staining near the base and chips/cracks
+  for(let i=0;i<12;i++){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(srand(.05,.14),6,4),stain);
+    s.position.set(srand(-1.3,1.3),baseY+srand(.04,.22),srand(-.35,.35));s.scale.y=.4;g.add(s);
+  }
+  for(let i=0;i<7;i++){
+    const crack=new THREE.Mesh(new THREE.BoxGeometry(.012,srand(.1,.28),.008),stoneDark);
+    crack.position.set(srand(-1.1,1.1),wallY+srand(.35,1.1),.153);
+    crack.rotation.z=srand(-.5,.5);g.add(crack);
+  }
+  // contact shadow
+  const cs=new THREE.Mesh(new THREE.CircleGeometry(1.55,24),new THREE.MeshBasicMaterial({color:0x16251f,transparent:true,opacity:.3,depthWrite:false}));
+  cs.rotation.x=-PI/2;cs.position.y=baseY+.01;g.add(cs);
+  return g;
+}
+const castle=makeCastle();
+
+/* =========================================================================
+   Stage 6 — four individually constructed rooted plants
+   ========================================================================= */
+// curved subdivided leaf/ribbon mesh, deformable per vertex in local space
+function ribbon(length,width,segs=14,color,opts={}){
+  const g=new THREE.BufferGeometry();
+  const pos=[],uv=[],idx=[];
+  for(let i=0;i<=segs;i++){
+    const t=i/segs;
+    const w=width*(opts.taper?Math.sin(PI*clamp(t*1.02,.02,1))**.6:1)*(opts.baseWide?.6+.4*Math.sin(PI*t):1);
+    for(const s of [-1,1]){
+      // central crease: raise the middle slightly
+      pos.push(s*w*.5,0,t*length);uv.push(s*.5+.5,t);
+      if(s===1){pos.push(0,opts.crease||.008,t*length);uv.push(.5,t)}
+    }
+  }
+  const stride=3;
+  for(let i=0;i<segs;i++){
+    const a=i*stride,b=(i+1)*stride;
+    idx.push(a,a+2,b, a+2,b+2,b);
+    idx.push(a+2,a+1,b+2, a+1,b+1,b+2);
+  }
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();
+  const m=caus(color,{roughness:.78,side:THREE.DoubleSide,transparent:!!opts.alpha,opacity:opts.alpha||1,flatShading:false},.2);
+  const mesh=new THREE.Mesh(g,m);mesh.castShadow=true;
+  mesh.userData={segs,length,basePos:new Float32Array(pos),bases:new Float32Array(pos)};
+  return mesh;
+}
+function deformRibbon(mesh,fn){
+  const p=mesh.geometry.attributes.position,base=mesh.userData.basePos;
+  for(let i=0;i<p.count;i++){
+    const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+    const [nx,ny,nz]=fn(x,y,z,z/mesh.userData.length);
+    p.setXYZ(i,nx,ny,nz);
+  }
+  p.needsUpdate=true;mesh.geometry.computeVertexNormals();
+}
+function petiole(pts,r,color,parent){
+  const m=tube(pts,r,12,caus(color,{roughness:.85},.16));
+  m.castShadow=true;parent.add(m);return m;
+}
+
+// Plant 1 — Vallisneria: rear-corner clump of 8–12 long narrow ribbons
+function makeVallisneria(){
+  const g=new THREE.Group();g.name='Vallisneria';g.position.set(-3.25,bedHeight(-3.25,-1.45),-1.45);scene.add(g);
+  const leaves=[];
+  for(let i=0;i<10;i++){
+    const L=srand(2.9,4.05);
+    const m=ribbon(L,srand(.055,.085),16,[0x54a844,0x3d8b3c,0x67b84a,0x2f7a3c][i%4],{taper:true,crease:.012,alpha:.98});
+    m.rotation.y=sr()*TAU;m.rotation.z=srand(-.12,.12);
+    m.userData.phase=sr()*TAU;m.userData.bend=srand(.18,.42);m.userData.twist=srand(.3,.9);
+    g.add(m);leaves.push(m);
+  }
+  const base=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),caus(0x5f6b3e,{roughness:1},.2));base.position.y=.04;g.add(base);
+  return {g,leaves,type:'vallisneria',stiffness:.42};
+}
+// Plant 2 — Anubias: low plant with thick oval leaves, petioles, rhizome, veins
+function makeAnubias(){
+  const g=new THREE.Group();g.name='Anubias';g.position.set(-1.95,bedHeight(-1.95,1.05),1.05);scene.add(g);
+  const dark=caus(0x1e5c37,{roughness:.55},.16);
+  const rhiz=cyl(.055,.06,.62,caus(0x66744a,{roughness:1},.15),0,.07,0,g,8);
+  rhiz.rotation.z=PI/2;
+  const leaves=[];
+  for(let i=0;i<7;i++){
+    const a=i/7*TAU+.3,len=srand(.38,.68),w=srand(.2,.32);
+    const L=ribbon(len,w,10,i%2?0x22643c:0x2c7543,{taper:true,crease:.018});
+    // oval outline
+    deformRibbon(L,(x,y,z,t)=>[x*Math.pow(Math.max(Math.sin(PI*t),0),.55),y,t*len]);
+    L.userData.basePos=new Float32Array(L.geometry.attributes.position.array);
+    L.userData.bases=new Float32Array(L.geometry.attributes.position.array);
+    const holder=new THREE.Group();holder.rotation.y=a;holder.position.set(Math.sin(a)*.14,.08,Math.cos(a)*.14);
+    L.rotation.x=srand(.35,.85);holder.add(L);g.add(holder);
+    petiole([new V3(0,0,0),new V3(0,.06,.06),new V3(0,.14,.14)],.018,caus(0x4d7040,{roughness:.9},.12),holder);
+    // central vein
+    const vein=tube([new V3(0,.02,0),new V3(0,.02,len*.5),new V3(0,.01,len)],.008,12,caus(0x5b9a5d,{roughness:.8},.1));
+    L.add(vein);
+    leaves.push({mesh:L,holder,phase:sr()*TAU});
+  }
+  return {g,leaves,type:'anubias',stiffness:.9};
+}
+// Plant 3 — Java Fern: 7–10 lance fronds from one anchored base, uneven outlines
+function makeJavaFern(){
+  const g=new THREE.Group();g.name='JavaFern';g.position.set(2.75,bedHeight(2.75,1.45),1.45);scene.add(g);
+  const leaves=[];
+  for(let i=0;i<9;i++){
+    const L=srand(1.0,1.75);
+    const m=ribbon(L,srand(.11,.19),14,[0x5d8a35,0x3f7c3f,0x6b9a3c,0x828f3e][i%4],{taper:true,crease:.015});
+    // uneven natural outline & wrinkles baked into base shape
+    deformRibbon(m,(x,y,z,t)=>{
+      const edge=1+.13*Math.sin(t*13+i)*Math.sin(PI*t);
+      return [x*edge*(1-.18*t), y+.012*Math.sin(t*19+i), z];
+    });
+    m.userData.bases=new Float32Array(m.geometry.attributes.position.array);m.userData.basePos=m.userData.bases;
+    const holder=new THREE.Group();holder.rotation.y=i/9*TAU+.2;holder.rotation.x=srand(-.2,.2);
+    m.rotation.x=srand(-.35,.2);holder.add(m);g.add(holder);
+    // midrib
+    m.add(tube([new V3(0,.012,0),new V3(0,.012,L*.5),new V3(0,.008,L*.95)],.009,10,caus(0x8da84c,{roughness:.8},.1)));
+    leaves.push({mesh:m,holder,phase:sr()*TAU,stiff:.55});
+  }
+  const root=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),caus(0x4a5230,{roughness:1},.15));root.position.y=.04;g.add(root);
+  return {g,leaves,type:'javafern',stiffness:.62};
+}
+// Plant 4 — Cabomba: bushy fine stems with feathery leaf whorls
+function makeCabomba(){
+  const g=new THREE.Group();g.name='Cabomba';g.position.set(1.25,bedHeight(1.25,-1.5),-1.5);scene.add(g);
+  const stems=[];
+  const stemMat=caus(0x3d6b36,{roughness:.82},.16);
+  const leafMat=caus(0x8ed46a,{roughness:.7,side:THREE.DoubleSide,transparent:true,opacity:.92},.2);
+  for(let s=0;s<5;s++){
+    const H=srand(1.9,2.9),lean=srand(-.4,.4);
+    const holder=new THREE.Group();holder.rotation.y=s/5*TAU;g.add(holder);
+    const pts=[];
+    for(let k=0;k<=8;k++)pts.push(new V3(lean*(k/8)**2,0,(k/8)*H));
+    const st=tube(pts,.017,20,stemMat);st.castShadow=true;holder.add(st);
+    const whorls=[];
+    for(let k=2;k<=8;k++){
+      const t=k/8, y=t*H, x=lean*t*t;
+      const wh=new THREE.Group();wh.position.set(x,0,y);holder.add(wh);
+      for(let l=0;l<6;l++){
+        const a=l/6*TAU;
+        const fan=new THREE.Group();fan.rotation.y=a;wh.add(fan);
+        for(let f=0;f<5;f++){
+          const leaf=new THREE.Mesh(new THREE.ConeGeometry(.012,.13+srand(0,.05),3),leafMat);
+          leaf.position.set(.075+f*.022,0,srand(-.05,.05));
+          leaf.rotation.z=PI/2+srand(-.4,.4);leaf.rotation.y=srand(-.5,.5);
+          fan.add(leaf);
+        }
+      }
+      whorls.push({wh,t,phase:sr()*TAU});
+    }
+    stems.push({holder,whorls,H,phase:sr()*TAU});
+  }
+  return {g,stems,type:'cabomba',stiffness:.24};
+}
+const plants=[makeVallisneria(),makeAnubias(),makeJavaFern(),makeCabomba()];
+function updatePlants(dt,t){
+  for(const P of plants){
+    if(P.type==='cabomba'){
+      for(const s of P.stems){
+        currentAt(P.g.position.x,P.g.position.y+1.3,P.g.position.z,t,_tmpV);
+        s.holder.rotation.z=Math.sin(t*.9+s.phase)*.05*(1-P.stiffness)+_tmpV.x*.16;
+        s.holder.rotation.x=Math.sin(t*.72+s.phase*1.3)*.04+_tmpV.z*.12;
+        for(const w of s.whorls){
+          w.wh.rotation.z=Math.sin(t*1.5+w.phase+w.t*2)*.09*w.t;
+          w.wh.rotation.x=Math.cos(t*1.2+w.phase+w.t*3)*.07*w.t;
+        }
+      }
+    } else for(const L of P.leaves){
+      const mesh=L.mesh||L, ph=(L.phase||0)+(mesh.userData.phase||0);
+      const base=(mesh.userData.bases||mesh.userData.basePos);
+      currentAt(P.g.position.x,P.g.position.y+.8,P.g.position.z,t,_tmpV);
+      const amp=(1-P.stiffness)*(.12+.1*Math.sin(t*.37+ph));
+      const p=mesh.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+        const tt=clamp(z/mesh.userData.length,0,1);
+        const sway=Math.sin(t*(.9+P.stiffness*.2)+ph+tt*2.2)*amp*tt*tt;
+        p.setXYZ(i,x+sway+_tmpV.x*tt*.18,y+Math.sin(t*1.7+ph+tt*4)*.012*tt,z+sway*.35);
+      }
+      p.needsUpdate=true;mesh.geometry.computeVertexNormals();
+    }
+  }
+}
+
+
+/* =========================================================================
+   Stages 7–10 — four independently modeled fish
+   Common utilities: lathe-style tapered body, procedural fin mesh, eyes.
+   Fish convention: +Z = nose/forward, X = lateral, Y = up.
+   ========================================================================= */
+function fishBody(profile,material,segs=22,rings=16){
+  // profile: array of [z, radiusY, radiusX]
+  const g=new THREE.BufferGeometry();
+  const pos=[],uv=[],idx=[];
+  for(let i=0;i<=rings;i++){
+    const t=i/rings, z=lerp(profile[0][0],profile[profile.length-1][0],t);
+    // sample profile linearly
+    let k=0;while(k<profile.length-2&&profile[k+1][0]<z)k++;
+    const a=profile[k],b=profile[k+1],f=(z-a[0])/(b[0]-a[0]||1);
+    const ry=lerp(a[1],b[1],f),rx=lerp(a[2]===undefined?a[1]:a[2],b[2]===undefined?b[1]:b[2],f);
+    for(let j=0;j<=segs;j++){
+      const a2=j/segs*TAU;
+      pos.push(Math.sin(a2)*rx,Math.cos(a2)*ry,z);
+      uv.push(j/segs,t);
+    }
+  }
+  for(let i=0;i<rings;i++)for(let j=0;j<segs;j++){
+    const a=i*(segs+1)+j,b=a+segs+1;
+    idx.push(a,b,a+1,b,b+1,a+1);
+  }
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,material);m.castShadow=true;
+  m.userData={base:new Float32Array(pos),segs,rings,profile};
+  return m;
+}
+function stripesMaterial(base,bandColor,edgeColor,centers,widths){
+  const ec=new THREE.Color(edgeColor),bc=new THREE.Color(bandColor);
+  const m=mat(base,{roughness:.42,metalness:.05});
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLocal;');
+    sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLocal=position;');
+    const defs=centers.map((c,i)=>`float d${i}; const float w${i}=${widths[i].toFixed(3)};`).join('\n');
+    const bands=centers.map((c,i)=>`float m${i}=1.0-smoothstep(w${i},w${i}+0.018,d${i}+0.012*sin(atan(vLocal.x,vLocal.y)*3.0));`).join('\n');
+    const edges=centers.map((c,i)=>`float e${i}=1.0-smoothstep(w${i}+0.018,w${i}+0.05,d${i}+0.012*sin(atan(vLocal.x,vLocal.y)*3.0));`).join('\n');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vLocal;
+      ${defs}`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      ${centers.map((c,i)=>`d${i}=abs(vLocal.z-(${c.toFixed(3)}));`).join('\n      ')}
+      ${edges}
+      float ed=${centers.map((c,i)=>`e${i}`).join('+')};
+      ${bands}
+      float bd=${centers.map((c,i)=>`m${i}`).join('+')};
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${ec.r.toFixed(3)},${ec.g.toFixed(3)},${ec.b.toFixed(3)}),clamp(ed,0.0,1.0)*0.8);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${bc.r.toFixed(3)},${bc.g.toFixed(3)},${bc.b.toFixed(3)}),clamp(bd,0.0,1.0));`);
+  };
+  m.customProgramCacheKey=()=>'stripes'+centers.join('_');
+  return m;
+}
+function eyes(parent,z,y,spread,r=.05){
+  const eyeWhite=mat(0xf7fbf5,{roughness:.2});
+  const eyeDark=mat(0x101a1a,{roughness:.08,metalness:.1});
+  for(const s of [-1,1]){
+    const e=ball(r,eyeWhite,s*spread,y,z,parent);e.scale.set(.8,1,.75);
+    const p=ball(r*.55,eyeDark,s*(spread+r*.28),y,z+r*.55,parent);
+    const gl=ball(r*.16,new THREE.MeshBasicMaterial({color:0xffffff}),s*(spread+r*.3)+r*.12,y+r*.2,z+r*.72,parent);
+    gl.castShadow=false;
+  }
+}
+// subdivided fin mesh in the XY-ish local frame: grows along +u (length), width along v
+function finMesh(len,width,segsU=10,segsV=8,material=null,shape='fan',ruffled=0){
+  const g=new THREE.BufferGeometry();const pos=[],uv=[],idx=[];
+  for(let i=0;i<=segsU;i++){
+    const u=i/segsU;
+    for(let j=0;j<=segsV;j++){
+      const v=j/segsV*2-1;
+      let w;
+      if(shape==='fan')w=width*(.18+.82*u);
+      else if(shape==='round')w=width*Math.sin(PI*(.12+.85*u))**.7;
+      else if(shape==='lance')w=width*Math.sin(PI*u)**.65;
+      else w=width*(.25+.75*Math.sin(PI*u*.9));
+      const edge=1+ruffled*Math.sin(v*PI*3+u*9)*Math.abs(v)**2;
+      pos.push(u*len, v*w*edge, .006*Math.sin(u*6+v*3));
+      uv.push(u,(v+1)/2);
+    }
+  }
+  for(let i=0;i<segsU;i++)for(let j=0;j<segsV;j++){
+    const a=i*(segsV+1)+j,b=a+segsV+1;
+    idx.push(a,b,a+1,b,b+1,a+1);
+  }
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();
+  g.userData={base:new Float32Array(pos),segsU,segsV,len};
+  return material?new THREE.Mesh(g,material):g;
+}
+function finMat(colA,colB,opts={}){
+  const t=canvasTex(128,128,(g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,w,0);
+    gr.addColorStop(0,'#'+new THREE.Color(colA).getHexString());
+    gr.addColorStop(1,'#'+new THREE.Color(colB).getHexString());
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    // radial rays
+    for(let i=0;i<12;i++){
+      g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h*(i+.5)/12);g.stroke();
+    }
+    if(opts.speckles)for(let i=0;i<70;i++){
+      g.fillStyle='rgba(20,15,25,.45)';g.beginPath();g.arc(sr()*w,sr()*h,srand(.7,2.4),0,TAU);g.fill();
+    }
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.strokeRect(0,0,w,h);
+  });
+  return caus(0xffffff,{map:t,side:THREE.DoubleSide,roughness:.55,transparent:true,opacity:opts.opacity||.96,metalness:.05},.18);
+}
+function deformFin(mesh,fn){
+  const p=mesh.geometry.attributes.position,base=mesh.geometry.userData.base,len=mesh.geometry.userData.len;
+  for(let i=0;i<p.count;i++){
+    const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+    const [a,b,c]=fn(x,y,z,x/len);
+    p.setXYZ(i,a,b,c);
+  }
+  p.needsUpdate=true;mesh.geometry.computeVertexNormals();
+}
+function addFin(parent,geo,material,x,y,z,ry=0){
+  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;parent.add(m);return m;
+}
+function gillLines(parent,z,spread,color){
+  const m=caus(color,{roughness:.7,transparent:true,opacity:.55},.1);
+  for(const s of [-1,1])for(let i=0;i<3;i++){
+    const c=new THREE.Mesh(new THREE.TorusGeometry(.046+i*.012,.005,4,10,PI*1.1),m);
+    c.position.set(s*(spread-.01),0,z+i*.038);c.rotation.y=s*PI/2;c.rotation.z=.4;parent.add(c);
+  }
+}
+function mouth(parent,z,y,color){
+  const m=new THREE.Mesh(new THREE.TorusGeometry(.028,.009,5,10,PI),caus(color,{roughness:.7},.1));
+  m.position.set(0,y,z);m.rotation.x=PI/2;m.rotation.z=PI;parent.add(m);
+}
+
+/* ---------- Fish 1: Fancy Guppy (Stage 7) ---------- */
+function makeGuppy(){
+  const g=new THREE.Group();g.name='FancyGuppy';scene.add(g);
+  const bodyMat=caus(0x9fd8e8,{roughness:.3,metalness:.28},.14);
+  const body=fishBody([[-.44,.012,.012],[-.38,.055,.045],[-.25,.085,.058],[-.05,.105,.07],[.14,.085,.06],[.28,.048,.04],[.36,.016,.014]],bodyMat,18,20);
+  g.add(body);
+  // iridescent turquoise/green patches via shader on the body
+  bodyMat.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+    sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float pat=smoothstep(0.55,0.85,sin(vL.z*17.0+atan(vL.x,vL.y)*2.4)*0.5+0.5);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.08,0.62,0.55),pat*0.55);
+      diffuseColor.rgb+=vec3(0.06,0.16,0.2)*pow(max(1.0-abs(vL.y)/0.11,0.0),2.0);`);
+  };
+  bodyMat.customProgramCacheKey=()=>'guppy';
+  causticMats.push(bodyMat);
+  // large triangular fan tail with orange-red, speckles, rays, translucent edge
+  const tailMat=finMat(0xf07a2a,0xe23b32,{speckles:true,opacity:.93});
+  const tailGeo=finMesh(.34,.24,10,10,null,'fan',.055);
+  const tail=addFin(g,tailGeo,tailMat,0,0,-.42,PI); // grows toward -Z by rotation
+  const dorsal=addFin(g,finMesh(.16,.09,6,6,null,'lance'),finMat(0x6fc9d8,0xe87b3b,{opacity:.9}),0,.09,-.05,PI/2);
+  dorsal.rotation.z=-PI/2;
+  const anal=addFin(g,finMesh(.1,.055,5,5,null,'lance'),finMat(0x9fe0e8,0xf2a04a,{opacity:.85}),0,-.085,-.16,PI/2);
+  anal.rotation.z=PI/2;
+  const pects=[];
+  for(const s of [-1,1]){
+    const p=addFin(g,finMesh(.11,.05,5,5,null,'round'),finMat(0xd8f2f4,0x7fd0e0,{opacity:.75}),s*.065,-.01,.11,PI/2);
+    p.rotation.set(0,s*PI/2,.3*s);pects.push(p);
+  }
+  gillLines(g,.2,.062,0x4c8fa0);mouth(g,.365,-.012,0x40535c);eyes(g,.28,.035,.058,.036);
+  return {g,body,tail,dorsal,anal,pects,phase:sr()*TAU,tailAmp:.55};
+}
+/* ---------- Fish 2: Clownfish (Stage 8) ---------- */
+function makeClownfish(){
+  const g=new THREE.Group();g.name='Clownfish';scene.add(g);
+  const bodyMat=stripesMaterial(0xf28026,0xf7f4e9,0x231c1a,[.25,-.02,-.29],[.055,.075,.048]);
+  causticMats.push(bodyMat);
+  const body=fishBody([[-.55,.02,.02],[-.45,.13,.11],[-.3,.2,.16],[0,.23,.17],[.22,.19,.15],[.38,.11,.1],[.46,.025,.025]],bodyMat,22,24);
+  g.add(body);
+  const finO=finMat(0xef7b24,0xd4551b,{opacity:.97});
+  const tail=addFin(g,finMesh(.26,.19,8,8,null,'round'),finO,0,0,-.53,PI);
+  const dorsal=addFin(g,finMesh(.16,.36,8,8,null,'lance'),finO,0,.2,-.1,PI/2);
+  dorsal.rotation.z=-PI/2;
+  const anal=addFin(g,finMesh(.12,.2,6,6,null,'lance'),finO,0,-.2,-.22,PI/2);anal.rotation.z=PI/2;
+  const pects=[];
+  for(const s of [-1,1]){
+    const p=addFin(g,finMesh(.12,.1,5,5,null,'round'),finMat(0xf59a44,0xd85d20,{opacity:.9}),s*.14,-.02,.12,PI/2);
+    p.rotation.set(0,s*PI/2,.35*s);pects.push(p);
+    const pel=addFin(g,finMesh(.1,.06,5,5,null,'lance'),finO,s*.1,-.15,-.06,PI/2);pel.rotation.set(0,s*PI/2,-.6);
+  }
+  gillLines(g,.28,.145,0x8d3b14);mouth(g,.465,-.03,0x6b2d12);eyes(g,.37,.07,.135,.052);
+  return {g,body,tail,dorsal,anal,pects,phase:sr()*TAU,tailAmp:.4};
+}
+/* ---------- Fish 3: Freshwater Angelfish (Stage 9) ---------- */
+function makeAngelfish(){
+  const g=new THREE.Group();g.name='FreshwaterAngelfish';scene.add(g);
+  const bodyMat=stripesMaterial(0xc9d6d2,0x394b47,0x2a3734,[.2,-.06,-.28],[.028,.035,.028]);
+  bodyMat.metalness=.35;bodyMat.roughness=.32;
+  causticMats.push(bodyMat);
+  // tall, laterally compressed: radiusY large, radiusX small
+  const body=fishBody([[-.46,.02,.01],[-.36,.16,.035],[-.2,.34,.055],[0,.42,.062],[.2,.36,.055],[.36,.2,.04],[.44,.025,.012]],bodyMat,20,22);
+  g.add(body);
+  const finS=finMat(0xb7ccc9,0x546e6b,{opacity:.9});
+  const dorsal=addFin(g,finMesh(.62,.42,10,8,null,'lance'),finS,0,.36,-.12,PI/2);dorsal.rotation.z=-PI/2;
+  const anal=addFin(g,finMesh(.6,.38,10,8,null,'lance'),finS,0,-.36,-.16,PI/2);anal.rotation.z=PI/2;
+  const tail=addFin(g,finMesh(.18,.2,6,6,null,'round'),finS,0,0,-.45,PI);
+  const pects=[];
+  for(const s of [-1,1]){
+    const p=addFin(g,finMesh(.1,.035,5,4,null,'lance'),finS,s*.055,.02,.18,PI/2);
+    p.rotation.set(0,s*PI/2,.2);pects.push(p);
+  }
+  // two long fine pelvic filaments, curved procedural tubes
+  const filaments=[];
+  for(const s of [-1,1]){
+    const geo=tube([new V3(0,0,0),new V3(s*.02,-.12,-.06),new V3(s*.03,-.34,-.12),new V3(s*.02,-.56,-.2)],.008,14);
+    const m=new THREE.Mesh(geo,caus(0xd7e6e2,{roughness:.45},.12));
+    m.position.set(s*.035,-.28,.22);m.castShadow=true;g.add(m);
+    filaments.push({m,base:new Float32Array(geo.attributes.position.array),s});
+  }
+  mouth(g,.44,.02,0x4a5c58);eyes(g,.36,.09,.05,.042);
+  return {g,body,tail,dorsal,anal,pects,filaments,phase:sr()*TAU,tailAmp:.28};
+}
+/* ---------- Fish 4: Betta (Stage 10) ---------- */
+function makeBetta(){
+  const g=new THREE.Group();g.name='Betta';scene.add(g);
+  const bodyMat=caus(0x26318f,{roughness:.3,metalness:.3},.14);
+  bodyMat.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+    sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float sc=sin(vL.z*46.0)*sin(atan(vL.x,vL.y)*16.0);
+      diffuseColor.rgb+=vec3(0.05,0.07,0.16)*smoothstep(0.4,0.9,sc);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.06,0.72,0.78),smoothstep(0.32,0.56,vL.z)*0.75);
+      diffuseColor.rgb+=vec3(0.12,0.05,0.2)*pow(max(1.0-abs(vL.y)/0.19,0.0),3.0);`);
+  };
+  bodyMat.customProgramCacheKey=()=>'betta';causticMats.push(bodyMat);
+  const body=fishBody([[-.6,.015,.012],[-.5,.075,.055],[-.3,.135,.085],[0,.17,.1],[.25,.13,.085],[.42,.07,.055],[.5,.02,.018]],bodyMat,20,22);
+  g.add(body);
+  const blueMag=finMat(0x2b2c9c,0xb02a74,{opacity:.88});
+  const burg=finMat(0x3a2a8c,0x7d1c55,{opacity:.86});
+  const caudal=addFin(g,finMesh(.52,.48,12,12,null,'round',.14),blueMag,0,0,-.57,PI);
+  const dorsal=addFin(g,finMesh(.35,.35,10,10,null,'round',.11),burg,0,.14,-.22,PI/2);dorsal.rotation.z=-PI/2;
+  const anal=addFin(g,finMesh(.46,.32,10,10,null,'round',.12),burg,0,-.15,-.3,PI/2);anal.rotation.z=PI/2;
+  const pects=[];
+  for(const s of [-1,1]){
+    const p=addFin(g,finMesh(.14,.075,6,6,null,'round'),finMat(0x3aa9c9,0x2b44a8,{opacity:.78}),s*.085,-.02,.16,PI/2);
+    p.rotation.set(0,s*PI/2,.35*s);pects.push(p);
+  }
+  gillLines(g,.33,.08,0x1b2360);mouth(g,.5,-.01,0x152056);eyes(g,.4,.055,.075,.045);
+  return {g,body,tail:caudal,dorsal,anal,pects,phase:sr()*TAU,tailAmp:.35};
+}
+const FISH=[makeGuppy(),makeClownfish(),makeAngelfish(),makeBetta()];
+
+
+/* =========================================================================
+   Stage 11 — four individual swimming behaviors & body deformation
+   ========================================================================= */
+const FISH_CFG=[
+  {name:'guppy',speed:.72,acc:.95,turn:1.9,yMin:2.3,yMax:4.05,hover:.28,radius:.52,seed:1.7},
+  {name:'clownfish',speed:.52,acc:.7,turn:1.35,yMin:1.55,yMax:3.25,hover:.12,radius:.62,seed:4.1},
+  {name:'angelfish',speed:.4,acc:.55,turn:1.05,yMin:1.7,yMax:3.5,hover:.42,radius:.85,seed:7.3},
+  {name:'betta',speed:.36,acc:.5,turn:.9,yMin:2.5,yMax:4.0,hover:.5,radius:.78,seed:10.9}
+];
+FISH.forEach((f,i)=>{
+  const c=FISH_CFG[i];f.cfg=c;
+  f.pos=new V3(srand(-2.4,2.4),lerp(c.yMin,c.yMax,.5),srand(-.9,.9));
+  f.vel=new V3(srand(-.3,.3),0,srand(-.3,.3)).setLength(c.speed*.6);
+  f.phase=i*1.9;f.target=new V3();f.targetT=0;f.effort=.5;
+  f.group=f.g;f.group.position.copy(f.pos);
+  f.q=new THREE.Quaternion();
+  f.tailPhase=sr()*TAU;
+});
+const _steer=new V3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4(),_up=new V3(0,1,0);
+function pickTarget(f,t){
+  const c=f.cfg;
+  const s=Math.sin(t*.17+c.seed),c2=Math.cos(t*.13+c.seed*1.7);
+  // mostly open middle water, occasionally curious approaches to castle / plants
+  let x=Math.sin(t*.11+c.seed)*2.55 + s*.7;
+  let z=Math.cos(t*.09+c.seed*.8)*1.05 + c2*.35;
+  if(c.name==='clownfish'&&Math.sin(t*.06+c.seed)>.45){x=-1.1+s*.8;z=-.55+c2*.45}
+  if(c.name==='betta'){x=Math.sin(t*.07+c.seed)*2.9;z=Math.cos(t*.05+c.seed)*.85}
+  if(c.name==='angelfish'){x=Math.sin(t*.05+c.seed)*2.2;z=Math.cos(t*.045+c.seed)*.9}
+  f.target.set(clamp(x,-HX+.95,HX-.95),lerp(c.yMin,c.yMax,.5+.42*Math.sin(t*.12+c.seed*2)),clamp(z,-HZ+.85,HZ-.85));
+  f.targetT=3+sr()*4;
+}
+function updateFish(dt,t){
+  // separation between fish first
+  const sep=[];for(let i=0;i<4;i++)sep.push(new V3());
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+    const d=new V3().subVectors(FISH[i].pos,FISH[j].pos);
+    const L=d.length();const want=FISH[i].cfg.radius+FISH[j].cfg.radius+.35;
+    if(L<want&&L>.001){d.multiplyScalar((want-L)/want*.9);sep[i].add(d);sep[j].sub(d)}
+  }
+  for(let i=0;i<4;i++){
+    const f=FISH[i],c=f.cfg;
+    f.targetT-=dt;if(f.targetT<=0)pickTarget(f,t);
+    _steer.subVectors(f.target,f.pos);
+    const distToTarget=_steer.length();
+    if(distToTarget>.001)_steer.multiplyScalar(1/distToTarget);
+    // predictive wall avoidance (full animated envelope)
+    const look=f.pos.clone().addScaledVector(f.vel,.85);
+    const rx=c.radius+.45,rz=.6+c.radius*.4;
+    if(look.x> HX-rx)_steer.x-=(look.x-(HX-rx))*1.8;
+    if(look.x<-HX+rx)_steer.x+=((-HX+rx)-look.x)*1.8;
+    if(look.z> HZ-rz)_steer.z-=(look.z-(HZ-rz))*1.8;
+    if(look.z<-HZ+rz)_steer.z+=((-HZ+rz)-look.z)*1.8;
+    if(look.y>c.yMax)_steer.y-=1.5;
+    if(look.y<c.yMin)_steer.y+=1.5;
+    // obstacle / path avoidance: check travel path, not just target
+    for(const o of OBSTACLES){
+      const dx=f.pos.x-o.x,dz=f.pos.z-o.z;
+      const dd=Math.hypot(dx,dz);const safe=o.r+c.radius+.3;
+      if(dd<safe&&dd>.001){_steer.x+=dx/dd*(safe-dd)*2.4;_steer.z+=dz/dd*(safe-dd)*2.4}
+      // nearest point on the current travel segment
+      const travel=f.vel.length()*.8;
+      if(travel>.01){
+        const vx=f.vel.x/travel,vz=f.vel.z/travel;
+        const proj=clamp((o.x-f.pos.x)*vx+(o.z-f.pos.z)*vz,0,travel);
+        const px=f.pos.x+vx*proj,pz=f.pos.z+vz*proj;
+        const pd=Math.hypot(o.x-px,o.z-pz);
+        if(pd<safe){_steer.x-=vx*(safe-pd)*1.6;_steer.z-=vz*(safe-pd)*1.6}
+      }
+    }
+    _steer.add(sep[i]);
+    currentAt(f.pos.x,f.pos.y,f.pos.z,t,_tmpV);
+    _steer.x+=_tmpV.x*.5;_steer.z+=_tmpV.z*.5;
+    _steer.y*=.65;
+    if(_steer.length()>1)_steer.normalize();
+    // hover pauses / short smooth bursts
+    const burst=.55+.45*Math.sin(t*.31+c.seed*3);
+    const hoverFactor=1-c.hover*Math.max(0,Math.sin(t*.23+c.seed*5));
+    const wantSpeed=c.speed*(.6+.7*burst)*hoverFactor;
+    const desired=_steer.clone().setLength(wantSpeed);
+    f.vel.lerp(desired,clamp(c.acc*dt,0,1));
+    // turn-rate limit via quaternion slerp toward velocity direction
+    if(f.vel.length()>.02){
+      const dir=f.vel.clone().normalize();
+      _m.lookAt(new V3(0,0,0),dir,_up); // -Z forward by default
+      _q.setFromRotationMatrix(_m);
+      const turn=clamp(c.turn*dt,0,1);
+      f.q.slerp(_q,turn);
+    }
+    // restrained pitch & banking
+    const bank=clamp(-f.vel.x*.12,-.2,.2),pitch=clamp(f.vel.y*.25,-.16,.16);
+    const bq=new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,0,bank,'YXZ'));
+    f.group.quaternion.copy(f.q).multiply(bq);
+    f.pos.addScaledVector(f.vel,dt);
+    // final bounds safeguard accounting for tall fins & long tails
+    f.pos.x=clamp(f.pos.x,-HX+c.radius+.24,HX-c.radius-.24);
+    f.pos.z=clamp(f.pos.z,-HZ+.62,HZ-.62);
+    f.pos.y=clamp(f.pos.y,Math.max(c.yMin,bedHeight(f.pos.x,f.pos.z)+.55),Math.min(c.yMax,WATER-.38));
+    f.group.position.copy(f.pos);
+    f.effort=lerp(f.effort,.25+.75*(f.vel.length()/c.speed),clamp(dt*2,0,1));
+    animateFish(f,dt,t);
+  }
+}
+function animateFish(f,dt,t){
+  const e=f.effort, ph=t*(3.0+e*4.5)+f.phase;
+  f.tailPhase=ph;
+  // body undulation increases toward the tail, head stable
+  const p=f.body.geometry.attributes.position,base=f.body.userData.base;
+  const amp=.018+e*.045;
+  for(let i=0;i<p.count;i++){
+    const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+    const tt=clamp((.55-z)/1.1,0,1);
+    p.setXYZ(i,x+Math.sin(ph-tt*3.1)*amp*tt*tt,y,z);
+  }
+  p.needsUpdate=true;f.body.geometry.computeVertexNormals();
+  // tail: motion travels from base to flexible edge
+  deformFin(f.tail,(x,y,z,u)=>[x, y+Math.sin(ph-u*3.2)*(.035+e*.09)*u*u, z+Math.sin(ph-u*2.6)*.02*u]);
+  if(f.dorsal)deformFin(f.dorsal,(x,y,z,u)=>[x,y+Math.sin(ph*.7-u*2.4)*.022*u*u,z]);
+  if(f.anal)deformFin(f.anal,(x,y,z,u)=>[x,y+Math.cos(ph*.8-u*2.2)*.02*u*u,z]);
+  f.pects.forEach((p,i)=>{p.rotation.x=Math.sin(t*(6+e*4)+i*PI)*(.22+.18*e)});
+  if(f.filaments)for(const {m,base,s} of f.filaments){
+    const a=m.geometry.attributes.position;
+    for(let i=0;i<a.count;i++){
+      const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+      const tt=clamp(-y/.6,0,1);
+      a.setXYZ(i,x+Math.sin(t*1.6+tt*3+s)*.045*tt*tt,y,z+Math.cos(t*1.3+tt*2)*.02*tt);
+    }
+    a.needsUpdate=true;
+  }
+}
+
+
+/* =========================================================================
+   Stage 12 — one articulated bottom-walking crab
+   ========================================================================= */
+function makeCrab(){
+  const g=new THREE.Group();g.name='WalkingCrab';scene.add(g);
+  const shell=caus(0xb15334,{roughness:.62,metalness:.06,flatShading:true},.28);
+  const limb=caus(0x8e422d,{roughness:.7},.24);
+  const joint=caus(0xc06a44,{roughness:.6},.24);
+  const dark=mat(0x25201d,{roughness:.5});
+  // low rounded carapace with subtle segmentation & mottling
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.34,16,10),shell);
+  body.scale.set(1.15,.42,.86);body.position.y=.28;body.castShadow=true;g.add(body);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.34,.025,6,20),joint);
+  rim.rotation.x=PI/2;rim.scale.set(1.15,1,.86);rim.position.y=.25;g.add(rim);
+  for(let i=0;i<7;i++){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(srand(.025,.06),6,5),caus(i%2?0x8d3f28:0xd1794d,{roughness:.7},.2));
+    s.position.set(srand(-.3,.3),.4+srand(-.02,.03),srand(-.22,.22));s.scale.y=.4;g.add(s);
+  }
+  // two eyestalks with glossy dark eyes, mouthparts
+  for(const s of [-1,1]){
+    cyl(.018,.022,.14,limb,s*.11,.44,.26,g,6);
+    const e=ball(.045,dark,s*.11,.52,.28,g);e.scale.set(1,1.1,.9);
+    ball(.014,new THREE.MeshBasicMaterial({color:0xe9f4ff}),s*.105-.01,.545,.315,g).castShadow=false;
+  }
+  box(.12,.035,.05,caus(0x753622,{roughness:.8},.2),0,.26,.32,g);
+  // claws on articulated front arms, distinct opening pincers
+  const claws=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(s*.3,.27,.2);g.add(arm);
+    const upper=cyl(.045,.055,.26,limb,0,0,0,arm,8);upper.rotation.z=-s*.9;
+    const el=ball(.06,joint,s*.18,.08,.04,arm);
+    const fore=new THREE.Group();fore.position.set(s*.24,.12,.08);arm.add(fore);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),shell);
+    hand.scale.set(1.1,.7,1);hand.castShadow=true;fore.add(hand);
+    const fixed=new THREE.Mesh(new THREE.ConeGeometry(.055,.18,6),joint);
+    fixed.position.set(s*.06,.04,.13);fixed.rotation.x=PI/2;fixed.rotation.z=-s*.25;fore.add(fixed);
+    const move=new THREE.Group();move.position.set(s*.02,-.03,.1);fore.add(move);
+    const pincer=new THREE.Mesh(new THREE.ConeGeometry(.048,.16,6),joint);
+    pincer.position.set(s*.02,.03,.08);pincer.rotation.x=PI/2;pincer.rotation.z=s*.15;move.add(pincer);
+    claws.push({arm,fore,move,s});
+  }
+  // eight walking legs, each with multiple segments & joints
+  const legs=[];
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+    const L=new THREE.Group();L.position.set(s*.28,.25,.14-i*.15);g.add(L);
+    const outward=s*(.22+i*.015);
+    const hip=cyl(.032,.038,.22,limb,0,0,0,L,6);
+    hip.rotation.z=-s*1.15;
+    const knee=new THREE.Group();knee.position.set(outward,.16,0);L.add(knee);
+    ball(.04,joint,0,0,0,knee);
+    const shin=cyl(.024,.032,.26,limb,0,0,0,knee,6);
+    shin.rotation.z=-s*.35;shin.position.set(s*.05,-.12,0);
+    const foot=new THREE.Group();foot.position.set(s*.1,-.24,0);knee.add(foot);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.022,.11,5),limb);tip.rotation.z=PI;tip.position.y=-.045;foot.add(tip);
+    legs.push({L,knee,foot,s,i,phase:i*PI/2+(s>0?0:PI)});
+  }
+  return {g,body,claws,legs};
+}
+const crab=makeCrab();
+const CRAB_ROUTE=[new V2(-2.7,1.45),new V2(-1.1,1.6),new V2(.5,1.45),new V2(2.3,1.35),new V2(3.1,.35),new V2(1.6,.6),new V2(-.2,.9),new V2(-2.4,1.1)];
+const crabState={pos:new V2(-2.7,1.45),dir:new V2(1,0),waypoint:1,pause:0,walk:0,gesture:0,turn:0};
+function updateCrab(dt,t){
+  const s=crabState;
+  currentAt(s.pos.x,.3,s.pos.y,t,_tmpV);
+  if(s.pause>0){
+    s.pause-=dt;s.walk*=Math.max(0,1-dt*4);
+    s.gesture+=dt;
+    const c=crab.claws[s.gesture%5<2.5?0:1];c.move.rotation.z=Math.sin(s.gesture*4)*.35*c.s;
+  } else {
+    const wp=CRAB_ROUTE[s.waypoint];
+    const d=new V2().subVectors(wp,s.pos);const L=d.length();
+    if(L<.18){s.waypoint=(s.waypoint+1)%CRAB_ROUTE.length;s.pause=srand(.4,1.6);}
+    else{
+      d.divideScalar(L);s.dir.lerp(d,clamp(dt*1.8,0,1)).normalize();
+      // avoid obstacles by nudging the heading
+      for(const o of OBSTACLES){
+        const dd=Math.hypot(s.pos.x-o.x,s.pos.y-o.z);
+        if(dd<o.r+.55&&dd>.01){s.dir.x+=(s.pos.x-o.x)/dd*.08;s.dir.y+=(s.pos.y-o.z)/dd*.08;s.dir.normalize()}
+      }
+      const v=.34;
+      s.pos.addScaledVector(s.dir,v*dt);
+      s.pos.x=clamp(s.pos.x,-HX+.55,HX-.55);s.pos.y=clamp(s.pos.y,-HZ+.5,HZ-.5);
+      s.walk+=dt*4.2;
+      crab.claws.forEach(c=>c.move.rotation.z=lerp(c.move.rotation.z,Math.sin(t*.9+c.s)*.08,clamp(dt*2,0,1)));
+    }
+  }
+  // predominantly sideways locomotion: body faces sideways relative to travel
+  const heading=Math.atan2(s.dir.x,s.dir.y);
+  crab.g.rotation.y=lerp(crab.g.rotation.y,heading+PI/2,clamp(dt*2.5,0,1));
+  const by=bedHeight(s.pos.x,s.pos.y);
+  crab.g.position.set(s.pos.x,by+.02+Math.abs(Math.sin(s.walk*2))*.008,s.pos.y);
+  // alternating leg groups: feet plant during stance and lift during recovery
+  crab.legs.forEach(l=>{
+    const p=s.walk+l.phase;
+    const stance=Math.cos(p);
+    l.L.rotation.y=Math.sin(p)*.16*s.walk/1;
+    l.knee.rotation.z=-l.s*(.1+Math.max(0,-stance)*.22);
+    l.foot.position.y=-.24+Math.max(0,stance)*.085;
+    l.L.rotation.z=Math.sin(p)*.06;
+  });
+}
+/* =========================================================================
+   Stage 13 — two snails with different surface constraints
+   ========================================================================= */
+function makeSnail(kind){
+  const g=new THREE.Group();g.name=kind==='bottom'?'BottomSnail':'GlassSnail';scene.add(g);
+  const bodyCol=kind==='bottom'?0xc9a074:0xd9d7b4;
+  const body=caus(bodyCol,{roughness:.8},.22);
+  // broad muscular foot (deformable)
+  const foot=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),body);
+  foot.scale.set(1,.28,1.7);foot.position.set(0,.045,0);foot.castShadow=true;g.add(foot);
+  // head & two fine tentacles
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),body);
+  head.position.set(0,.085,.2);g.add(head);
+  const tents=[];
+  for(const s of [-1,1]){
+    const T=new THREE.Group();T.position.set(s*.035,.12,.23);g.add(T);
+    const stalk=cyl(.008,.011,.11,body,0,.055,0,T,6);stalk.rotation.x=.25;
+    const tip=ball(.014,mat(0x2c2822,{roughness:.3}),0,.11,.025,T);
+    tents.push(T);
+  }
+  // spiral shell: 3D coiling tube with growth bands, distinct per kind
+  const shellCol=kind==='bottom'?0xb7793c:0xc9c98f;
+  const shellMat=caus(shellCol,{roughness:.55,flatShading:false},.2);
+  if(kind==='glass'){
+    shellMat.onBeforeCompile=sh=>{
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+      sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        float st=sin(atan(vL.y,vL.x)*9.0+length(vL.xy)*16.0);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.28,0.30,0.19),smoothstep(0.55,0.9,st)*0.7);`);
+    };
+    shellMat.customProgramCacheKey=()=>'glassshell';causticMats.push(shellMat);
+  }
+  const pts=[];
+  for(let i=0;i<=90;i++){
+    const u=i/90, a=u*TAU*2.7;
+    const r=.012+u*.115;
+    pts.push(new V3(Math.cos(a)*r,Math.sin(a)*r+.11,u*.055));
+  }
+  const shell=tube(pts,.038,110,shellMat);
+  shell.rotation.y=PI/2;shell.position.set(0,0,-.06);shell.castShadow=true;g.add(shell);
+  // growth bands
+  for(let i=0;i<5;i++){
+    const u=.2+i*.16,a=u*TAU*2.7,r=.012+u*.115;
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.038,.005,4,10),caus(kind==='bottom'?0x7d4c25:0x6b6a3e,{roughness:.8},.15));
+    band.position.set(Math.cos(a)*r,Math.sin(a)*r+.11,u*.055);
+    band.rotation.y=PI/2;g.add(band);
+  }
+  const aperture=new THREE.Mesh(new THREE.CircleGeometry(.038,12),caus(kind==='bottom'?0x5d3a1e:0x6b6a44,{roughness:.9},.15));
+  aperture.position.set(.115,.11,-.06);aperture.rotation.y=PI/2;g.add(aperture);
+  return {g,foot,tents,shell};
+}
+const snailA=makeSnail('bottom'),snailB=makeSnail('glass');
+const snailAState={x:-1.0,z:1.45,t:0,pause:0};
+const snailBState={u:.4,v:.16,t:0};
+function updateSnails(dt,t){
+  // --- Snail A: very slow bottom crawler over a visible foreground route
+  const A=snailAState;
+  A.t+=dt;
+  const path=0.5+0.5*Math.sin(A.t*.055);
+  A.x=lerp(-2.2,2.4,path);
+  A.z=1.28+.32*Math.sin(A.t*.09+1.2);
+  // gentle climbs over suitable small stones via substrate height
+  const by=bedHeight(A.x,A.z);
+  snailA.g.position.set(A.x,by+.012,A.z);
+  snailA.g.rotation.y=Math.atan2(Math.cos(A.t*.055)*.05,1)+PI/2;
+  const fp=snailA.foot.geometry.attributes.position;
+  if(!snailA.foot.userData.base)snailA.foot.userData.base=new Float32Array(fp.array);
+  const fb=snailA.foot.userData.base;
+  for(let i=0;i<fp.count;i++)fp.setXYZ(i,fb[i*3]*(1+.06*Math.sin(A.t*1.6+fb[i*3+2]*8)),fb[i*3+1]+.008*Math.sin(A.t*2.2+fb[i*3+2]*10),fb[i*3+2]);
+  fp.needsUpdate=true;
+  snailA.tents.forEach((T,i)=>{T.rotation.z=Math.sin(A.t*.8+i)*.14;T.rotation.x=Math.sin(A.t*.6+i*2)*.12});
+  // --- Snail B: attached to INSIDE of front glass (z = HZ - t/2 - foot thickness)
+  const B=snailBState;B.t+=dt;
+  B.u=.4+.14*Math.sin(B.t*.045);          // slow diagonal crawl, offset from center
+  B.v=.16+.09*Math.sin(B.t*.037+.7);
+  const x=B.u*TW-HX+.4, y=.55+B.v*3.2;
+  // foot flat against the pane; shell oriented inward into the water (-Z)
+  snailB.g.position.set(x,clamp(y,.65,WATER-.5),HZ-.075-.035);
+  snailB.g.rotation.set(PI/2,0,Math.sin(B.t*.045)*.14);
+  snailB.tents.forEach((T,i)=>{T.rotation.z=Math.sin(B.t*1.1+i*2)*.2;T.rotation.x=Math.sin(B.t*.9+i)*.16});
+  const fp2=snailB.foot.geometry.attributes.position;
+  if(!snailB.foot.userData.base)snailB.foot.userData.base=new Float32Array(fp2.array);
+  const fb2=snailB.foot.userData.base;
+  for(let i=0;i<fp2.count;i++)fp2.setXYZ(i,fb2[i*3]*(1+.05*Math.sin(B.t*1.3+fb2[i*3+2]*7)),fb2[i*3+1],fb2[i*3+2]);
+  fp2.needsUpdate=true;
+}
+
+
+/* =========================================================================
+   Stage 14 (cont.) — faint suspended particles, world-space caustics
+   ========================================================================= */
+const PART_N=110;
+const particles=new THREE.InstancedMesh(
+  new THREE.SphereGeometry(1,5,4),
+  new THREE.MeshBasicMaterial({color:0xd9f3f7,transparent:true,opacity:.3,depthWrite:false}),
+  PART_N
+);
+particles.frustumCulled=false;particles.renderOrder=4;scene.add(particles);
+const PARTS=new Array(PART_N).fill(0).map(()=>({
+  x:srand(-HX+.2,HX-.2),y:srand(.4,WATER-.2),z:srand(-HZ+.2,HZ-.2),
+  r:srand(.006,.021),ph:sr()*TAU,drift:srand(.6,1.4)
+}));
+const _pd=new THREE.Object3D();
+function updateParticles(dt,t){
+  for(let i=0;i<PART_N;i++){
+    const p=PARTS[i];
+    currentAt(p.x,p.y,p.z,t,_tmpV);
+    p.y+=dt*.028*p.drift+_tmpV.y*dt*.12;
+    p.x+=(_tmpV.x*.25+Math.sin(t*.4+p.ph)*.006)*dt;
+    p.z+=_tmpV.z*dt*.2;
+    if(p.y>WATER-.08){p.y=.45;p.x=srand(-HX+.3,HX-.3);p.z=srand(-HZ+.3,HZ-.3)}
+    _pd.position.set(p.x,p.y,p.z);_pd.scale.setScalar(p.r);_pd.updateMatrix();
+    particles.setMatrixAt(i,_pd.matrix);
+  }
+  particles.instanceMatrix.needsUpdate=true;
+}
+
+/* =========================================================================
+   Stage 15 — camera, interaction, presentation
+   Stage 16 — resize, render-target sizing, frame loop
+   ========================================================================= */
+let paused=false;
+const btnPause=document.getElementById('pause'),btnReset=document.getElementById('reset');
+btnPause.addEventListener('click',()=>{
+  paused=!paused;btnPause.textContent=paused?'Resume':'Pause';
+  btnPause.style.borderColor=paused?'rgba(255,205,120,.7)':'';
+});
+btnReset.addEventListener('click',()=>{
+  camera.position.copy(HOME);controls.target.copy(TARGET);controls.update();
+});
+
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  camera.aspect=w/h;camera.fov=w<640?54:42;camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+  renderer.setSize(w,h);
+  // optical target scaled for performance
+  const s=.6;
+  refractTarget.setSize(Math.max(2,Math.floor(w*renderer.getPixelRatio()*s)),Math.max(2,Math.floor(h*renderer.getPixelRatio()*s)));
+  refractUniforms.uResolution.value.set(w*renderer.getPixelRatio(),h*renderer.getPixelRatio());
+  refractUniforms.uCamNear.value=camera.near;refractUniforms.uCamFar.value=camera.far;
+}
+addEventListener('resize',resize);resize();
+
+const clock=new THREE.Clock();
+let frames=0;
+function tick(){
+  requestAnimationFrame(tick);
+  const dt=Math.min(clock.getDelta(),.05);   // clamp large deltas after hidden tab
+  if(!paused){
+    simTime+=dt;
+    updateBubbles(dt,simTime);
+    updatePlants(dt,simTime);
+    updateFish(dt,simTime);
+    updateCrab(dt,simTime);
+    updateSnails(dt,simTime);
+    updateParticles(dt,simTime);
+    // caustic patterns derived from the same wave state (uTime = simTime)
+    causticUniforms.uTime.value=simTime;
+  }
+  controls.update();
+  updateRefraction();
+  renderer.render(scene,camera);
+  if(frames++===2){const l=document.getElementById('loading');l.classList.add('gone');setTimeout(()=>l.remove(),900)}
+}
+tick();
+// debug handle for local verification only
+window.__aquarium={scene,camera,controls,FISH,plants,RIPPLES,BUB,get simTime(){return simTime},get paused(){return paused},waveHeight,waveNormal,addRipple};
+
+
+
+</script>
+</body>
+</html>

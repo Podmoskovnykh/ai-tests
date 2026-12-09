@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurora OS — Home Screen Simulation</title>
+<style>
+:root{
+  --phone-w:390px; --phone-h:844px; --scale:1;
+  --txt:#fff; --sub:rgba(255,255,255,.72); --glass:rgba(255,255,255,.19); --glass2:rgba(255,255,255,.28);
+  --panel:rgba(28,30,44,.62); --sep:rgba(255,255,255,.16); --accent:#6ea8ff; --green:#37d67a; --red:#ff5f68;
+}
+body.dark{--txt:#fff;--sub:rgba(255,255,255,.7);--panel:rgba(22,24,34,.72);--glass:rgba(255,255,255,.14)}
+:root:not(.light){} 
+html.light{--txt:#1c2030;--sub:rgba(28,32,48,.62);--panel:rgba(255,255,255,.72);--glass:rgba(255,255,255,.5);--glass2:rgba(255,255,255,.72);--sep:rgba(0,0,0,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(120% 100% at 20% 0%,#2b3550 0%,#151a2a 55%,#0b0d16 100%);
+  display:grid;place-items:center;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+#stage{position:relative;width:var(--phone-w);height:var(--phone-h);transform:scale(var(--scale));transform-origin:center center}
+#phone{
+  position:absolute;inset:0;border-radius:56px;padding:12px;
+  background:linear-gradient(145deg,#6a6f7a,#20242c 32%,#4a4f59 70%,#14161c);
+  box-shadow:0 0 0 2px #0d0f14,0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.16) inset,0 4px 10px rgba(0,0,0,.5);
+}
+#phone::before{content:"";position:absolute;inset:5px;border-radius:52px;border:1px solid rgba(0,0,0,.75);pointer-events:none}
+#screen{position:relative;width:100%;height:100%;border-radius:45px;overflow:hidden;background:#101a2c;isolation:isolate;color:var(--txt)}
+/* ---------- wallpaper ---------- */
+#wall{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(160deg,#16234a 0%,#3b3f8f 38%,#96548e 68%,#f2a06e 100%)}
+#wall .orb{position:absolute;border-radius:50%;filter:blur(38px);mix-blend-mode:screen;opacity:.85;animation:drift 18s ease-in-out infinite alternate}
+#wall .o1{width:330px;height:330px;left:-90px;top:90px;background:#3f7ddd}
+#wall .o2{width:300px;height:300px;right:-110px;top:-40px;background:#e65f9b;animation-delay:-6s}
+#wall .o3{width:380px;height:300px;left:-40px;bottom:-90px;background:#ff9b5e;animation-delay:-11s}
+#wall .o4{width:220px;height:220px;right:-40px;bottom:120px;background:#5fd1d6;animation-delay:-3s}
+#wall .grain{position:absolute;inset:0;opacity:.14;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 1px,transparent 1px 9px)}
+#wall .ridge{position:absolute;left:-10%;width:120%;bottom:-6%;height:42%;background:linear-gradient(180deg,rgba(19,22,58,.05),rgba(12,14,42,.72));clip-path:polygon(0 62%,14% 40%,28% 58%,43% 26%,58% 52%,72% 30%,88% 55%,100% 38%,100% 100%,0 100%)}
+@keyframes drift{to{transform:translate(26px,-22px) scale(1.12)}}
+html.light #wall{background:linear-gradient(160deg,#cfe3ff 0%,#dcd4ff 40%,#ffd8d0 72%,#ffe6b8 100%)}
+html.light #wall .ridge{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.4))}
+#dim{position:absolute;inset:0;background:rgba(0,0,0,0);pointer-events:none;z-index:1;transition:background .3s}
+html.light #dim{background:rgba(255,255,255,.06)}
+/* ---------- status bar / island ---------- */
+#island{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:33px;border-radius:20px;
+  background:#050608;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 11px;
+  box-shadow:0 1px 1px rgba(255,255,255,.08) inset;transition:width .28s,height .28s;
+}
+#island .cam{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a3c5c,#080a10 70%);box-shadow:0 0 0 1px #10141c}
+#island .sens{width:6px;height:6px;border-radius:50%;background:#101826}
+#island.expanded{width:250px;height:44px}
+#island .itxt{display:none;color:#fff;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+#island.expanded .itxt{display:block}
+#status{position:absolute;top:0;left:0;right:0;height:54px;z-index:55;display:flex;align-items:center;justify-content:space-between;padding:14px 27px 0;font-size:14px;font-weight:700;pointer-events:none;letter-spacing:.02em}
+#status .right{display:flex;align-items:center;gap:6px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:11px}
+.bars i{width:3px;background:currentColor;border-radius:1px;display:block}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:11px}
+.wifi{width:15px;height:11px;position:relative}
+.wifi::before{content:"";position:absolute;inset:0;border:2px solid currentColor;border-bottom:none;border-left-color:transparent;border-right-color:transparent;border-radius:50% 50% 0 0;transform:rotate(0deg)}
+.wifi::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;bottom:0;left:5.5px}
+.batt{width:25px;height:12px;border:1.6px solid currentColor;border-radius:3.5px;position:relative;opacity:.9}
+.batt::after{content:"";position:absolute;right:-3.5px;top:3px;width:2px;height:5px;background:currentColor;border-radius:0 2px 2px 0;opacity:.5}
+.batt i{position:absolute;left:1.6px;top:1.6px;bottom:1.6px;width:72%;background:currentColor;border-radius:1.5px;display:block;transition:width .3s}
+html.light .batt i{background:#1c2030}
+/* ---------- home screen ---------- */
+#home{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;padding:64px 20px 0;transition:transform .35s cubic-bezier(.3,.8,.3,1),filter .35s,opacity .35s}
+#home.minimized{transform:scale(.86);opacity:0;pointer-events:none;filter:blur(6px)}
+#widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:106px;margin-bottom:16px}
+.widget{background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:13px 14px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden;position:relative;cursor:pointer;transition:transform .18s}
+.widget:active{transform:scale(.96)}
+.widget .wl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.65}
+.w-weather .temp{font-size:32px;font-weight:300;line-height:1.15;letter-spacing:-.04em}
+.w-weather .cond{font-size:11px;opacity:.8}
+.w-weather .sun{position:absolute;right:10px;top:12px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#ffe6a0,#ffb04c);box-shadow:0 0 16px #ffb04c}
+.w-cal .day{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.04em}
+.w-cal .mon{font-size:11px;opacity:.8;color:#ff8f9c}
+.w-cal .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:#ff7b8c}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;flex:1;align-content:start;padding-top:2px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .15s}
+.app:active{transform:scale(.88)}
+.icon{
+  width:60px;height:60px;border-radius:15px;position:relative;overflow:hidden;
+  box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 .5px rgba(255,255,255,.18) inset;
+  display:grid;place-items:center;color:#fff;
+}
+.app .lbl{font-size:11px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;max-width:74px;overflow:hidden;text-overflow:ellipsis}
+html.light .app .lbl{text-shadow:0 1px 3px rgba(255,255,255,.6)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:11px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid rgba(30,30,40,.35);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+/* CSS-only generic icon art */
+.ic{position:absolute;inset:0}
+.ic-ring{border:3px solid rgba(255,255,255,.92);border-radius:50%;position:absolute}
+.ic-line{position:absolute;background:rgba(255,255,255,.9);border-radius:3px}
+.g-camera{background:linear-gradient(150deg,#4b5160,#20242e)}
+.g-camera .ic-ring{width:26px;height:26px;left:17px;top:17px;border-width:4px}
+.g-camera .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#9fd4ff;top:10px;right:11px}
+.g-notes{background:linear-gradient(#ffd45c 0 22%,#f7b731 22% 100%)}
+.g-notes .ic-line{height:2px;left:12px;right:12px;background:rgba(120,70,10,.45)}
+.g-notes .ic-line:nth-child(1){top:32px}.g-notes .ic-line:nth-child(2){top:39px;right:22px}.g-notes .ic-line:nth-child(3){top:46px;right:18px}
+.g-maps{background:linear-gradient(135deg,#8ed7a0,#3f9f8a)}
+.g-maps .road{position:absolute;inset:0;background:linear-gradient(58deg,transparent 44%,rgba(255,255,255,.85) 44% 55%,transparent 55%),linear-gradient(-30deg,transparent 62%,rgba(255,255,255,.55) 62% 68%,transparent 68%)}
+.g-maps .pin{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 0;background:#ff6a58;transform:rotate(-45deg);left:26px;top:18px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.g-clock{background:#12141c}
+.g-clock .ic-ring{width:40px;height:40px;left:10px;top:10px;border-width:2px;border-color:rgba(255,255,255,.35)}
+.g-clock .h{position:absolute;width:2px;height:13px;background:#fff;left:29px;top:18px;transform-origin:bottom;transform:rotate(28deg);border-radius:2px}
+.g-clock .m{position:absolute;width:2px;height:18px;background:#ff9c5b;left:29px;top:13px;transform-origin:bottom;transform:rotate(-62deg);border-radius:2px}
+.g-clock .c{position:absolute;width:5px;height:5px;border-radius:50%;background:#ff9c5b;left:27.5px;top:27.5px}
+.g-music{background:linear-gradient(150deg,#fa5b7d,#c02a72)}
+.g-music .note{position:absolute;font-size:31px;line-height:1;left:19px;top:12px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.g-photos{background:#fdfdfd;color:#111}
+.g-photos .petal{position:absolute;width:15px;height:26px;border-radius:50%;left:22.5px;top:17px;opacity:.85}
+.g-photos .p1{background:#ff7a8a;transform:rotate(0deg) translateY(-9px)}.g-photos .p2{background:#ffb24d;transform:rotate(72deg) translateY(-9px)}.g-photos .p3{background:#6ed0a0;transform:rotate(144deg) translateY(-9px)}.g-photos .p4{background:#63a9ee;transform:rotate(216deg) translateY(-9px)}.g-photos .p5{background:#b184e8;transform:rotate(288deg) translateY(-9px)}
+.g-settings{background:linear-gradient(150deg,#9aa5b5,#576273)}
+.g-settings .ic-ring{width:24px;height:24px;left:18px;top:18px;border-width:7px;border-color:#eef2f8}
+.g-settings .cog{position:absolute;inset:8px;border:3px dashed rgba(255,255,255,.55);border-radius:50%}
+.g-arcade{background:linear-gradient(150deg,#8b5cf6,#3b1d8f)}
+.g-arcade .pad{position:absolute;left:12px;top:26px;width:36px;height:16px;border-radius:9px;background:#f4f0ff;box-shadow:0 3px 0 #b8a4f0}
+.g-arcade .stick{position:absolute;left:19px;top:17px;width:6px;height:14px;background:#f4f0ff;border-radius:3px}
+.g-arcade .btns{position:absolute;right:11px;top:29px;width:9px;height:9px;border-radius:50%;background:#ffd35c;box-shadow:-12px 0 #6ee7f5}
+.g-mail{background:linear-gradient(150deg,#5db4ff,#1c62d8)}
+.g-mail .env{position:absolute;left:11px;top:20px;width:38px;height:24px;border-radius:4px;background:#fff;overflow:hidden}
+.g-mail .env::after{content:"";position:absolute;left:0;top:0;width:27px;height:27px;border-right:2px solid #5db4ff;border-bottom:2px solid #5db4ff;transform:rotate(45deg) translate(4px,-19px);background:#fff}
+.g-health{background:linear-gradient(150deg,#ff7b8f,#e03059)}
+.g-health .heart{position:absolute;left:15px;top:19px;width:30px;height:28px;background:#fff;clip-path:polygon(50% 100%,0 45%,0 20%,25% 0,50% 20%,75% 0,100% 20%,100% 45%)}
+.g-pod{background:linear-gradient(150deg,#b58cf0,#6c42c9)}
+.g-pod .wave{position:absolute;left:12px;top:27px;width:36px;height:8px;background:linear-gradient(90deg,transparent,#fff 20%,#fff 80%,transparent);clip-path:polygon(0 45%,10% 10%,20% 70%,30% 20%,40% 90%,50% 25%,60% 80%,70% 15%,80% 65%,90% 30%,100% 50%,100% 100%,0 100%)}
+.g-folder{background:rgba(255,255,255,.24);backdrop-filter:blur(10px);box-shadow:0 0 0 .5px rgba(255,255,255,.3) inset}
+.g-folder .mini{position:absolute;width:22px;height:22px;border-radius:6px}
+.g-folder .m1{left:7px;top:7px;background:#5db4ff}.g-folder .m2{right:7px;top:7px;background:#ffd45c}.g-folder .m3{left:7px;bottom:7px;background:#6ed0a0}.g-folder .m4{right:7px;bottom:7px;background:#fa5b7d}
+/* dock & page dots */
+#bottom{margin-top:auto;padding-bottom:16px}
+#dots{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+#dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:.2s}
+#dots i.on{background:#fff;width:7px;height:7px}
+#dock{display:flex;justify-content:space-around;align-items:center;height:92px;border-radius:30px;background:var(--glass);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);padding:0 8px}
+#dock .app .lbl{display:none}
+#homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--txt);opacity:.85;z-index:70;cursor:pointer;pointer-events:auto}
+/* ---------- app windows ---------- */
+#apps{position:absolute;inset:0;z-index:20;pointer-events:none}
+.appwin{position:absolute;inset:0;border-radius:45px;background:linear-gradient(170deg,rgba(30,36,58,.96),rgba(14,18,32,.98));backdrop-filter:blur(28px);color:#fff;display:flex;flex-direction:column;opacity:0;transform:scale(.9) translateY(30px);pointer-events:none;transition:opacity .3s,transform .34s cubic-bezier(.25,.9,.3,1);overflow:hidden}
+html.light .appwin{background:linear-gradient(170deg,rgba(248,250,255,.97),rgba(226,232,246,.98));color:#1c2030}
+.appwin.open{opacity:1;transform:none;pointer-events:auto}
+.apptop{display:flex;align-items:center;gap:10px;padding:62px 20px 10px;flex-shrink:0}
+.back{width:34px;height:34px;border-radius:50%;border:none;background:var(--glass2);color:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.back:active{transform:scale(.9)}
+.apptop h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em;flex:1}
+.apptop .sub{font-size:11px;opacity:.6;font-weight:500}
+.appbody{flex:1;overflow-y:auto;padding:8px 20px 40px;scrollbar-width:none}
+.appbody::-webkit-scrollbar{display:none}
+.card{background:var(--glass);border:1px solid var(--sep);border-radius:18px;padding:15px 16px;margin-bottom:12px;backdrop-filter:blur(12px)}
+.card h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em}
+.muted{opacity:.62;font-size:12px;line-height:1.55}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--sep);font-size:14px}
+.row:last-child{border-bottom:none}
+.sw{width:50px;height:30px;border-radius:16px;background:rgba(120,130,150,.5);position:relative;cursor:pointer;transition:background .22s;flex-shrink:0;border:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .22s}
+.sw.on{background:var(--green)}.sw.on::after{transform:translateX(20px)}
+.btn{display:inline-block;border:none;border-radius:12px;padding:11px 18px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.02em}
+.btn:active{transform:scale(.96)}
+.btn.gray{background:var(--glass2);color:inherit}
+.btn.red{background:var(--red)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{aspect-ratio:1;border-radius:18px;background:var(--glass);border:1px solid var(--sep);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;cursor:pointer;font-size:12px}
+.tile:active{transform:scale(.95)}
+.tile .big{font-size:30px;font-weight:300}
+/* folder */
+#folder{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,10,18,.45);backdrop-filter:blur(10px)}
+#folder.show{display:flex}
+.fbox{width:310px;border-radius:30px;background:rgba(70,76,96,.72);backdrop-filter:blur(30px);padding:18px;border:1px solid rgba(255,255,255,.2);animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.fbox h3{text-align:center;margin:2px 0 18px;font-size:16px}
+.fbox .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-bottom:16px}
+.fbox .close{display:block;margin:0 auto}
+/* ---------- lock screen ---------- */
+#lock{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;color:#fff;transition:opacity .4s,transform .45s;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+#lock::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 40%,rgba(0,0,0,.35));pointer-events:none}
+#lock.hidden{opacity:0;transform:translateY(-100%);pointer-events:none}
+#lock .ltime{font-size:76px;font-weight:300;letter-spacing:-.05em;margin-top:118px;line-height:1;z-index:1}
+#lock .ldate{font-size:16px;font-weight:500;opacity:.9;margin-top:2px;z-index:1}
+#lock .lnotif{margin-top:auto;margin-bottom:118px;width:86%;z-index:1}
+.ln{background:rgba(255,255,255,.22);backdrop-filter:blur(20px);border-radius:18px;padding:11px 14px;margin-bottom:9px;display:flex;gap:10px;align-items:center;cursor:pointer;border:1px solid rgba(255,255,255,.14)}
+.ln .li{width:30px;height:30px;border-radius:8px;background:#5db4ff;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.ln b{font-size:12px;display:block}.ln span{font-size:11px;opacity:.85}
+#lock .flash{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;z-index:2;font-size:18px}
+#lock .hint{position:absolute;bottom:86px;font-size:11px;opacity:.8;z-index:1}
+/* ---------- control center ---------- */
+#cc{position:absolute;inset:0;z-index:65;background:rgba(10,12,22,.42);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);padding:58px 16px 20px;display:flex;flex-direction:column;gap:12px;color:#fff;opacity:0;pointer-events:none;transform:translateY(-16px);transition:.3s}
+html.light #cc{background:rgba(240,244,255,.5);color:#1c2030}
+#cc.show{opacity:1;pointer-events:auto;transform:none}
+#cc .cct{font-size:12px;font-weight:700;opacity:.7;text-align:center;letter-spacing:.06em}
+.ccgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cctile{aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;font-size:22px;cursor:pointer;transition:.2s;color:#fff}
+html.light .cctile{background:rgba(255,255,255,.6);color:#20263a}
+.cctile:active{transform:scale(.9)}
+.cctile.on{background:#4b8cff;border-color:#4b8cff;color:#fff}
+.cctile.on.orange{background:#ff9f43;border-color:#ff9f43}
+.cctile.on.green{background:#37d67a;border-color:#37d67a}
+.ccwide{background:rgba(255,255,255,.16);border-radius:20px;padding:14px;border:1px solid rgba(255,255,255,.14)}
+.ccwide label{font-size:11px;opacity:.75;display:block;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#fff;cursor:pointer}
+#cc .ccclose{align-self:center;margin-top:auto}
+/* notifications */
+#notifbanner{position:absolute;top:10px;left:12px;right:12px;z-index:90;background:rgba(250,250,255,.9);color:#1c2030;border-radius:22px;padding:12px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 12px 32px rgba(0,0,0,.3);transform:translateY(-160%);transition:transform .4s cubic-bezier(.2,.9,.3,1);cursor:pointer;border:1px solid rgba(255,255,255,.7)}
+#notifbanner.show{transform:none}
+#notifbanner .ni{width:34px;height:34px;border-radius:9px;background:#fa5b7d;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+#notifbanner b{font-size:12px;display:block}#notifbanner span{font-size:11px;opacity:.65}
+#toast{position:absolute;bottom:120px;left:50%;transform:translate(-50%,12px);z-index:95;background:rgba(20,22,32,.86);color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* arcade game */
+#arcade .appbody{padding:8px 20px 30px}
+#gamewrap{position:relative;height:390px;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#141a3a,#2b1b52);border:1px solid rgba(255,255,255,.16)}
+#gcanvas{display:block;width:100%;height:100%;touch-action:none}
+#gover{position:absolute;inset:0;background:rgba(10,12,26,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff}
+#gover.hide{display:none}
+#gover h3{margin:0;font-size:24px}#gover p{margin:0;font-size:13px;opacity:.8}
+.gscore{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;font-size:13px;font-weight:700}
+.gscore b{font-size:20px;color:#ffd35c}
+/* side buttons */
+.side{position:absolute;width:3px;background:linear-gradient(#3d424c,#717784,#3d424c);border-radius:2px;z-index:2}
+.side.s1{left:-3px;top:130px;height:32px}.side.s2{left:-3px;top:190px;height:62px}.side.s3{left:-3px;top:270px;height:62px}
+.side.s4{right:-3px;top:210px;height:90px}
+#outside{position:fixed;right:18px;bottom:14px;color:rgba(255,255,255,.35);font-size:11px;letter-spacing:.08em;pointer-events:none}
+@media (max-height:700px){#outside{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="side s1"></div><div class="side s2"></div><div class="side s3"></div><div class="side s4"></div>
+  <div id="phone">
+    <div id="screen">
+      <div id="wall"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="ridge"></div><div class="grain"></div></div>
+      <div id="dim"></div>
+
+      <!-- Home screen -->
+      <div id="home">
+        <div id="widgets">
+          <div class="widget w-weather" data-app="weather"><div class="wl">Aurora Weather</div><div class="temp">21°</div><div class="cond">Partly cloudy · Lumen Bay</div><div class="sun"></div></div>
+          <div class="widget w-cal" data-app="calendar"><div class="bar"></div><div class="wl" id="wdow">WEDNESDAY</div><div class="day" id="wday">9</div><div class="mon" id="wmon">December</div></div>
+        </div>
+        <div id="grid"></div>
+        <div id="bottom">
+          <div id="dots"><i class="on"></i><i></i><i></i></div>
+          <div id="dock"></div>
+        </div>
+      </div>
+
+      <!-- App windows -->
+      <div id="apps"></div>
+
+      <!-- Folder -->
+      <div id="folder"><div class="fbox"><h3 id="ftitle">Utilities</h3><div class="fgrid" id="fgrid"></div><button class="btn gray close" id="fclose">Done</button></div></div>
+
+      <!-- Control Center -->
+      <div id="cc">
+        <div class="cct">CONTROL CENTER · swipe down from top-right to close</div>
+        <div class="ccgrid" id="ccgrid"></div>
+        <div class="ccwide"><label>Brightness <span id="brval">78%</span></label><input type="range" id="bright" min="20" max="100" value="78"></div>
+        <div class="ccwide"><label>Volume <span id="volval">45%</span></label><input type="range" id="vol" min="0" max="100" value="45"></div>
+        <button class="btn gray ccclose" id="ccclose">Close Control Center</button>
+      </div>
+
+      <!-- Notification banner -->
+      <div id="notifbanner"><div class="ni">✦</div><div><b id="nbt">Aurora OS</b><span id="nbb">Demo notification</span></div></div>
+
+      <!-- Lock screen -->
+      <div id="lock">
+        <div class="ltime" id="ltime">9:41</div><div class="ldate" id="ldate">Wednesday, December 9</div>
+        <div class="lnotif" id="lnotif"></div>
+        <div class="hint">Swipe up / click below to unlock</div>
+        <div class="flash" id="unlock">⌃</div>
+      </div>
+
+      <!-- Status bar & island -->
+      <div id="island"><span class="cam"></span><span class="itxt" id="islandtxt">● Now playing</span><span class="sens"></span></div>
+      <div id="status"><span id="stime">9:41</span><div class="right"><div class="bars"><i></i><i></i><i></i><i></i></div><div class="wifi"></div><div class="batt"><i id="battfill"></i></div></div></div>
+      <div id="homebar"></div>
+      <div id="toast"></div>
+    </div>
+  </div>
+</div>
+<div id="outside">AURORA OS · SIMULATION</div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s)=>document.querySelector(s);
+const el=(t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!==undefined)n.innerHTML=h;return n};
+const store={get(k,d){try{const v=localStorage.getItem('aurora_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aurora_'+k,JSON.stringify(v))}catch(e){}}};
+const state={
+  dark:store.get('dark',false), wifi:store.get('wifi',true), bt:store.get('bt',true),
+  plane:store.get('plane',false), flashlight:store.get('flash',false), focus:store.get('focus',false),
+  bright:store.get('bright',78), vol:store.get('vol',45), locked:true,
+  app:null, badge:store.get('badge',true), notifCount:0
+};
+if(!state.dark) document.documentElement.classList.add('light');
+$('#bright').value=state.bright;$('#vol').value=state.vol;
+$('#brval').textContent=state.bright+'%';$('#volval').textContent=state.vol+'%';
+
+const APP_DEFS=[
+  {id:'camera',name:'Camera',icon:'g-camera',art:'<span class="ic-ring"></span><span class="dot"></span>'},
+  {id:'notes',name:'Notes',icon:'g-notes',art:'<span class="ic-line"></span><span class="ic-line"></span><span class="ic-line"></span>'},
+  {id:'maps',name:'Maps',icon:'g-maps',art:'<span class="road"></span><span class="pin"></span>'},
+  {id:'clock',name:'Clock',icon:'g-clock',art:'<span class="ic-ring"></span><span class="h"></span><span class="m"></span><span class="c"></span>'},
+  {id:'music',name:'Music',icon:'g-music',art:'<span class="note">♪</span>'},
+  {id:'photos',name:'Photos',icon:'g-photos',art:'<span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span><span class="petal p4"></span><span class="petal p5"></span>'},
+  {id:'mail',name:'Mail',icon:'g-mail',badge:3,art:'<span class="env"></span>'},
+  {id:'health',name:'Health',icon:'g-health',art:'<span class="heart"></span>'},
+  {id:'pods',name:'Podcasts',icon:'g-pod',art:'<span class="wave"></span>'},
+  {id:'folder',name:'Utilities',icon:'g-folder',folder:true,art:'<span class="mini m1"></span><span class="mini m2"></span><span class="mini m3"></span><span class="mini m4"></span>'},
+  {id:'settings',name:'Settings',icon:'g-settings',art:'<span class="ic-ring"></span><span class="cog"></span>'},
+  {id:'arcade',name:'Arcade',icon:'g-arcade',art:'<span class="stick"></span><span class="pad"></span><span class="btns"></span>'},
+  {id:'weather',name:'Weather',icon:'g-maps',art:'<span class="sun" style="width:22px;height:22px;border-radius:50%;background:#ffd76a;box-shadow:0 0 12px #ffd76a"></span>'}
+];
+const FOLDER_APPS=['notes','clock','health','pods','weather','maps'];
+const DOCK=['mail','music','photos','settings'];
+const byId=id=>APP_DEFS.find(a=>a.id===id);
+
+function appNode(a,dock){
+  const n=el('div','app');n.dataset.app=a.id;
+  const ic=el('div','icon '+a.icon);ic.innerHTML=a.art||'';
+  if(a.badge&&state.badge){const b=el('div','badge',String(a.badge));ic.appendChild(b)}
+  n.appendChild(ic);
+  if(!dock)n.appendChild(el('div','lbl',a.name));
+  n.addEventListener('click',()=>{
+    if(state.locked)return;
+    if(a.folder)openFolder(); else openApp(a.id);
+  });
+  return n;
+}
+function buildHome(){
+  const g=$('#grid');g.innerHTML='';
+  APP_DEFS.filter(a=>!DOCK.includes(a.id)).forEach(a=>g.appendChild(appNode(a,false)));
+  const d=$('#dock');d.innerHTML='';
+  DOCK.forEach(id=>d.appendChild(appNode(byId(id),true)));
+}
+buildHome();
+
+/* ---------------- clock & dates ---------------- */
+function refreshClock(){
+  const d=new Date();
+  const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');
+  $('#stime').textContent=`${h}:${m}`;$('#ltime').textContent=`${h}:${m}`;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const mons=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('#ldate').textContent=`${days[d.getDay()]}, ${mons[d.getMonth()]} ${d.getDate()}`;
+  $('#wdow').textContent=days[d.getDay()].toUpperCase();
+  $('#wday').textContent=d.getDate();$('#wmon').textContent=mons[d.getMonth()];
+}
+refreshClock();setInterval(refreshClock,15000);
+
+/* ---------------- toast, island, notifications ---------------- */
+let toastT;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1700);
+}
+function island(text,ms=2600){
+  $('#islandtxt').textContent=text;$('#island').classList.add('expanded');
+  setTimeout(()=>$('#island').classList.remove('expanded'),ms);
+}
+const NOTIFS=[
+  {t:'Lumen Mail',b:'3 new messages from the studio',i:'✉',c:'#5db4ff'},
+  {t:'Aurora Weather',b:'Clear evening expected · 21°',i:'☀',c:'#ffb04c'},
+  {t:'Health',b:'You reached 8,240 steps today',i:'♥',c:'#ff7b8f'},
+  {t:'Reminders',b:'Demo: water the plants at 18:00',i:'✓',c:'#6ed0a0'}
+];
+function buildLockNotifs(){
+  const box=$('#lnotif');box.innerHTML='';
+  NOTIFS.slice(0,2).forEach((n,idx)=>{
+    const d=el('div','ln');d.innerHTML=`<div class="li" style="background:${n.c}">${n.i}</div><div><b>${n.t}</b><span>${n.b}</span></div>`;
+    d.addEventListener('click',()=>{pushNotif(idx);toast('Open the phone to view')});box.appendChild(d);
+  });
+}
+buildLockNotifs();
+let nbT;
+function pushNotif(idx){
+  const n=NOTIFS[idx%NOTIFS.length];
+  $('#nbt').textContent=n.t;$('#nbb').textContent=n.b;
+  $('#notifbanner .ni').style.background=n.c;$('#notifbanner .ni').textContent=n.i;
+  $('#notifbanner').classList.add('show');
+  state.notifCount++;island('● New notification');
+  clearTimeout(nbT);nbT=setTimeout(()=>$('#notifbanner').classList.remove('show'),4200);
+}
+$('#notifbanner').addEventListener('click',()=>{$('#notifbanner').classList.remove('show');toast('Notification opened');if(state.app!=='mail')openApp('mail')});
+setInterval(()=>{if(!state.locked&&!state.app&&Math.random()<.7)pushNotif(Math.floor(Math.random()*NOTIFS.length))},16000);
+
+/* ---------------- lock / unlock ---------------- */
+function setLocked(v){
+  state.locked=v;
+  $('#lock').classList.toggle('hidden',!v);
+  if(v){closeApp();$('#cc').classList.remove('show');$('#folder').classList.remove('show');$('#notifbanner').classList.remove('show')}
+  else{toast('Unlocked');island('● Face ID')}
+}
+$('#unlock').addEventListener('click',e=>{e.stopPropagation();setLocked(false)});
+$('#lock').addEventListener('click',e=>{if(e.target.id==='lock'||e.target.id==='unlock')setLocked(false)});
+let touchStartY=null;
+$('#screen').addEventListener('touchstart',e=>{touchStartY=e.touches[0].clientY},{passive:true});
+$('#screen').addEventListener('touchend',e=>{
+  if(touchStartY===null)return;
+  const dy=e.changedTouches[0].clientY-touchStartY;touchStartY=null;
+  const r=$('#screen').getBoundingClientRect();
+  const fromTop=e.changedTouches[0].clientY-r.top<110;
+  if(fromTop&&dy>55)openCC();
+  if(state.locked&&dy<-60)setLocked(false);
+},{passive:true});
+// status bar click on right side opens CC, left locks
+$('#status').addEventListener('click',e=>{
+  if(state.locked)return;
+  if(e.clientX>window.innerWidth/2)openCC(); else showLock();
+});
+function showLock(){setLocked(true);toast('Locked')}
+$('#homebar').addEventListener('click',()=>{
+  if(state.locked){setLocked(false);return}
+  if($('#cc').classList.contains('show')){$('#cc').classList.remove('show');return}
+  if($('#folder').classList.contains('show')){$('#folder').classList.remove('show');return}
+  closeApp();
+  toast(state.app?'Back to Home':'Home');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeApp();$('#cc').classList.remove('show');$('#folder').classList.remove('show')}
+  if(e.key==='l'||e.key==='L')setLocked(!state.locked);
+  if(arcadeActive&&(e.code==='Space'||e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key.toLowerCase()==='a'||e.key.toLowerCase()==='d')){
+    e.preventDefault();arcadeInput(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'?-1:1);
+  }
+});
+
+/* ---------------- control center ---------------- */
+const CC=[
+  {id:'plane',i:'✈',label:'Airplane Mode'},
+  {id:'wifi',i:'≋',label:'Wi-Fi',cls:'on'},
+  {id:'bt',i:'ᛒ',label:'Bluetooth',cls:'on'},
+  {id:'focus',i:'☾',label:'Focus'},
+  {id:'flash',i:'✦',label:'Flashlight',cls:'orange'},
+  {id:'dark',i:'◐',label:'Dark Mode',special:'dark'},
+  {id:'rotation',i:'↻',label:'Rotation',cls:'green'},
+  {id:'sound',i:'♫',label:'Sound',special:'sound'}
+];
+const ccState={rotation:true,sound:true};
+function buildCC(){
+  const g=$('#ccgrid');g.innerHTML='';
+  CC.forEach(c=>{
+    const b=el('button','cctile '+(c.cls||''),c.i);b.title=c.label;b.dataset.cc=c.id;
+    b.addEventListener('click',()=>toggleCC(c.id,b));g.appendChild(b);
+  });
+  syncCC();
+}
+function syncCC(){
+  document.querySelectorAll('.cctile').forEach(b=>{
+    const id=b.dataset.cc;
+    let on=false;
+    if(id==='dark')on=state.dark;
+    else if(id==='rotation'||id==='sound')on=ccState[id];
+    else on=state[id];
+    b.classList.toggle('on',on);
+    if(id==='dark')b.classList.toggle('orange',false);
+    if(id==='plane')b.classList.toggle('orange',on);
+    if(id==='flash')b.classList.toggle('orange',on);
+    if(id==='focus')b.classList.toggle('orange',on);
+    if(id==='wifi'||id==='bt')b.classList.add('on');
+  });
+  $('#battfill').style.width=(state.plane?'64':'72')+'%';
+  $('#status .bars').style.opacity=state.plane?'.35':'1';
+  $('#status .wifi').style.opacity=state.wifi&&!state.plane?'1':'.3';
+}
+function toggleCC(id,b){
+  if(id==='dark'){state.dark=!state.dark;store.set('dark',state.dark);document.documentElement.classList.toggle('light',!state.dark);toast(state.dark?'Dark Mode on':'Light Mode on');island(state.dark?'● Dark Mode':'● Light Mode');}
+  else if(id==='rotation'||id==='sound'){ccState[id]=!ccState[id];toast((id==='rotation'?'Rotation Lock':'Sound')+(ccState[id]?' on':' off'))}
+  else{
+    state[id]=!state[id];store.set(id,state[id]);
+    if(id==='plane'&&state[id]){state.wifi=false;store.set('wifi',false)}
+    if(id==='wifi'&&state.plane){state.plane=false;store.set('plane',false)}
+    toast(labelFor(id)+(state[id]?' on':' off'));island('● '+labelFor(id)+(state[id]?' On':' Off'));
+  }
+  syncCC();
+}
+function labelFor(id){return (CC.find(c=>c.id===id)||{label:id}).label}
+function openCC(){if(state.locked)return;$('#cc').classList.add('show');island('● Control Center')}
+$('#ccclose').addEventListener('click',()=>{$('#cc').classList.remove('show');toast('Control Center closed')});
+$('#cc').addEventListener('click',e=>{if(e.target.id==='cc')$('#cc').classList.remove('show')});
+$('#bright').addEventListener('input',e=>{state.bright=+e.target.value;store.set('bright',state.bright);$('#brval').textContent=state.bright+'%';$('#dim').style.background=`rgba(0,0,0,${(100-state.bright)/180})`});
+$('#vol').addEventListener('input',e=>{state.vol=+e.target.value;store.set('vol',state.vol);$('#volval').textContent=state.vol+'%'});
+buildCC();syncCC();
+
+/* ---------------- folder ---------------- */
+function openFolder(){
+  $('#ftitle').textContent='Utilities';
+  const g=$('#fgrid');g.innerHTML='';
+  FOLDER_APPS.forEach(id=>g.appendChild(appNode(byId(id),false)));
+  $('#folder').classList.add('show');
+}
+$('#fclose').addEventListener('click',()=>$('#folder').classList.remove('show'));
+$('#folder').addEventListener('click',e=>{if(e.target.id==='folder')$('#folder').classList.remove('show')});
+
+/* ---------------- app windows ---------------- */
+const APPS={};
+function register(id,html,onOpen){
+  const w=el('div','appwin');w.dataset.app=id;
+  w.innerHTML=`<div class="apptop"><button class="back" aria-label="Back to Home">‹</button><h2>${byId(id)?byId(id).name:id}</h2><span class="sub"></span></div><div class="appbody">${html}</div>`;
+  w.querySelector('.back').addEventListener('click',closeApp);
+  $('#apps').appendChild(w);APPS[id]={w,onOpen};
+}
+function openApp(id){
+  if(state.locked)return;
+  const a=APPS[id];if(!a){toast(byId(id)?byId(id).name+' is a demo icon':'Unknown app');return}
+  if(state.app&&state.app!==id)APPS[state.app].w.classList.remove('open');
+  state.app=id;a.w.classList.add('open');
+  $('#home').classList.add('minimized');$('#folder').classList.remove('show');
+  $('#cc').classList.remove('show');
+  if(a.onOpen)a.onOpen();
+  island('● '+(byId(id)?byId(id).name:id));
+}
+function closeApp(){
+  if(!state.app)return;
+  APPS[state.app].w.classList.remove('open');state.app=null;
+  $('#home').classList.remove('minimized');
+  if(arcadeActive)stopArcade();
+}
+$('#home').addEventListener('click',e=>{const w=e.target.closest('[data-app]');if(w){const id=w.dataset.app;if(id==='weather')openApp('weather');else if(id==='calendar')openApp('calendar')}});
+
+/* generic content builders */
+register('camera',`
+  <div class="card" style="padding:0;overflow:hidden"><div id="camlive" style="height:250px;background:radial-gradient(120% 100% at 30% 20%,#4a6d9c,#182238 60%,#0d1220);display:grid;place-items:center;position:relative"><div style="width:110px;height:110px;border:2px solid rgba(255,255,255,.6);border-radius:16px"></div><span style="position:absolute;bottom:12px;font-size:11px;opacity:.7">SIMULATED VIEWFINDER</span></div></div>
+  <div class="row"><span>Mode</span><b id="cammode">Photo</b></div>
+  <div class="tiles"><div class="tile" data-cam="Photo"><span style="font-size:26px">◎</span>Photo</div><div class="tile" data-cam="Portrait"><span style="font-size:26px">◉</span>Portrait</div><div class="tile" data-cam="Night"><span style="font-size:26px">☾</span>Night</div><div class="tile" data-cam="Panorama"><span style="font-size:26px">▭</span>Pano</div></div>
+  <button class="btn" id="shutter" style="width:100%;margin-top:14px">Capture demo photo</button>`,()=>{});
+$('#apps').addEventListener('click',e=>{
+  const t=e.target.closest('[data-cam]');
+  if(t){$('#cammode').textContent=t.dataset.cam;toast(t.dataset.cam+' mode')}
+  if(e.target.id==='shutter'){toast('Photo saved to demo library');island('● Photo captured')}
+});
+register('notes',`
+  <div class="card"><h3>Field notes</h3><div class="muted">Ideas for the weekend · sample data</div></div>
+  <div class="card"><h3>Grocery list</h3><div class="muted">Cloudberries, oat milk, notebooks, sunflower seeds.</div></div>
+  <div class="card"><h3>Dream log</h3><div class="muted">A glass aquarium floating above a quiet city.</div></div>
+  <button class="btn" id="newnote">+ New demo note</button>`,()=>{});
+$('#apps').addEventListener('click',e=>{if(e.target.id==='newnote'){const c=el('div','card','<h3>Untitled note</h3><div class="muted">Tap to imagine content here.</div>');$('.appwin[data-app=notes] .appbody').insertBefore(c,$('#newnote'));toast('Note added')}});
+register('maps',`<div class="card" style="padding:0;overflow:hidden"><div style="height:260px;background:linear-gradient(135deg,#a8d8b0,#7dc0a8);position:relative"><div style="position:absolute;inset:0;background:linear-gradient(58deg,transparent 46%,rgba(255,255,255,.9) 46% 53%,transparent 53%),linear-gradient(-32deg,transparent 60%,rgba(255,255,255,.6) 60% 65%,transparent 65%)"></div><div style="position:absolute;left:46%;top:40%;width:18px;height:18px;border-radius:50% 50% 50% 0;background:#ff6a58;transform:rotate(-45deg)"></div></div></div><div class="row"><span>Lumen Bay</span><b>2.4 km</b></div><div class="row"><span>Travel time</span><b>8 min</b></div><button class="btn" style="width:100%">Start demo route</button>`);
+register('clock',`<div class="card" style="text-align:center"><div id="bigclock" style="font-size:52px;font-weight:300;letter-spacing:-.04em">9:41</div><div class="muted">Lumen Bay · local time</div></div><div class="row"><span>Alarm</span><b>07:00 · Off</b></div><div class="row"><span>Stopwatch</span><b id="swv">00:00.0</b></div><button class="btn" id="swbtn">Start stopwatch</button>`);
+let swT=null,swStart=0,swAcc=0;
+$('#apps').addEventListener('click',e=>{if(e.target.id==='swbtn'){
+  if(swT){clearInterval(swT);swT=null;swAcc+=performance.now()-swStart;$('#swbtn').textContent='Start stopwatch'}
+  else{swStart=performance.now();swT=setInterval(()=>{const ms=swAcc+performance.now()-swStart;const s=Math.floor(ms/1000);$('#swv').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}.${Math.floor(ms%1000/100)}`},80);$('#swbtn').textContent='Stop stopwatch'}
+}});
+register('music',`<div class="card" style="text-align:center"><div style="width:130px;height:130px;border-radius:18px;margin:6px auto 14px;background:linear-gradient(140deg,#7b5fd0,#f06a92,#ffb15e)"></div><h3 id="track">Neon Tide</h3><div class="muted">Lumen Echoes · Fictional Album</div><div style="margin-top:14px"><button class="btn gray" id="prev">‹‹</button> <button class="btn" id="play">▶ Play</button> <button class="btn gray" id="next">››</button></div></div><div class="row"><span>Up next</span><b>Glass Garden</b></div>`);
+const TRACKS=['Neon Tide','Glass Garden','Slow Orbit','Paper Moons'];let ti=0,playing=false;
+$('#apps').addEventListener('click',e=>{
+  if(e.target.id==='play'){playing=!playing;$('#play').textContent=playing?'❚❚ Pause':'▶ Play';island(playing?'● Now playing':'● Paused');toast(playing?'Playing demo track':'Paused')}
+  if(e.target.id==='next'||e.target.id==='prev'){ti=(ti+(e.target.id==='next'?1:3))%4;$('#track').textContent=TRACKS[ti];toast(TRACKS[ti])}
+});
+register('photos',`<div class="tiles" id="photogrid"></div><div class="muted" style="margin-top:12px">Demo library · procedurally generated gradients, no external images.</div>`,()=>{
+  const g=$('#photogrid');if(g.children.length)return;
+  const cols=['linear-gradient(140deg,#ff9a6c,#8b4fb8)','linear-gradient(140deg,#6ed0f0,#1e4f9c)','linear-gradient(140deg,#ffd36a,#e0567b)','linear-gradient(140deg,#78d8a8,#2b6c7b)','linear-gradient(140deg,#b48cf0,#3b2c80)','linear-gradient(140deg,#f7f0d8,#8fa5c0)'];
+  cols.forEach((c,i)=>{const t=el('div','tile');t.style.background=c;t.innerHTML=`<span style="font-size:11px">Memory ${i+1}</span>`;t.addEventListener('click',()=>toast('Memory '+(i+1)+' opened'));g.appendChild(t)});
+});
+register('mail',`<div class="row"><span>Inbox</span><b>3 unread</b></div>
+  <div class="card"><h3>Welcome to Aurora</h3><div class="muted">Thanks for trying this fictional device. Everything here is simulated.</div></div>
+  <div class="card"><h3>Studio · Weekly notes</h3><div class="muted">The prototype review is scheduled for Thursday at 14:00.</div></div>
+  <div class="card"><h3>Lumen Weather</h3><div class="muted">Clear skies over the bay all week.</div></div>
+  <button class="btn" id="markread">Mark all as read</button>`,()=>{});
+$('#apps').addEventListener('click',e=>{if(e.target.id==='markread'){state.badge=false;store.set('badge',false);buildHome();$('.appwin[data-app=mail] .row b').textContent='0 unread';toast('All mail read')}});
+register('health',`<div class="card"><h3>Today</h3><div class="big" style="font-size:34px;font-weight:300">8,240</div><div class="muted">steps · synthetic sample data</div></div><div class="row"><span>Active energy</span><b>412 kcal</b></div><div class="row"><span>Resting pulse</span><b>62 bpm</b></div><div class="row"><span>Sleep</span><b>7 h 24 m</b></div>`);
+register('pods',`<div class="card"><h3>Signal & Static · Ep. 12</h3><div class="muted">A fictional show about imaginary cities. 38 min.</div></div><button class="btn" id="podplay">▶ Play episode</button>`);
+$('#apps').addEventListener('click',e=>{if(e.target.id==='podplay'){e.target.textContent='❚❚ Playing (demo)';toast('Demo episode playing');island('● Now playing')}});
+register('weather',`<div class="card" style="text-align:center"><div style="font-size:64px;font-weight:200">21°</div><h3>Partly Cloudy</h3><div class="muted">Lumen Bay · feels like 20°</div></div><div class="row"><span>High / Low</span><b>24° / 16°</b></div><div class="row"><span>Humidity</span><b>54%</b></div><div class="row"><span>Wind</span><b>7 km/h NW</b></div><div class="tiles"><div class="tile"><span class="big">18°</span>18:00</div><div class="tile"><span class="big">16°</span>21:00</div></div>`);
+register('calendar',`<div class="card" style="text-align:center"><h3>December 2026</h3><div class="muted">Wednesday 9</div></div><div class="row"><span>10:00</span><b>Design sync</b></div><div class="row"><span>14:00</span><b>Prototype review</b></div><div class="row"><span>18:00</span><b>Water the plants</b></div><div class="muted" style="margin-top:10px">All events are fictional.</div>`);
+register('settings',`
+  <div class="card"><div class="row" style="border:none"><div><b>Aurora Device</b><div class="muted">Model · <span id="modelname">hy4</span></div></div><span style="font-size:24px">◇</span></div></div>
+  <div class="card"><h3>Appearance</h3><div class="row"><span>Dark Mode</span><button class="sw" id="darksw"></button></div><div class="row"><span>Notification badges</span><button class="sw" id="badgesw"></button></div></div>
+  <div class="card"><h3>Connectivity</h3><div class="row"><span>Wi-Fi</span><button class="sw" id="wifisw"></button></div><div class="row"><span>Bluetooth</span><button class="sw" id="btsw"></button></div><div class="row"><span>Airplane Mode</span><button class="sw" id="planesw"></button></div></div>
+  <div class="card"><h3>Simulated actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="sendnotif">Send notification</button><button class="btn gray" id="lockbtn">Lock now</button><button class="btn gray" id="ccbtn">Control Center</button></div></div>
+  <div class="card"><h3>About</h3><div class="muted">Aurora OS 4.2 (demo build)<br>Device model: <b id="modelname2">hy4</b><br>Storage: 128 GB · 41.6 GB used<br>Serial: AUR-00-DEMO-42<br><br>This is a browser-only simulation with fictional names, synthetic values and CSS-only icons. No network requests, no access to the host system.</div></div>`,()=>syncSettings());
+function syncSettings(){
+  const set=(id,v)=>{const b=$(id);if(b)b.classList.toggle('on',v)};
+  set('#darksw',state.dark);set('#badgesw',state.badge);set('#wifisw',state.wifi);set('#btsw',state.bt);set('#planesw',state.plane);
+}
+$('#apps').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='sendnotif'){pushNotif(Math.floor(Math.random()*NOTIFS.length));toast('Demo notification sent')}
+  if(id==='lockbtn')showLock();
+  if(id==='ccbtn')openCC();
+  const map={darksw:'dark',badgesw:'badge',wifisw:'wifi',btsw:'bt',planesw:'plane'};
+  if(map[id]){
+    state[map[id]]=!state[map[id]];store.set(map[id],state[map[id]]);
+    if(map[id]==='dark')document.documentElement.classList.toggle('light',!state.dark);
+    if(map[id]==='badge')buildHome();
+    if(map[id]==='plane'&&state.plane){state.wifi=false;store.set('wifi',false)}
+    syncSettings();syncCC();toast(labelFor(map[id]==='dark'?'dark':map[id]==='badge'?'focus':map[id])+(state[map[id]]?' on':' off'));
+  }
+});
+
+/* ---------------- Arcade: tap-to-dodge ---------------- */
+register('arcade',`
+  <div class="gscore"><span>SCORE <b id="gscore">0</b></span><span>BEST <b id="gbest">0</b></span></div>
+  <div id="gamewrap"><canvas id="gcanvas"></canvas>
+    <div id="gover"><h3 id="gotitle">Dodge Orbit</h3><p id="gotext">Tap left / right or use ← → / A D to move.<br>Avoid the falling shards.</p><button class="btn" id="gstart">START GAME</button></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn gray" id="grestart" style="flex:1">Restart</button><button class="btn gray" id="gleft" style="flex:1">◀</button><button class="btn gray" id="gright" style="flex:1">▶</button></div>
+  <div class="muted" style="margin-top:10px">Controls: click / tap either half of the play field, arrow keys, A / D, or the buttons above.</div>`,()=>startArcade());
+let arcadeActive=false,gameRAF=0,gctx=null,gcv=null,W=0,H=0,player=null,shards=[],gScore=0,gBest=store.get('arcade_best',0),gLast=0,gSpawn=0,gSpeed=1,gRunning=false;
+function initArcade(){
+  if(gctx)return;
+  gcv=$('#gcanvas');gctx=gcv.getContext('2d');
+  $('#gbest').textContent=gBest;
+  const size=()=>{const r=gcv.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;gcv.width=W*dpr;gcv.height=H*dpr;gctx.setTransform(dpr,0,0,dpr,0,0)};
+  size();new ResizeObserver(size).observe(gcv);
+  gcv.addEventListener('pointerdown',e=>{if(!gRunning)return;const r=gcv.getBoundingClientRect();arcadeInput(e.clientX-r.left<W/2?-1:1)});
+  $('#gstart').addEventListener('click',()=>{startGame()});
+  $('#grestart').addEventListener('click',()=>{startGame()});
+  $('#gleft').addEventListener('click',()=>arcadeInput(-1));
+  $('#gright').addEventListener('click',()=>arcadeInput(1));
+}
+function arcadeInput(dir){if(!gRunning||!player)return;player.x=Math.max(18,Math.min(W-18,player.x+dir*Math.max(34,W*.16)));drawGame()}
+function startArcade(){initArcade();arcadeActive=true;drawGame()}
+function stopArcade(){arcadeActive=false;gRunning=false;cancelAnimationFrame(gameRAF)}
+function startGame(){
+  initArcade();arcadeActive=true;
+  player={x:W/2,y:H-42,r:12};shards=[];gScore=0;gSpawn=0;gSpeed=1;gRunning=true;gLast=performance.now();
+  $('#gscore').textContent='0';$('#gover').classList.add('hide');
+  cancelAnimationFrame(gameRAF);gameRAF=requestAnimationFrame(loopGame);
+}
+function endGame(){
+  gRunning=false;cancelAnimationFrame(gameRAF);
+  if(gScore>gBest){gBest=gScore;store.set('arcade_best',gBest);$('#gbest').textContent=gBest}
+  $('#gover').classList.remove('hide');
+  $('#gotitle').textContent='Game Over';
+  $('#gotext').innerHTML=`Score: <b>${gScore}</b> · Best: <b>${gBest}</b><br>Try again?`;$('#gstart').textContent='PLAY AGAIN';
+  toast('Arcade score '+gScore);
+}
+function loopGame(now){
+  if(!gRunning)return;
+  const dt=Math.min((now-gLast)/1000,.05);gLast=now;
+  gSpeed=1+gScore*.018;gSpawn-=dt;
+  if(gSpawn<=0){shards.push({x:14+Math.random()*(W-28),y:-14,r:9+Math.random()*7,v:(90+Math.random()*70)*gSpeed,rot:Math.random()*6});gSpawn=Math.max(.24,.78-gScore*.012)}
+  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.y+=s.v*dt;s.rot+=dt*3;
+    if(s.y>H+20){shards.splice(i,1);gScore++;$('#gscore').textContent=gScore;continue}
+    if(Math.hypot(s.x-player.x,s.y-player.y)<s.r+player.r){endGame();return}
+  }
+  drawGame();gameRAF=requestAnimationFrame(loopGame);
+}
+function drawGame(){
+  if(!gctx)return;
+  gctx.clearRect(0,0,W,H);
+  gctx.fillStyle='#1b1740';gctx.fillRect(0,0,W,H);
+  gctx.strokeStyle='rgba(255,255,255,.07)';gctx.lineWidth=1;
+  for(let y=20;y<H;y+=34){gctx.beginPath();gctx.moveTo(0,y);gctx.lineTo(W,y);gctx.stroke()}
+  gctx.strokeStyle='rgba(255,255,255,.15)';gctx.setLineDash([4,8]);gctx.beginPath();gctx.moveTo(W/2,0);gctx.lineTo(W/2,H);gctx.stroke();gctx.setLineDash([]);
+  gctx.fillStyle='rgba(110,231,245,.35)';gctx.fillRect(0,H-8,W,8);
+  for(const s of shards){
+    gctx.save();gctx.translate(s.x,s.y);gctx.rotate(s.rot);
+    gctx.fillStyle='#ff7a8a';
+    gctx.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;gctx.lineTo(Math.cos(a)*s.r,Math.sin(a)*s.r*1.5)}gctx.closePath();gctx.fill();gctx.restore();
+  }
+  if(player){
+    gctx.save();gctx.translate(player.x,player.y);
+    gctx.fillStyle='#7bf0c0';
+    gctx.beginPath();gctx.moveTo(0,-14);gctx.lineTo(12,10);gctx.lineTo(0,5);gctx.lineTo(-12,10);gctx.closePath();gctx.fill();
+    gctx.restore();
+  }
+}
+
+/* ---------------- page dots & widget clicks ---------------- */
+$('#dots').querySelectorAll('i').forEach((d,i)=>d.addEventListener('click',()=>{
+  $('#dots').querySelectorAll('i').forEach(x=>x.classList.remove('on'));d.classList.add('on');
+  toast(i===0?'Home page':i===1?'Widgets page (demo)':'App library (demo)');
+}));
+
+/* ---------------- responsive scaling ---------------- */
+function fit(){
+  const pad=window.innerWidth<700?16:60;
+  const s=Math.min((window.innerWidth-pad)/390,(window.innerHeight-pad)/844,1.12);
+  document.documentElement.style.setProperty('--scale',s);
+  $('#stage').style.transform=`scale(${s})`;
+}
+addEventListener('resize',fit);fit();
+// Expose a tiny debug handle for verification (no external access)
+window.__aurora={state,openApp,closeApp,openCC,setLocked,pushNotif,startGame,arcadeInput,get arcade(){return{gRunning,gScore,player,shards}}};
+})();
+</script>
+</body>
+</html>

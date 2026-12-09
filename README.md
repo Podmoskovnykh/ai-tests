@@ -321,6 +321,8 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 </details>
 
 </details>
+
+<details>
 <summary><code>gpt-5.5</code></summary>
 
 <details>
@@ -381,8 +383,6 @@ OpenRouter: $2.00 за 1 млн входных токенов, $10.00 за 1 м�
 <summary>Effort: не зафиксирован</summary>
 
 - **09-05-2026 · Анимация растения (архив)** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/qwen3.5-flash/unspecified/svg/index.html)
-
-</details>
 
 </details>
 

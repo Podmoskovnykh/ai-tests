@@ -14,6 +14,24 @@
 ### Бюджетный уровень (≤ $1.00)
 
 <details>
+<summary><code>qwen3.8-flash</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `qwen/qwen3.8-flash`, «Qwen: Qwen3.8 Flash»): $0.113/M вход + $0.382/M выход = $0.495 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/qwen/qwen3.8-flash)).
+
+<details>
+<summary>Effort: high</summary>
+
+- **09-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/qwen3.8-flash/high/aquarium/index.html)
+
+- **09-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/qwen3.8-flash/high/game/index.html)
+
+- **09-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/qwen3.8-flash/high/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>muse-ember-1.1</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `meta/muse-ember-1.1:free`, «Meta: Muse Ember 1.1 (free)», бесплатный вариант): $0.00/M вход + $0.00/M выход = $0.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/meta/muse-ember-1.1:free)).

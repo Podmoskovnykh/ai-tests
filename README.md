@@ -154,6 +154,24 @@
 </details>
 
 <details>
+<summary><code>kimi-k3.1-pro</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `moonshotai/kimi-k3.1-pro`, «MoonshotAI: Kimi K3.1 Pro»): $0.253/M вход + $8.10/M выход = $8.353 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/moonshotai/kimi-k3.1-pro)).
+
+<details>
+<summary>Effort: high</summary>
+
+- **09-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/kimi-k3.1-pro/high/aquarium/index.html)
+
+- **09-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/kimi-k3.1-pro/high/game/index.html)
+
+- **09-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/kimi-k3.1-pro/high/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>gemini-4-hydrogen</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `google/gemini-4-hydrogen`, «Google: Gemini 4 Hydrogen»): $1.50/M вход + $7.50/M выход = $9.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/google/gemini-4-hydrogen)).
@@ -245,6 +263,24 @@
 </details>
 
 ### Премиум-уровень (> $10.00)
+
+<details>
+<summary><code>gpt-6.2-astra</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `openai/gpt-6.2-astra`, «OpenAI: GPT-6.2 Astra»): $8.00/M вход + $40.00/M выход = $48.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.2-astra)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **10-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-astra/max/aquarium/index.html)
+
+- **10-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-astra/max/game/index.html)
+
+- **10-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.2-astra/max/iphone/index.html)
+
+</details>
+
+</details>
 
 <details>
 <summary><code>gpt-6.2-sol</code></summary>

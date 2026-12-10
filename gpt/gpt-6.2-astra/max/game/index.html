@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f1bd83" />
+    <link rel="icon" href="data:," />
+    <title>Cinder Run · Chrome Dino</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #f2bd85;
+        color: #382d30;
+        font-family: 'Barlow', system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: manipulation;
+      }
+      header,
+      .stats,
+      .commands,
+      #result {
+        position: fixed;
+      }
+      header {
+        left: clamp(18px, 4vw, 72px);
+        top: clamp(19px, 4vh, 56px);
+        pointer-events: none;
+      }
+      header p,
+      .label {
+        font:
+          700 10px/1.2 'IBM Plex Mono',
+          ui-monospace,
+          monospace;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+      }
+      header p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 5px;
+      }
+      header p:before {
+        content: '';
+        width: 24px;
+        height: 3px;
+        background: #c25635;
+        transform: skew(-22deg);
+      }
+      h1 {
+        font:
+          900 italic clamp(34px, 5.8vw, 84px)/0.94 'Barlow Condensed',
+          'Arial Narrow',
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.085em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+      h1 span {
+        color: #ab432c;
+      }
+      .stats {
+        right: clamp(18px, 4vw, 72px);
+        top: clamp(19px, 4vh, 56px);
+        text-align: right;
+        pointer-events: none;
+      }
+      .label {
+        display: block;
+        color: #6e5148;
+      }
+      .stats strong {
+        display: block;
+        font:
+          750 clamp(30px, 4.4vw, 61px)/1.1 'Barlow Condensed',
+          ui-monospace,
+          monospace;
+        letter-spacing: -0.09em;
+        font-variant-numeric: tabular-nums;
+      }
+      .stats strong small {
+        font: 700 13px system-ui;
+        letter-spacing: 0;
+        margin-left: 5px;
+      }
+      .pace {
+        margin-top: 3px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .commands {
+        bottom: max(22px, env(safe-area-inset-bottom));
+        left: clamp(18px, 4vw, 72px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      button {
+        border: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        font:
+          700 14px/1 system-ui,
+          sans-serif;
+        min-height: 43px;
+      }
+      .jump,
+      .again {
+        border-radius: 9px;
+        background: #3b3030;
+        color: #fff3d8;
+        padding: 10px 18px;
+        box-shadow:
+          0 3px 0 #261c1a,
+          0 5px 16px #39241c2e;
+      }
+      .jump {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .jump kbd {
+        font:
+          650 10px ui-monospace,
+          monospace;
+        letter-spacing: 0.12em;
+        border: 1px solid #fce4c47a;
+        border-bottom-width: 2px;
+        padding: 4px 5px;
+        border-radius: 4px;
+      }
+      .jump:active,
+      .again:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff6da;
+        outline-offset: 4px;
+      }
+      #result {
+        bottom: clamp(20px, 5vh, 70px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fff1d9f5;
+        border: 1px solid #60382e38;
+        box-shadow: 0 9px 40px #683c3240;
+        border-radius: 14px;
+        padding: 18px 21px;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        max-width: calc(100% - 28px);
+        backdrop-filter: blur(12px);
+      }
+      #result h2 {
+        font:
+          800 23px/1.1 'Barlow',
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.045em;
+        margin: 4px 0;
+      }
+      #record {
+        font: 12px system-ui;
+        color: #73584a;
+      }
+      .again {
+        white-space: nowrap;
+        background: #a4482c;
+        box-shadow: 0 3px 0 #793523;
+      }
+      .notice {
+        position: fixed;
+        top: 46%;
+        width: 100%;
+        text-align: center;
+        color: #452f30;
+        font-weight: 650;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 600px) {
+        .label,
+        header p {
+          font-size: 9px;
+        }
+        .commands {
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        #result {
+          width: max-content;
+          gap: 17px;
+          padding: 15px 17px;
+        }
+        h1 {
+          font-size: clamp(33px, 8.8vw, 51px);
+        }
+        .pace {
+          font-size: 11px;
+        }
+      }
+      @media (max-height: 430px) {
+        header,
+        .stats {
+          top: 12px;
+        }
+        .commands,
+        #result {
+          bottom: 12px;
+        }
+        h1 {
+          font-size: 31px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      aria-label="Cinder Run, a low-poly desert runner. Tap the trail or press Space to jump."
+      id="desert"
+    ></canvas>
+    <header>
+      <p>Chrome Dino</p>
+      <h1>Cinder <span>Run</span></h1>
+    </header>
+    <div class="stats">
+      <span class="label">Distance</span><strong><span id="score">00000</span><small>m</small></strong>
+      <div class="pace">Pace <span id="pace">5.4</span> m/s</div>
+    </div>
+    <div class="commands">
+      <button class="jump" id="jump">Jump <kbd>SPACE</kbd></button>
+    </div>
+    <section id="result" aria-live="polite" hidden>
+      <div>
+        <span class="label">Trail ended</span>
+        <h2 id="total">0 metres</h2>
+        <span id="record"></span>
+      </div>
+      <button class="again" id="restart">Run again ↗</button>
+    </section>
+    <p class="notice" id="loading" role="status">Opening the trail…</p>
+    <script
+      type="module"
+      onerror="
+        document.getElementById('loading').textContent =
+          'The 3D library could not load. Reload to try again.'
+      "
+    >
+      import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+      const canvas = document.querySelector('#desert'),
+        score = document.querySelector('#score'),
+        pace = document.querySelector('#pace'),
+        result = document.querySelector('#result'),
+        commands = document.querySelector('.commands');
+      const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.outputColorSpace = T.SRGBColorSpace;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      const scene = new T.Scene(),
+        camera = new T.PerspectiveCamera(37, 1, 0.1, 180),
+        TAU = Math.PI * 2;
+      const vector = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+      let seed = 9715;
+      function rand() {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      const range = (a, b) => a + (b - a) * rand();
+      const clay = (color, extra = {}) =>
+        new T.MeshStandardMaterial({ color, roughness: 0.94, flatShading: true, ...extra });
+      function group(parent = scene) {
+        const g = new T.Group();
+        parent.add(g);
+        return g;
+      }
+      function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+        const o = new T.Mesh(geometry, material);
+        o.position.set(x, y, z);
+        parent.add(o);
+        return o;
+      }
+      const slab = new T.BoxGeometry(1, 1, 1),
+        rockGeo = new T.DodecahedronGeometry(1, 0),
+        roundGeo = new T.IcosahedronGeometry(1, 0);
+      function stone(p, m, x, y, z, w, h, d, geometry = rockGeo) {
+        const o = mesh(p, geometry, m, x, y, z);
+        o.scale.set(w, h, d);
+        return o;
+      }
+      function block(p, m, x, y, z, w, h, d) {
+        return stone(p, m, x, y, z, w, h, d, slab);
+      }
+      function rod(p, m, from, to, r, end = r, sides = 7) {
+        const dir = vector().subVectors(to, from),
+          o = mesh(p, new T.CylinderGeometry(end, r, dir.length(), sides), m);
+        o.position.copy(from).lerp(to, 0.5);
+        o.quaternion.setFromUnitVectors(vector(0, 1, 0), dir.normalize());
+        return o;
+      }
+      const sky = document.createElement('canvas');
+      sky.width = 1200;
+      sky.height = 700;
+      const ctx = sky.getContext('2d');
+      function paintSky() {
+        const w = sky.width,
+          h = sky.height,
+          g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#81c5c6');
+        g.addColorStop(0.39, '#e8cfaa');
+        g.addColorStop(0.67, '#f5b981');
+        g.addColorStop(1, '#e79a71');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        const x = w * 0.72,
+          y = h * 0.293,
+          r = h * 0.086,
+          glow = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 2.8);
+        glow.addColorStop(0, '#fff0b5b0');
+        glow.addColorStop(1, '#fff0b500');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fff0ba';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+        for (const [cx, cy, sz] of [
+          [0.25, 0.25, 1],
+          [0.81, 0.18, 0.68],
+          [0.53, 0.34, 0.66],
+          [0.07, 0.41, 0.51],
+        ]) {
+          ctx.fillStyle = '#fff2cfad';
+          ctx.beginPath();
+          for (const [dx, dy] of [
+            [-71, 4],
+            [-53, -3],
+            [-30, -4],
+            [-20, -12],
+            [4, -15],
+            [15, -7],
+            [38, -7],
+            [43, -2],
+            [77, 2],
+            [54, 5],
+            [-50, 6],
+          ])
+            ctx.lineTo(cx * w + dx * sz, cy * h + dy * sz);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      function updateSky() {
+        sky.width = Math.min(1600, Math.round((850 * innerWidth) / innerHeight));
+        sky.height = 850;
+        paintSky();
+        scene.background?.dispose();
+        scene.background = new T.CanvasTexture(sky);
+        scene.background.colorSpace = T.SRGBColorSpace;
+      }
+      scene.fog = new T.FogExp2('#efb589', 0.018);
+      scene.add(new T.HemisphereLight('#fff6ce', '#e1a78c', 1.98));
+      const sun = new T.DirectionalLight('#ffe5bf', 2.12);
+      sun.position.set(-6, 12, 7);
+      scene.add(sun);
+      const warm = clay('#d38a58'),
+        sand = clay('#eab075'),
+        pale = clay('#f0c58a'),
+        darkSand = clay('#b86c49'),
+        green = clay('#397d6d'),
+        greenSide = clay('#55947b'),
+        bud = clay('#e29b60'),
+        basalt = clay('#87645c');
+      // Faceted rings keep the eroded strata continuous around each mesa.
+      function mesa(parent, x, z, r, h, distant = false) {
+        const n = 8 + Math.floor(rand() * 4),
+          rough = Array.from({ length: n }, () => range(0.76, 1.21)),
+          shift = range(0, TAU);
+        const sections = [
+          [0, 1.35],
+          [0.16, 1.04],
+          [0.24, 0.91],
+          [0.53, 0.79],
+          [0.57, 0.8],
+          [0.64, 0.71],
+          [0.88, 0.66],
+          [0.94, 0.69],
+          [1, 0.6],
+        ];
+        const pal = distant
+          ? [
+              '#b58a86',
+              '#bb8980',
+              '#c98c7a',
+              '#ad7b78',
+              '#cd9784',
+              '#ad7979',
+              '#cc9080',
+              '#d6a08c',
+              '#d3a48d',
+            ]
+          : [
+              '#ab634a',
+              '#c47e55',
+              '#be704e',
+              '#e3a073',
+              '#ad5f48',
+              '#c17a58',
+              '#a75c49',
+              '#dc9867',
+              '#edb57e',
+            ];
+        const pos = [],
+          col = [];
+        const point = (l, j) => {
+          const [y, s] = sections[l],
+            i = j % n,
+            a = shift + (i * TAU) / n;
+          return [
+            Math.cos(a) * r * rough[i] * s + 0.14 * y * r,
+            y * h,
+            Math.sin(a) * r * 0.66 * rough[i] * s,
+          ];
+        };
+        function face(a, b, c, color) {
+          pos.push(...a, ...b, ...c);
+          const q = new T.Color(color).multiplyScalar(range(0.91, 1.04));
+          for (let i = 0; i < 3; i++) col.push(q.r, q.g, q.b);
+        }
+        for (let l = 0; l < sections.length - 1; l++)
+          for (let j = 0; j < n; j++) {
+            const a = point(l, j),
+              b = point(l, j + 1),
+              c = point(l + 1, j + 1),
+              d = point(l + 1, j);
+            face(a, d, b, pal[l]);
+            face(d, c, b, pal[l]);
+          }
+        for (let j = 0; j < n; j++) face([0.14 * r, h, 0], point(8, j + 1), point(8, j), pal[8]);
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+        geo.computeVertexNormals();
+        return mesh(parent, geo, clay('white', { vertexColors: true, side: T.DoubleSide }), x, -0.1, z);
+      }
+      const scenery = [];
+      function scrolling(o, span, factor) {
+        scenery.push({ o, start: o.position.x, span, factor });
+        return o;
+      }
+      for (let i = 0; i < 13; i++)
+        scrolling(
+          mesa(scene, -50 + i * 8.3, -range(28, 38), range(3.0, 7.5), range(2.6, 8.3), true),
+          108,
+          0.22,
+        );
+      for (let i = 0; i < 11; i++)
+        scrolling(
+          mesa(scene, -36 + i * 7.1, -range(11, 22), range(1.45, 3.65), range(1.62, 5.1)),
+          78.1,
+          0.5,
+        );
+      const ground = mesh(scene, new T.PlaneGeometry(320, 190), sand, 0, -0.14, -12);
+      ground.rotation.x = -Math.PI / 2;
+      const facetMat = clay('white', { vertexColors: true, side: T.DoubleSide });
+      function groundTile(i) {
+        const g = group(),
+          pos = [],
+          color = [];
+        g.position.x = i * 12;
+        const rows = [-13, -7, -3, -1.18, 1.18, 2.8, 5.9, 11, 48];
+        const verts = rows.map((z, j) =>
+          Array.from({ length: 9 }, (_, k) => {
+            const edge = k === 0 || k === 8;
+            return [
+              k * 1.5 + (edge ? 0 : range(-0.35, 0.35)),
+              j === 3 || j === 4 ? -0.019 : edge ? 0 : range(-0.09, 0.052),
+              z + (edge ? 0 : range(-0.16, 0.16)),
+            ];
+          }),
+        );
+        function tri(a, b, c, tint) {
+          pos.push(...a, ...b, ...c);
+          const col = new T.Color(tint).multiplyScalar(range(0.94, 1.035));
+          for (let k = 0; k < 3; k++) color.push(col.r, col.g, col.b);
+        }
+        for (let j = 0; j < rows.length - 1; j++)
+          for (let k = 0; k < 8; k++) {
+            const a = verts[j][k],
+              b = verts[j][k + 1],
+              c = verts[j + 1][k + 1],
+              d = verts[j + 1][k],
+              shade = j === 3 ? '#e8ae71' : j === 4 || j === 2 ? '#d79260' : '#ce8659';
+            tri(a, d, b, shade);
+            tri(d, c, b, shade);
+          }
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new T.Float32BufferAttribute(color, 3));
+        geo.computeVertexNormals();
+        mesh(g, geo, facetMat);
+        return g;
+      }
+      function cactus(parent, x, y, z, scale, arms = 2) {
+        const c = group(parent);
+        c.position.set(x, y, z);
+        c.scale.setScalar(scale);
+        const V = vector;
+        rod(c, green, V(), V(0, 0.91, 0), 0.13, 0.119, 7);
+        stone(c, greenSide, 0, 0.9, 0, 0.126, 0.112, 0.121, roundGeo);
+        for (let i = 0; i < arms; i++) {
+          const s = i % 2 ? -1 : 1,
+            b = i % 2 ? 0.37 : 0.52,
+            tip = i % 2 ? 0.68 : 0.84;
+          rod(c, green, V(s * 0.06, b, 0), V(s * 0.265, b + 0.09, 0.008), 0.097, 0.087);
+          rod(
+            c,
+            greenSide,
+            V(s * 0.265, b + 0.09, 0.008),
+            V(s * 0.265, tip + 0.08, 0.008),
+            0.089,
+            0.076,
+          );
+          stone(c, greenSide, s * 0.265, tip + 0.08, 0.008, 0.084, 0.064, 0.082, roundGeo);
+        }
+        if (arms === 2) stone(c, bud, 0.016, 1.01, 0.015, 0.052, 0.06, 0.054, roundGeo);
+        return c;
+      }
+      function agave(parent, x, z, s) {
+        const g = group(parent);
+        g.position.set(x, 0, z);
+        for (let j = 0; j < 7; j++) {
+          const a = j * 2.4,
+            r = s * range(0.31, 0.74);
+          rod(
+            g,
+            j % 2 ? green : greenSide,
+            vector(0, 0.02, 0),
+            vector(r * Math.cos(a), s * range(0.26, 0.73), r * Math.sin(a)),
+            s * 0.1,
+            0.003,
+            4,
+          );
+        }
+        return g;
+      }
+      for (let i = 0; i < 6; i++) {
+        const tile = groundTile(i);
+        for (let k = 0; k < 32; k++) {
+          const x = range(0.2, 11.8),
+            z = (k % 2 ? 1 : -1) * range(1.45, 5.8),
+            s = range(0.046, 0.22);
+          stone(
+            tile,
+            k % 3 === 0 ? darkSand : k % 3 === 1 ? warm : pale,
+            x,
+            0.009,
+            z,
+            s * 1.5,
+            s * 0.61,
+            s,
+            roundGeo,
+          );
+        }
+        for (let k = 0; k < 4; k++) {
+          const x = range(0.5, 11.5);
+          if (k % 2) cactus(tile, x, 0, -range(3.2, 7), range(0.34, 0.78), 1);
+          else agave(tile, x, (k === 2 ? -1 : 1) * range(2.3, 5.5), range(0.2, 0.65));
+        }
+        scrolling(tile, 72, 1);
+      }
+      // A tapered, counterbalanced rex with a separate lower jaw and three load-bearing toes per foot.
+      const hide = clay('#388974'),
+        shade = clay('#286e63'),
+        belly = clay('#a9bea0'),
+        scute = clay('#226558'),
+        tooth = clay('#f7e4be'),
+        jaw = clay('#633e38'),
+        black = clay('#1d3031');
+      function bodyVolume(p, rings, sides = 8) {
+        const pos = [],
+          rgb = [];
+        const ring = (i, j) => {
+          const [x, y, ry, rz] = rings[i],
+            a = (j * TAU) / sides;
+          return [x, y + Math.cos(a) * ry, Math.sin(a) * rz];
+        };
+        function face(a, b, c, m) {
+          pos.push(...a, ...b, ...c);
+          const col = m.color.clone().multiplyScalar(range(0.96, 1.04));
+          for (let i = 0; i < 3; i++) rgb.push(col.r, col.g, col.b);
+        }
+        for (let i = 0; i < rings.length - 1; i++)
+          for (let j = 0; j < sides; j++) {
+            const m = Math.cos(((j + 0.5) * TAU) / sides) < -0.6 ? belly : hide,
+              a = ring(i, j),
+              b = ring(i + 1, j),
+              c = ring(i + 1, j + 1),
+              d = ring(i, j + 1);
+            face(a, b, d, m);
+            face(d, b, c, m);
+          }
+        for (const i of [0, rings.length - 1])
+          for (let j = 0; j < sides; j++)
+            face([rings[i][0], rings[i][1], 0], ring(i, j), ring(i, j + 1), hide);
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+        geo.computeVertexNormals();
+        return mesh(p, geo, clay('white', { vertexColors: true, side: T.DoubleSide }));
+      }
+      const rex = group(),
+        torso = group(rex);
+      rex.position.x = -2.8;
+      bodyVolume(torso, [
+        [-0.77, 1.02, 0.17, 0.19],
+        [-0.51, 1.05, 0.34, 0.31],
+        [-0.11, 1.08, 0.45, 0.37],
+        [0.28, 1.15, 0.36, 0.29],
+        [0.45, 1.32, 0.26, 0.22],
+        [0.52, 1.57, 0.23, 0.23],
+      ]);
+      const tail = group(torso);
+      tail.position.set(-0.53, 1.09, 0);
+      bodyVolume(tail, [
+        [-1.12, 0.24, 0.027, 0.03],
+        [-0.86, 0.16, 0.077, 0.084],
+        [-0.45, 0.03, 0.139, 0.143],
+        [0, -0.02, 0.235, 0.225],
+      ]);
+      const head = group(torso);
+      head.position.set(0.48, 1.54, 0);
+      bodyVolume(head, [
+        [-0.22, 0.07, 0.22, 0.2],
+        [-0.072, 0.18, 0.301, 0.276],
+        [0.18, 0.18, 0.28, 0.27],
+        [0.31, 0.12, 0.18, 0.22],
+        [0.56, 0.11, 0.156, 0.204],
+        [0.66, 0.1, 0.12, 0.164],
+      ]);
+      block(head, jaw, 0.38, -0.03, 0, 0.56, 0.069, 0.35);
+      bodyVolume(head, [
+        [0.065, -0.042, 0.118, 0.195],
+        [0.3, -0.08, 0.088, 0.172],
+        [0.59, -0.061, 0.057, 0.143],
+      ]);
+      for (const side of [-1, 1]) {
+        stone(head, tooth, 0.116, 0.248, side * 0.253, 0.092, 0.089, 0.029);
+        stone(head, black, 0.136, 0.247, side * 0.277, 0.04, 0.055, 0.012);
+        block(head, tooth, 0.149, 0.267, side * 0.289, 0.013, 0.016, 0.008);
+        stone(head, scute, 0.085, 0.346, side * 0.225, 0.138, 0.036, 0.056);
+        stone(head, shade, 0.553, 0.17, side * 0.187, 0.037, 0.025, 0.016);
+        for (let i = 0; i < 4; i++)
+          rod(
+            head,
+            tooth,
+            vector(0.22 + 0.09 * i, -0.002, side * 0.161),
+            vector(0.24 + 0.09 * i, -0.071, side * 0.157),
+            0.025,
+            0.002,
+            4,
+          );
+        rod(
+          torso,
+          shade,
+          vector(0.24, 1.14, side * 0.23),
+          vector(0.41, 0.94, side * 0.33),
+          0.073,
+          0.042,
+        );
+        rod(torso, hide, vector(0.41, 0.94, side * 0.33), vector(0.56, 0.98, side * 0.34), 0.046, 0.026);
+      }
+      for (let i = 0; i < 6; i++)
+        stone(
+          torso,
+          scute,
+          -0.63 + i * 0.15,
+          1.27 + 0.18 * Math.sin((i / 6) * Math.PI),
+          0,
+          0.08,
+          0.095,
+          0.051,
+          roundGeo,
+        );
+      function makeLeg(side) {
+        const hip = group(rex);
+        hip.position.set(-0.2, 0.91, side * 0.23);
+        stone(hip, side > 0 ? hide : shade, 0.008, -0.141, 0, 0.229, 0.367, 0.154);
+        const shin = group(hip);
+        shin.position.set(0.02, -0.36, 0);
+        rod(shin, shade, vector(), vector(-0.12, -0.35, 0), 0.127, 0.078);
+        const foot = group(shin);
+        foot.position.set(-0.12, -0.35, 0);
+        rod(foot, hide, vector(), vector(0.041, -0.155, 0), 0.082, 0.06);
+        for (let i = -1; i <= 1; i++)
+          rod(
+            foot,
+            belly,
+            vector(0.04, -0.15, 0),
+            vector(0.288 - 0.044 * Math.abs(i), -0.174, i * 0.066),
+            0.049,
+            0.009,
+            5,
+          );
+        return { hip, shin, foot };
+      }
+      const legs = [makeLeg(-1), makeLeg(1)];
+      const shadowTex = document.createElement('canvas');
+      shadowTex.width = shadowTex.height = 128;
+      const sc = shadowTex.getContext('2d'),
+        gradient = sc.createRadialGradient(64, 64, 3, 64, 64, 64);
+      gradient.addColorStop(0, 'rgba(71,38,35,.58)');
+      gradient.addColorStop(0.62, 'rgba(71,38,35,.28)');
+      gradient.addColorStop(1, 'rgba(71,38,35,0)');
+      sc.fillStyle = gradient;
+      sc.fillRect(0, 0, 128, 128);
+      const shadeMap = new T.CanvasTexture(shadowTex);
+      function shadow(p, x, z, w, d) {
+        const o = mesh(
+          p,
+          new T.PlaneGeometry(w, d),
+          new T.MeshBasicMaterial({ map: shadeMap, transparent: true, depthWrite: false }),
+          x,
+          0.055,
+          z,
+        );
+        o.rotation.x = -Math.PI / 2;
+        return o;
+      }
+      const rexShadow = shadow(scene, rex.position.x - 0.12, 0, 2.65, 1.07);
+      const obstacles = [];
+      for (let i = 0; i < 6; i++) {
+        const g = group(),
+          kind = i % 3;
+        let w, h;
+        if (kind === 1) {
+          stone(g, basalt, 0.02, 0.23, 0, 0.51, 0.46, 0.36);
+          stone(g, darkSand, -0.28, 0.13, 0.04, 0.24, 0.23, 0.22, roundGeo);
+          w = 0.66;
+          h = 0.64;
+        } else {
+          const s = kind === 0 ? 0.92 : 1.17;
+          cactus(g, 0, 0, 0, s, kind === 0 ? 1 : 2);
+          w = 0.45 * s;
+          h = s;
+        }
+        shadow(g, 0, 0, w * 2.5, 0.74);
+        obstacles.push({ g, w, h });
+      }
+      const motes = Array.from({ length: 20 }, () => {
+        const o = stone(scene, pale, 0, 0, 0, 0.05, 0.05, 0.05, roundGeo);
+        o.visible = false;
+        return { o, life: 0, dx: 0, dy: 0 };
+      });
+      let moteIndex = 0,
+        dustTimer = 0;
+      function dust(x, z) {
+        const d = motes[moteIndex++ % motes.length];
+        d.life = range(0.21, 0.39);
+        d.dx = range(-1.5, -0.45);
+        d.dy = range(0.55, 1.25);
+        d.o.visible = true;
+        d.o.position.set(x, 0.09, z);
+        d.o.scale.setScalar(range(0.038, 0.083));
+      }
+      let distance = 0,
+        speed = 5.4,
+        elapsed = 0,
+        height = 0,
+        vertical = 0,
+        step = 0,
+        over = false,
+        last = 0,
+        best = 0;
+      try {
+        best = Math.max(0, Number(localStorage.getItem('cinder-run-best-v1')) || 0);
+      } catch {}
+      function pose() {
+        const air = height > 0.015,
+          recoil = over ? 0.09 : 0;
+        rex.position.y = height;
+        torso.position.y = (air ? 0.015 : 0.037 * Math.cos(2 * step)) - recoil;
+        torso.rotation.z = air ? (0.06 * vertical) / 8 : -0.014 * Math.cos(step);
+        head.rotation.z = 0.033 * Math.sin(step * 0.5);
+        tail.rotation.z = 0.069 * Math.sin(step - 0.8);
+        tail.rotation.y = 0.085 * Math.sin(step * 0.53);
+        legs.forEach((l, i) => {
+          const p = step + i * Math.PI;
+          l.hip.rotation.z = air ? (i ? 0.64 : -0.41) : Math.sin(p) * 0.54;
+          l.shin.rotation.z = air ? (i ? -0.78 : 0.45) : -0.42 * Math.max(0, -Math.cos(p));
+          l.foot.rotation.z = -0.68 * (l.hip.rotation.z + l.shin.rotation.z);
+        });
+        rexShadow.scale.setScalar(1 - height * 0.17);
+        rexShadow.material.opacity = 1 - height * 0.23;
+      }
+      function gap() {
+        return speed * (1.7 + rand() * 0.71) + 1.45;
+      }
+      function reset() {
+        distance = elapsed = height = vertical = step = 0;
+        speed = 5.4;
+        over = false;
+        let x = rex.position.x + 21;
+        for (const b of obstacles) {
+          b.g.position.x = x;
+          x += gap();
+        }
+        for (const d of motes) {
+          d.life = 0;
+          d.o.visible = false;
+        }
+        score.textContent = '00000';
+        pace.textContent = '5.4';
+        result.hidden = true;
+        commands.hidden = false;
+        pose();
+      }
+      function jump() {
+        if (!over && height <= 0.0001 && vertical <= 0) {
+          vertical = 8.9;
+          for (let i = 0; i < 3; i++) dust(rex.position.x - 0.19, range(-0.16, 0.16));
+        }
+      }
+      function finish() {
+        over = true;
+        const metres = Math.floor(distance);
+        best = Math.max(best, metres);
+        try {
+          localStorage.setItem('cinder-run-best-v1', String(best));
+        } catch {}
+        document.querySelector('#total').textContent = `${metres} metres`;
+        document.querySelector('#record').textContent = `Best distance · ${best} m`;
+        commands.hidden = true;
+        result.hidden = false;
+        pose();
+      }
+      function tick(dt) {
+        elapsed += dt;
+        speed = Math.min(12.4, 5.4 + 0.094 * elapsed);
+        const dx = speed * dt;
+        distance += dx;
+        const previousHeight = height;
+        if (vertical !== 0 || height > 0) {
+          vertical -= 22.5 * dt;
+          height += vertical * dt;
+          if (height <= 0) {
+            height = vertical = 0;
+            for (let i = 0; i < 4; i++) dust(rex.position.x - 0.1, range(-0.2, 0.2));
+          }
+        }
+        step += dt * (height > 0.01 ? 3.3 : 7.2 + speed * 0.52);
+        dustTimer -= dt;
+        if (height < 0.02 && dustTimer <= 0) {
+          dust(rex.position.x - 0.32, 0.13);
+          dustTimer = 0.22;
+        }
+        for (const s of scenery)
+          s.o.position.x =
+            T.MathUtils.euclideanModulo(s.start - distance * s.factor + s.span / 2, s.span) - s.span / 2;
+        let endX = Math.max(...obstacles.map((b) => b.g.position.x));
+        for (const b of obstacles) {
+          const old = b.g.position.x;
+          b.g.position.x -= dx;
+          if (b.g.position.x < -23) {
+            endX += gap();
+            b.g.position.x = endX;
+            continue;
+          }
+          const inside =
+            b.g.position.x - b.w * 0.48 < rex.position.x + 0.29 &&
+            old + b.w * 0.48 > rex.position.x - 0.32;
+          if (inside && Math.min(height, previousHeight) < b.h - 0.075) {
+            score.textContent = String(Math.floor(distance)).padStart(5, '0');
+            finish();
+            break;
+          }
+        }
+        for (const d of motes) {
+          if (d.life <= 0) continue;
+          d.life -= dt;
+          d.o.visible = d.life > 0;
+          d.o.position.x += dt * (d.dx - speed * 0.65);
+          d.o.position.y += dt * d.dy;
+          d.dy -= dt * 4;
+          d.o.scale.multiplyScalar(Math.exp(-dt * 3));
+        }
+        score.textContent = String(Math.floor(distance)).padStart(5, '0');
+        pace.textContent = speed.toFixed(1);
+        pose();
+      }
+      function resize() {
+        const w = innerWidth,
+          h = innerHeight;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        const spanX = Math.max(10.1, 8.5 * camera.aspect),
+          spanY = spanX / camera.aspect;
+        const aim = vector(rex.position.x + spanX * 0.233, spanY * 0.148, -0.12);
+        const distance = spanY / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
+        camera.position.copy(aim).addScaledVector(vector(0.12, 0.105, 1).normalize(), distance);
+        camera.lookAt(aim);
+        camera.updateProjectionMatrix();
+        updateSky();
+      }
+      document.querySelector('#jump').onclick = jump;
+      canvas.addEventListener('pointerdown', jump);
+      document.querySelector('#restart').onclick = reset;
+      addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (over) reset();
+          else jump();
+        } else if (e.code === 'Enter' && over) {
+          e.preventDefault();
+          reset();
+        }
+      });
+      function frame(now) {
+        const dt = last ? Math.min(0.05, (now - last) * 0.001) : 0;
+        last = now;
+        if (!document.hidden && !over) {
+          let left = dt;
+          while (left > 0 && !over) {
+            const part = Math.min(1 / 90, left);
+            tick(part);
+            left -= part;
+          }
+        }
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+      document.addEventListener('visibilitychange', () => {
+        last = 0;
+      });
+      addEventListener('resize', resize);
+      resize();
+      reset();
+      document.querySelector('#loading').hidden = true;
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

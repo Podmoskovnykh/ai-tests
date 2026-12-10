@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chrome Dino — Low-Poly Desert Run</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17343a;background:#f4c99f;font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:linear-gradient(#79b7bd 0%,#b9d5c5 38%,#f3c99e 70%,#e9ae7c 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}button{font:inherit}
+.ui{position:fixed;inset:0;pointer-events:none;padding:max(24px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.brand{letter-spacing:.16em;text-transform:uppercase}.brand strong{font-size:13px;font-weight:850;display:flex;align-items:center;gap:9px}.brand strong:before{content:"";width:9px;height:9px;background:#ee7252;transform:rotate(45deg);border-radius:2px}.brand small{display:block;font-size:9px;letter-spacing:.24em;margin-top:7px;opacity:.6;font-weight:650}
+.stats{display:flex;gap:28px;text-align:right}.stat label{display:block;font-size:9px;letter-spacing:.19em;text-transform:uppercase;font-weight:750;opacity:.58}.stat b{display:block;font-size:25px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.04em}.stat b span{font-size:10px;font-weight:750;opacity:.55;margin-left:3px}
+.bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.tip{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.key{border:1px solid #17343a42;border-bottom-width:3px;border-radius:7px;padding:7px 11px;background:#fff3;letter-spacing:.04em}.jump{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1px solid #fff7;background:#17343add;color:#fff;box-shadow:0 8px 24px #5e4b3930;cursor:pointer;display:grid;place-items:center;transition:transform .15s,background .15s}.jump:hover{background:#214c53}.jump:active{transform:scale(.92)}.jump svg{width:21px;fill:currentColor}.jump span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.progress{position:fixed;left:0;right:0;top:0;height:3px;background:#fff2}.progress i{display:block;width:0;height:100%;background:#ee7252;transition:width .3s}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#17343a18;backdrop-filter:blur(0);opacity:0;visibility:hidden;transition:opacity .25s,backdrop-filter .25s;pointer-events:none}.overlay.show{opacity:1;visibility:visible;backdrop-filter:blur(7px);pointer-events:auto}
+.card{width:min(370px,calc(100vw - 40px));padding:30px;border-radius:25px;background:#fff8edee;border:1px solid #fff9;box-shadow:0 24px 80px #17343a35;text-align:center;transform:translateY(12px) scale(.98);transition:transform .3s}.show .card{transform:none}.card .mark{width:46px;height:46px;margin:0 auto 18px;border-radius:15px;background:#ee7252;display:grid;place-items:center;color:#fff;font-size:25px;transform:rotate(-5deg)}.card h1{font-size:28px;letter-spacing:-.05em;margin:0 0 8px}.card p{font-size:12px;line-height:1.65;margin:0 auto 22px;max-width:260px;opacity:.65}.result{display:flex;justify-content:center;gap:38px;margin:0 0 24px}.result div{font-size:10px;text-transform:uppercase;letter-spacing:.15em;opacity:.6}.result b{display:block;font-size:24px;letter-spacing:0;margin-top:4px;opacity:1;color:#17343a}.restart{border:0;border-radius:13px;background:#17343a;color:#fff;padding:14px 23px;font-size:12px;font-weight:750;letter-spacing:.05em;cursor:pointer;box-shadow:0 8px 20px #17343a25}.restart:hover{background:#24545b}.restart:focus-visible,.jump:focus-visible{outline:3px solid #ee7252;outline-offset:3px}.restart small{opacity:.5;margin-left:10px;font-size:9px}
+.toast{position:fixed;left:50%;top:23%;transform:translate(-50%,-10px);font-size:10px;font-weight:850;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:#17343acc;padding:8px 13px;border-radius:20px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.ui{padding:20px 18px 18px}.stats{gap:15px}.stat b{font-size:20px}.stat.best{display:none}.brand small{font-size:8px}.tip{font-size:8px}.key{padding:6px 8px}.jump{width:54px;height:54px}.top{gap:8px}}
+@media(prefers-reduced-motion:reduce){.overlay,.card,.toast{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="progress"><i id="progress"></i></div>
+<div class="ui">
+  <div class="top"><div class="brand"><strong>Chrome Dino</strong><small>Low-poly desert expedition</small></div><div class="stats"><div class="stat best"><label>Best</label><b id="best">00000</b></div><div class="stat"><label>Distance</label><b id="score">00000</b></div><div class="stat"><label>Speed</label><b><i id="speed" style="font-style:normal">8.0</i><span>m/s</span></b></div></div></div>
+  <div class="bottom"><div class="tip"><span class="key">SPACE</span><span>or tap to jump</span></div><button class="jump" id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 3 5 11h4v8h6v-8h4z"/></svg><span>Jump</span></button></div>
+</div>
+<div class="toast" id="toast">Speed up</div>
+<div class="overlay" id="overlay"><div class="card"><div class="mark">×</div><h1>Run extinct.</h1><p>A little too close to the desert flora. Shake off the dust and try a new line.</p><div class="result"><div>Distance<b id="finalScore">0</b></div><div>Best<b id="finalBest">0</b></div></div><button class="restart" id="restart">Run again <small>SPACE</small></button></div></div>
+<script type="module">
+import * as THREE from 'three';
+
+// Renderer, camera and a fully procedural low-poly world.
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xeac4a0,23,57);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);camera.position.set(0,4.15,16);camera.lookAt(0,2.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;renderer.domElement.setAttribute('aria-label','Low-poly dinosaur runner. Press Space or tap to jump.');renderer.domElement.tabIndex=0;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xfff1d5,0x7f6658,2.4));const sunLight=new THREE.DirectionalLight(0xffe0b0,3.6);sunLight.position.set(-7,12,8);sunLight.castShadow=true;sunLight.shadow.mapSize.set(1536,1536);sunLight.shadow.camera.left=-13;sunLight.shadow.camera.right=13;sunLight.shadow.camera.top=10;sunLight.shadow.camera.bottom=-5;sunLight.shadow.camera.near=.1;sunLight.shadow.camera.far=35;sunLight.shadow.normalBias=.035;scene.add(sunLight);const rim=new THREE.DirectionalLight(0x6eb8bd,1.3);rim.position.set(7,5,-8);scene.add(rim);
+let seed=782341;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const clamp=THREE.MathUtils.clamp;
+function material(color,extra={}){return new THREE.MeshStandardMaterial({color,roughness:.82,flatShading:true,...extra})}
+function add(geo,mat,parent=scene,pos=[0,0,0],scale=[1,1,1]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const M={sand:material(0xdba477),track:material(0xe8bd8e),dark:material(0x173c3c),teal:material(0x347c70),light:material(0x77a985),cream:material(0xf5d7a0),coral:material(0xe76e4e),rock:material(0xa87666),white:material(0xfff4dc),black:material(0x102c31),cloud:material(0xffe5c7,{transparent:true,opacity:.75}),mountain:material(0xa77570),mountain2:material(0x8d7776)};
+
+// Distant sun, faceted mesas and drifting geometric clouds.
+const sun=add(new THREE.CircleGeometry(3.1,48),new THREE.MeshBasicMaterial({color:0xffd8a1,fog:false}),scene,[-9,8,-28]);sun.castShadow=false;
+const scenery=new THREE.Group();scene.add(scenery);for(let i=0;i<16;i++){const h=2+rnd()*5,r=1.5+rnd()*3;const mesa=add(new THREE.CylinderGeometry(r*.55,r,h,5,2),i%2?M.mountain:M.mountain2,scenery,[-30+i*5,h/2-1,-15-rnd()*10]);mesa.rotation.y=rnd()*2;mesa.castShadow=false}
+const clouds=[];for(let i=0;i<7;i++){const g=new THREE.Group();g.position.set(-20+i*8,6+rnd()*5,-8-rnd()*9);const count=3+Math.floor(rnd()*3);for(let j=0;j<count;j++){const c=add(new THREE.DodecahedronGeometry(1,0),M.cloud,g,[j*.8-rnd(),rnd()*.45,0],[1+rnd(),.45+rnd()*.4,.6]);c.castShadow=false}scene.add(g);clouds.push(g)}
+
+// Repeating ground tiles carry their own settled stones and track marks.
+const tiles=[];for(let i=0;i<8;i++){const g=new THREE.Group();g.position.x=-30+i*10;scene.add(g);const slab=add(new THREE.BoxGeometry(10.05,.35,12),M.sand,g,[0,-.22,0]);slab.castShadow=false;const track=add(new THREE.BoxGeometry(10.05,.04,3.2),M.track,g,[0,.005,0]);track.castShadow=false;for(let j=0;j<14;j++){const r=.025+rnd()*.11;const stone=add(new THREE.DodecahedronGeometry(1,0),j%3?M.rock:M.cream,g,[(rnd()-.5)*9.8,.02,(rnd()-.5)*9],[r*1.5,r*.55,r]);stone.rotation.y=rnd()*6;stone.castShadow=false}for(let j=0;j<4;j++){const mark=add(new THREE.BoxGeometry(.6+rnd(),.015,.025),M.cream,g,[(rnd()-.5)*9,.034,(rnd()>.5?1:-1)*(1+rnd()*.3)]);mark.castShadow=false}tiles.push(g)}
+const ground=add(new THREE.PlaneGeometry(130,100),M.sand,scene,[0,-.41,0]);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+
+// Articulated hero, modeled from independent faceted forms rather than a sprite.
+function createDino(){const g=new THREE.Group();g.name='Procedural low-poly runner';scene.add(g);const body=add(new THREE.DodecahedronGeometry(1,1),M.teal,g,[0,1.03,0],[.57,.68,.38]);body.rotation.z=-.12;add(new THREE.DodecahedronGeometry(1,0),M.light,g,[.18,1.03,.31],[.34,.48,.055]);const neck=add(new THREE.CylinderGeometry(.26,.36,.67,6),M.teal,g,[.32,1.54,0]);neck.rotation.z=-.23;const head=add(new THREE.DodecahedronGeometry(1,1),M.teal,g,[.52,1.88,0],[.47,.35,.34]);add(new THREE.BoxGeometry(.54,.25,.5),M.light,g,[.79,1.77,0]);add(new THREE.BoxGeometry(.37,.045,.51),M.cream,g,[.82,1.68,0]);for(const s of[-1,1]){add(new THREE.SphereGeometry(.063,8,6),M.black,g,[.68,1.99,s*.294]);add(new THREE.SphereGeometry(.018,6,4),M.white,g,[.7,2.014,s*.346]);add(new THREE.SphereGeometry(.018,6,4),M.black,g,[.985,1.82,s*.18])}
+  const tail=new THREE.Group();tail.position.set(-.43,1.18,0);tail.rotation.z=.32;g.add(tail);const t1=add(new THREE.ConeGeometry(.29,1.1,6),M.teal,tail,[-.46,0,0]);t1.rotation.z=Math.PI/2;const t2=add(new THREE.ConeGeometry(.16,.85,6),M.light,tail,[-1.1,.02,0]);t2.rotation.z=Math.PI/2;
+  g.userData.legs=[];for(const s of[-1,1]){const hip=new THREE.Group();hip.position.set(-.03,.8,s*.23);g.add(hip);const thigh=add(new THREE.BoxGeometry(.25,.58,.25),M.teal,hip,[0,-.24,0]);const shin=new THREE.Group();shin.position.set(0,-.5,0);hip.add(shin);add(new THREE.BoxGeometry(.17,.48,.18),M.light,shin,[.06,-.2,0]);add(new THREE.BoxGeometry(.43,.13,.24),M.dark,shin,[.18,-.44,.02]);g.userData.legs.push({hip,shin,s})}
+  g.userData.arms=[];for(const s of[-1,1]){const arm=new THREE.Group();arm.position.set(.39,1.43,s*.31);g.add(arm);const a=add(new THREE.BoxGeometry(.13,.4,.13),M.light,arm,[.12,-.13,0]);a.rotation.z=-.55;add(new THREE.BoxGeometry(.25,.1,.12),M.dark,arm,[.27,-.27,0]);g.userData.arms.push(arm)}
+  for(let i=0;i<4;i++){const spike=add(new THREE.ConeGeometry(.09,.25,4),M.coral,g,[-.35+i*.19,1.64+Math.sin(i*.8)*.06,0]);spike.rotation.z=-.15}
+  const bandana=add(new THREE.TorusGeometry(.28,.055,4,8),M.coral,g,[.32,1.55,0]);bandana.rotation.x=Math.PI/2;const scarf=add(new THREE.ConeGeometry(.13,.5,3),M.coral,g,[.03,1.45,-.04]);scarf.rotation.z=-1.2;g.userData={...g.userData,body,head,tail,scarf};return g}
+const dino=createDino();const playerX=-3.65;dino.position.x=playerX;
+
+// Visible cactus and stone obstacles, recycled without allocations during play.
+function cactus(group,double=false){const h=double?1.28:1.72;add(new THREE.CylinderGeometry(.17,.21,h,7),M.dark,group,[0,h/2,0]);add(new THREE.SphereGeometry(.17,7,5),M.dark,group,[0,h,0],[1,.7,1]);for(const s of[-1,1]){const y=h*(s>0?.58:.42);const arm=add(new THREE.CylinderGeometry(.09,.1,.48,7),M.dark,group,[s*.25,y,0]);arm.rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(.085,.1,.4,7),M.dark,group,[s*.45,y+.17,0]);add(new THREE.SphereGeometry(.087,7,5),M.dark,group,[s*.45,y+.38,0],[1,.7,1])}if(double){add(new THREE.CylinderGeometry(.13,.17,.95,7),M.teal,group,[.55,.475,.08]);add(new THREE.SphereGeometry(.135,7,5),M.teal,group,[.55,.95,.08],[1,.7,1])}return{height:double?1.3:1.78,radius:double?.75:.52}}
+function rocks(group){add(new THREE.DodecahedronGeometry(.65,0),M.rock,group,[0,.43,0],[1,.75,.85]);add(new THREE.DodecahedronGeometry(.4,0),M.mountain2,group,[.52,.25,.05],[1,.7,.8]);add(new THREE.DodecahedronGeometry(.28,0),M.cream,group,[-.48,.19,.06],[1,.7,.8]);return{height:.83,radius:.83}}
+const obstacles=[];for(let i=0;i<8;i++){const g=new THREE.Group();scene.add(g);const type=i%4===3?'rocks':i%3===0?'double':'cactus';const bounds=type==='rocks'?rocks(g):cactus(g,type==='double');obstacles.push({group:g,type,...bounds,x:0,passed:false})}
+
+// Speed-stretched dust points make forward motion legible even between obstacles.
+const dustCount=100,dustArray=new Float32Array(dustCount*3),dustData=[];for(let i=0;i<dustCount;i++){const p={x:(rnd()-.5)*28,y:.03+rnd()*.15,z:(rnd()-.5)*5};dustData.push(p);dustArray.set([p.x,p.y,p.z],i*3)}const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustArray,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe2b4,size:.055,transparent:true,opacity:.65,depthWrite:false}));scene.add(dust);
+
+// Game state, input buffering, collision and restart.
+const ui={score:document.querySelector('#score'),best:document.querySelector('#best'),speed:document.querySelector('#speed'),progress:document.querySelector('#progress'),overlay:document.querySelector('#overlay'),finalScore:document.querySelector('#finalScore'),finalBest:document.querySelector('#finalBest'),toast:document.querySelector('#toast')};
+let best=0;try{best=Number(localStorage.getItem('lowpoly-dino-best'))||0}catch{}ui.best.textContent=String(Math.floor(best)).padStart(5,'0');
+let status='running',score=0,speed=8,y=0,vy=0,runTime=0,runId=0,landSquash=0,jumpBuffer=0,coyote=.1,lastSpeedTier=0,toastTimer=0;
+const clock=new THREE.Clock();
+function placeObstacles(){let x=10;for(let i=0;i<obstacles.length;i++){const o=obstacles[i];x+=i===0?0:6.8+rnd()*4.6;o.x=x;o.group.position.set(x,0,0);o.group.rotation.y=(rnd()-.5)*.18;o.passed=false;o.group.visible=true}}
+function restart(){status='running';score=0;speed=8;y=0;vy=0;runTime=0;landSquash=0;jumpBuffer=0;coyote=.1;lastSpeedTier=0;runId++;seed=(782341+runId*971)>>>0;dino.position.set(playerX,0,0);dino.rotation.set(0,0,0);dino.scale.set(1,1,1);placeObstacles();ui.overlay.classList.remove('show');ui.score.textContent='00000';ui.speed.textContent='8.0';ui.progress.style.width='0%';renderer.domElement.focus({preventScroll:true});clock.getDelta()}
+function jump(){if(status==='over'){restart();return}if(status!=='running')return;jumpBuffer=.13;if(y<=.015||coyote>0)performJump()}
+function performJump(){vy=10.6;y=Math.max(y,.001);jumpBuffer=0;coyote=0}
+function endRun(){if(status!=='running')return;status='over';vy=0;best=Math.max(best,Math.floor(score));try{localStorage.setItem('lowpoly-dino-best',String(best))}catch{}ui.best.textContent=String(Math.floor(best)).padStart(5,'0');ui.finalScore.textContent=Math.floor(score);ui.finalBest.textContent=Math.floor(best);ui.overlay.classList.add('show');dino.rotation.z=-.12}
+function collide(o){const horizontal=Math.abs(o.x-playerX)<o.radius+.34;const vertical=y<o.height-.08;return horizontal&&vertical}
+function showToast(){ui.toast.classList.add('on');toastTimer=1.25}
+addEventListener('keydown',e=>{if(e.code==='Space'||e.key===' '||e.key==='Spacebar'){e.preventDefault();if(!e.repeat)jump()}else if((e.code==='KeyR'||e.key.toLowerCase()==='r')&&status==='over')restart()});
+renderer.domElement.addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jump()});document.querySelector('#restart').addEventListener('click',restart);
+function resize(){const aspect=innerWidth/innerHeight,narrow=aspect<.75;camera.aspect=aspect;camera.fov=narrow?55:aspect<1?47:40;camera.position.x=narrow?-1.15:0;camera.position.z=narrow?18:16;camera.lookAt(narrow?-1.15:0,2.05,0);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);resize();
+function update(dt){runTime+=dt;speed=Math.min(21,8+runTime*.19+score*.0012);score+=dt*speed*1.45;const tier=Math.floor(runTime/12);if(tier>lastSpeedTier){lastSpeedTier=tier;showToast()}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.remove('on')}
+  jumpBuffer=Math.max(0,jumpBuffer-dt);if(y<=0)coyote=.09;else coyote=Math.max(0,coyote-dt);if(jumpBuffer>0&&coyote>0)performJump();
+  if(y>0||vy>0){vy-=25.5*dt;y+=vy*dt;if(y<=0){y=0;vy=0;landSquash=.16;if(jumpBuffer>0)performJump()}}
+  for(const tile of tiles){tile.position.x-=speed*dt;if(tile.position.x<-39)tile.position.x+=80}
+  for(let i=0;i<clouds.length;i++){const c=clouds[i];c.position.x-=dt*(.16+i*.016);if(c.position.x<-26)c.position.x=26}
+  let maxX=-Infinity;for(const o of obstacles)maxX=Math.max(maxX,o.x);for(const o of obstacles){o.x-=speed*dt;o.group.position.x=o.x;if(o.x<-9){o.x=maxX+7+rnd()*4.5+speed*.08;maxX=o.x;o.group.position.x=o.x;o.group.rotation.y=(rnd()-.5)*.18;o.passed=false}if(!o.passed&&o.x<playerX-o.radius){o.passed=true;score+=12}if(collide(o))endRun()}
+  for(let i=0;i<dustCount;i++){const p=dustData[i];p.x-=speed*dt*(.65+(i%7)*.04);if(p.x<-14){p.x=14;p.z=(rnd()-.5)*5}dustArray[i*3]=p.x;dustArray[i*3+1]=p.y+Math.sin(runTime*2+i)*.02;dustArray[i*3+2]=p.z}dustGeo.attributes.position.needsUpdate=true;
+  const stride=runTime*(7+speed*.44),grounded=y===0;dino.position.y=y+(grounded?Math.abs(Math.sin(stride))*.035:0);dino.rotation.z=grounded?Math.sin(stride)*.018:clamp(-vy*.018,-.12,.13);landSquash=Math.max(0,landSquash-dt);const squash=landSquash>0?1-Math.sin(landSquash/.16*Math.PI)*.12:1;dino.scale.set(1+(1-squash)*.35,squash,1);dino.userData.body.rotation.z=-.12+Math.sin(stride)*.025;dino.userData.tail.rotation.z=.32+Math.sin(stride*.55)*.1;dino.userData.scarf.rotation.x=Math.sin(runTime*8)*.2;
+  dino.userData.legs.forEach((leg,i)=>{const phase=stride+i*Math.PI;if(grounded){leg.hip.rotation.z=Math.sin(phase)*.7;leg.shin.rotation.z=Math.max(0,-Math.sin(phase))*.85}else{leg.hip.rotation.z=i?-.42:.35;leg.shin.rotation.z=.72}});dino.userData.arms.forEach((a,i)=>a.rotation.z=Math.sin(stride+i*Math.PI)*.15-.1);
+  ui.score.textContent=String(Math.floor(score)).padStart(5,'0');ui.speed.textContent=speed.toFixed(1);ui.progress.style.width=`${(speed-8)/13*100}%`;
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.045);if(status==='running')update(dt);else{dino.userData.head.rotation.z=Math.sin(performance.now()*.001)*.015}renderer.render(scene,camera)}
+placeObstacles();restart();animate();
+document.addEventListener('visibilitychange',()=>clock.getDelta());
+window.dinoGame={get state(){return{status,score,speed,y,vy,runTime,runId,playerX,obstacles:obstacles.map(o=>({x:o.x,height:o.height,radius:o.radius,type:o.type})),canvas:{width:renderer.domElement.width,height:renderer.domElement.height},camera:{aspect:camera.aspect,fov:camera.fov}}}};
+</script>
+</body>
+</html>

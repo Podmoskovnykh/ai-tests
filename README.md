@@ -265,6 +265,24 @@
 ### Премиум-уровень (> $10.00)
 
 <details>
+<summary><code>gpt-6.3-astra</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `openai/gpt-6.3-astra`, «OpenAI: GPT-6.3 Astra»): $8.00/M вход + $40.00/M выход = $48.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.3-astra)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **12-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.3-astra/max/aquarium/index.html)
+
+- **12-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.3-astra/max/game/index.html)
+
+- **12-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gpt/gpt-6.3-astra/max/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>gpt-6.2-astra</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `openai/gpt-6.2-astra`, «OpenAI: GPT-6.2 Astra»): $8.00/M вход + $40.00/M выход = $48.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.2-astra)).

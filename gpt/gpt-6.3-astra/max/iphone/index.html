@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Daybreak · Phone</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{display:grid;place-items:center;margin:0;overflow:hidden;height:100dvh;background:radial-gradient(ellipse at 43% 29%,#394358,#171d2b 59%,#0b101b);user-select:none}
+#status,#homebar,#lock{touch-action:none}
+button,input,textarea{font:inherit;color:inherit;border:none;background:none;padding:0;margin:0}
+button{cursor:pointer;transition:filter .14s,opacity .14s,scale .14s}
+button:active{scale:.955;filter:brightness(.78)}
+:focus-visible{outline:3px solid #4db1ff;outline-offset:2px}
+[hidden]{display:none!important}
+#frame{position:absolute;width:416px;height:870px;border-radius:69px;background:linear-gradient(113deg,#f3eee4,#8d8a86 13%,#353332 24%,#c5c1be 47%,#54514e 74%,#e5e1d9 94%);box-shadow:inset 0 0 2px 1px #070707,inset 0 0 0 2px #ffffff67,0 32px 95px #0009,0 5px 18px #0006}
+#frame:before{content:"";position:absolute;inset:4px 5px;border-radius:65px;border:1px solid #1d2022;background:#060607;box-shadow:0 0 0 1px #050404,inset 0 0 1px 1px #454545}
+#frame:after{content:"";position:absolute;width:88px;height:4px;top:6px;left:164px;border-radius:5px;background:linear-gradient(#020305,#19191b);box-shadow:0 -1px 0 #303032}
+.hardware{position:absolute;left:-3px;width:4px;height:64px;top:215px;border-radius:3px 0 0 3px;background:linear-gradient(#706e6a,#dbd6d0 4%,#6e6b68 12%,#84817b 89%,#d3cdc7 97%,#58544f);box-shadow:-1px 0 1px #141414}
+.hardware:after{content:"";position:absolute;inset:-6px -7px}
+#down{top:296px}#silent{top:142px;height:34px}#power{left:auto;right:-3px;top:241px;height:108px;transform:scaleX(-1)}
+#screen{position:absolute;inset:13px;border-radius:56px;overflow:hidden;isolation:isolate;transform:translateZ(0);background:#081732;color:#fff;--bg:#f3f3f8;--card:#fff;--ink:#14151c;--muted:#706f79;--line:#2225491c;--blue:#056eec;--glass:#f7faff50}
+#screen.dark{--bg:#090a0f;--card:#1e2027;--ink:#fff;--muted:#a7a7b2;--line:#ffffff20;--blue:#5ba7ff;--glass:#10163073;color-scheme:dark}
+.wallpaper{position:absolute;inset:-1px;background:radial-gradient(ellipse 130% 41% at 13% 10%,#ac9efb,#536bd9 42%,transparent 80%),linear-gradient(166deg,#0750b2 8%,#152c8a 43%,#653ab3 59%,#1d235c 92%);overflow:hidden;transition:filter .45s}
+.wallpaper:before,.wallpaper:after,.wallpaper i,.wallpaper b{position:absolute;content:"";border-radius:50%;display:block}
+.wallpaper:before{width:800px;height:610px;left:16px;top:-91px;transform:rotate(-52deg);background:radial-gradient(ellipse at 47% 24%,#0a3777 18%,#2539a6 36%,#815ff6 61%,#ffc6db 73%,#ff7f7c 77%);box-shadow:0 18px 54px #250b8345,0 1px 3px #ffebe59c}
+.wallpaper i{width:780px;height:470px;left:-328px;top:365px;transform:rotate(-45deg);background:radial-gradient(ellipse at 64% 100%,#30369b 29%,#c04dd0 52%,#ff818d 68%,#ffe0b3 79%,#ffeefe);box-shadow:inset 0 2px 12px #ffeed993,0 -7px 27px #ff8c9066}
+.wallpaper b{width:920px;height:585px;left:-158px;top:462px;transform:rotate(-47deg);background:radial-gradient(ellipse at 42% 18%,#2666d8 5%,#8bb8ff 26%,#bfd8ff 37%,#9176ef 55%,#253083 69%);box-shadow:0 -3px 9px #ffeeed85}
+.wallpaper:after{width:770px;height:600px;left:-154px;top:558px;transform:rotate(-41deg);background:radial-gradient(ellipse at 82% 43%,#17165a 23%,#162cab 54%,#417dff 69%,#a5f5ff 89%);box-shadow:0 -4px 22px #05074647,inset 0 4px 10px #9cc7ff55}
+.dark .wallpaper{filter:brightness(.53) saturate(1.3) hue-rotate(9deg)}
+#status{display:flex;align-items:center;justify-content:space-between;position:absolute;top:11px;left:22px;right:22px;height:38px;z-index:10;pointer-events:none;color:white}
+#status button{pointer-events:auto}
+#time{font-weight:650;font-size:17px;letter-spacing:-.45px;width:88px;height:38px}
+#island{position:absolute;left:50%;transform:translateX(-50%);width:121px;height:36px;border-radius:30px;background:#000;box-shadow:0 0 1px #000;transition:width .25s}
+#island:after{content:"";position:absolute;right:11px;top:10px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 66% 35%,#27345e 3%,#081125 23%,#030308 49%,#19191c 70%,#000 77%)}
+#island.playing{width:136px}#island.playing:before{content:"";position:absolute;left:12px;top:11px;width:18px;height:14px;background:repeating-linear-gradient(90deg,#ff5b85 0 2px,transparent 2px 4px);animation:pulse .85s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scaleY(.48)}}
+#indicators{display:flex;align-items:center;gap:7px;justify-content:center;width:93px;height:38px}
+.signal{display:flex;align-items:flex-end;gap:1.5px;height:14px}.signal i{background:currentColor;border-radius:1px;width:3.5px;height:5px}.signal i:nth-child(2){height:8px}.signal i:nth-child(3){height:11px}.signal i:nth-child(4){height:14px}
+span.wifi{width:18px;height:14px;display:inline-block;background:radial-gradient(circle at 50% 100%,currentColor 0 2.7px,transparent 3px 4.5px,currentColor 5px 8px,transparent 8px 9.5px,currentColor 10px 13px,transparent 13.5px);clip-path:polygon(-25% 0,125% 0,50% 100%)}
+.battery{position:relative;width:25px;height:13px;border:1px solid color-mix(in srgb,currentColor 48%,transparent);border-radius:4px}
+.battery:after,.battery:before{content:"";position:absolute;background:currentColor}
+.battery:before{inset:1px 5px 1px 1px;border-radius:2px}.battery:after{top:3px;right:-3.5px;width:2px;height:5px;border-radius:0 4px 4px 0;opacity:.55}
+#home{position:absolute;inset:62px 0 0}
+#widgets{padding:0 26px;display:flex;justify-content:space-between}
+.widget{width:158px;font-size:12px;font-weight:500;text-shadow:0 1px 5px #07102fc9}
+.widget>div{height:158px;border-radius:24px;text-align:left;text-shadow:none;padding:15px 16px;margin-bottom:6px;box-shadow:0 4px 18px #12172b20;position:relative;overflow:hidden}
+.weather{background:linear-gradient(170deg,#1462b8,#54a6ea 64%,#89c9f3);color:white}
+.city{font-size:16px;font-weight:600;letter-spacing:-.38px}
+.city:after{content:"";display:inline-block;width:10px;height:10px;background:white;clip-path:polygon(0 52%,100% 0,54% 100%,47% 59%);margin-left:5px}
+.temp{font-size:43px;line-height:1.1;font-weight:300;letter-spacing:-2px}
+.weather .forecast{position:absolute;bottom:13px;font-size:13px;font-weight:600;line-height:1.24}
+.sun{display:block;width:19px;height:19px;background:#ffdb44;border-radius:50%;box-shadow:0 0 17px #ffee8b80;position:relative;margin:3px 0 7px 9px}
+.sun:before{content:"";position:absolute;background:#fff;width:23px;height:10px;left:-9px;bottom:-2px;border-radius:10px;box-shadow:1px -5px 0 -1px #fff}
+.agenda{background:var(--card);color:var(--ink)}.agenda strong{color:#f64443;text-transform:uppercase;font-size:12px;font-weight:650;letter-spacing:.2px}
+.day{font-size:37px;font-weight:350;letter-spacing:-1.3px;line-height:1.1}
+.event{border-left:3px solid #9162f9;padding:6px 6px;margin-top:13px;background:#ac86ff27;font-size:13px;font-weight:600;border-radius:4px;line-height:1.35}
+.event small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:20px;justify-items:center}
+#apps{padding:0 13px;margin-top:25px}
+.app{width:82px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:500;text-shadow:0 1px 5px #050a28cb}
+.tile{width:60px;height:60px;position:relative;display:block}
+.icon{display:block;position:relative;width:60px;height:60px;border-radius:14px;background:linear-gradient(#43bbfc,#0963e5);box-shadow:inset 0 1px 1px #ffffff42,0 2px 5px #18194326;overflow:hidden;color:#fff;text-shadow:none}
+.icon:before,.icon:after,.icon>i,.icon>b,.icon>i:before,.icon>b:after{position:absolute;content:"";display:block}
+.badge{position:absolute;top:-6px;right:-6px;background:#ff3838;color:white;min-width:23px;font:500 15px/23px system-ui;border-radius:20px;box-shadow:0 1px 3px #49002322;text-align:center}
+#dock{position:absolute;height:94px;border-radius:35px;left:10px;right:10px;bottom:21px;align-items:center;grid-template-columns:repeat(4,1fr);backdrop-filter:blur(28px) saturate(1.4);background:var(--glass);box-shadow:inset 0 1px 1px #ffffff57;display:grid;padding:0 10px;justify-items:center}
+#search{display:flex;align-items:center;gap:5px;border-radius:22px;background:#14418e63;backdrop-filter:blur(16px);padding:7px 12px;position:absolute;bottom:139px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:500}
+.loupe{display:inline-block;width:10px;height:10px;border:1.8px solid;border-radius:50%;position:relative;margin-right:2px}
+.loupe:after{content:"";width:5px;height:2px;border-radius:2px;background:currentColor;position:absolute;right:-4px;bottom:-2px;transform:rotate(45deg)}
+#homebar{width:155px;height:27px;position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:14;display:grid;place-items:center}
+#homebar:after{content:"";background:currentColor;width:137px;height:5px;border-radius:10px}
+#screen.inside:not(.overlay) :is(#status,#homebar){color:var(--ink)}
+#screen.immersive :is(#status,#homebar){color:white!important}
+/* Icons use a 60-point drawing area, including the smaller folder previews. */
+.Gallery{background:linear-gradient(158deg,#79d8ff,#4584f3 52%,#a9fdeb)}
+.Gallery:before{width:15px;height:15px;border-radius:50%;background:#ffeb84;top:10px;right:10px}
+.Gallery:after,.Gallery i{width:57px;height:48px;background:linear-gradient(45deg,#027d83,#27d597);border-radius:9px;transform:rotate(41deg);top:31px;left:-9px}
+.Gallery i{left:20px;top:37px;transform:rotate(56deg);background:linear-gradient(90deg,#ecff91,#44ed96);z-index:2}
+.Lens{background:linear-gradient(155deg,#fff,#9fa8b8)}
+.Lens:before{inset:10px;border-radius:50%;background:radial-gradient(circle at 41% 38%,#4ea5b6 0 5%,#0a172c 12% 21%,#344771 30%,#10182a 38%,#2c2e37 53%,#050505 61%,#636b79 64%,#161722 69%)}
+.Lens:after{right:7px;top:7px;width:6px;height:6px;background:#ffce3e;border-radius:50%}
+.Trails{background:linear-gradient(109deg,#88df97 35%,#fff 36% 42%,#f9cc64 43% 64%,#fff 65% 70%,#72c9fb 71%)}
+.Trails:before{width:90px;height:8px;left:-14px;top:29px;transform:rotate(27deg);background:white}
+.Trails:after{width:18px;height:18px;border:6px solid #ff3b4c;border-radius:50% 50% 0 50%;transform:rotate(45deg);background:#fff;left:16px;top:10px;box-shadow:1px 3px 6px #32224d55}
+.Clock{background:#151721}.Clock:before{inset:5px;border-radius:50%;background:radial-gradient(circle,#fff 0 56%,transparent 58% 64%,white 66%),repeating-conic-gradient(#0f1013 0 2deg,#fff 2deg 30deg)}
+.Clock:after,.Clock i,.Clock b{height:19px;width:3px;background:#181824;top:11px;left:28.5px;border-radius:3px;transform-origin:50% 100%;transform:rotate(var(--min,-114deg))}
+.Clock i{height:13px;top:17px;transform:rotate(var(--hour,-78deg))}
+.Clock b{width:1.5px;background:#f55624;transform:rotate(31deg);z-index:3}
+.Notes{background:linear-gradient(180deg,#ffdc49,#ffbe26 25%,#fff 26%)}
+.Notes:before{inset:23px 10px 9px;background:repeating-linear-gradient(#bcbec3 0 1.5px,transparent 1.5px 10px)}
+.Tasks{background:#fff}.Tasks:before{top:11px;left:8px;border-radius:50%;background:#f87552;width:10px;height:10px;box-shadow:0 14px #49b9f3,0 28px #9c62f5}
+.Tasks:after{top:14px;left:24px;width:27px;height:4px;border-radius:3px;background:#dcdee4;box-shadow:0 14px #dcdee4,0 28px #dcdee4}
+.Books{background:linear-gradient(#ffc74b,#fa6324)}
+.Books:before,.Books:after{top:15px;left:9px;width:20px;height:30px;border-radius:3px 7px 1px 2px;background:white;transform:skewY(10deg)}
+.Books:after{left:31px;transform:skewY(-10deg);border-radius:7px 3px 1px 2px}
+.Wallet{background:#191920}.Wallet:before{inset:9px 9px 17px;border-radius:5px;background:#ff6251;box-shadow:0 6px #ffca4c,0 12px #5bdda1;transform:rotate(-6deg)}
+.Wallet:after{inset:24px 5px 1px;border-radius:7px;background:radial-gradient(circle at 78% 50%,#a1b3d2 3px,transparent 4px),linear-gradient(135deg,#535775,#353952)}
+.Breathe{background:linear-gradient(#29e3c7,#00989a)}
+.Breathe:before,.Breathe:after,.Breathe i{width:28px;height:44px;border:2px solid #fffe;border-radius:100%;top:8px;left:16px}
+.Breathe:after{transform:rotate(60deg)}.Breathe i{transform:rotate(-60deg)}
+.Pulse{background:linear-gradient(145deg,#ff7086,#e92355)}
+.Pulse:before{inset:11px 6px;background:white;clip-path:polygon(0 49%,25% 49%,39% 2%,55% 77%,66% 30%,76% 49%,100% 49%,100% 58%,71% 58%,67% 49%,53% 100%,38% 29%,31% 58%,0 58%)}
+.Daily{background:linear-gradient(160deg,#fff,#f4ebf7)}
+.Daily:before{inset:10px 10px 12px;background:linear-gradient(90deg,#db2455 45%,transparent 46%) 0 100%/100% 24px no-repeat,linear-gradient(#f4385c 0 8px,transparent 8px 14px),repeating-linear-gradient(transparent 0 4px,#92305b 4px 6px)}
+.Arcade{background:linear-gradient(155deg,#b781ff,#5623e4 80%)}
+.Arcade:before{inset:17px 8px 15px;background:white;border-radius:12px 12px 8px 8px;clip-path:polygon(6% 0,94% 0,100% 100%,78% 100%,66% 72%,34% 72%,21% 100%,0 100%)}
+.Arcade:after{height:12px;width:12px;top:23px;left:14px;background:linear-gradient(90deg,transparent 35%,#5524bb 36% 64%,transparent 65%),linear-gradient(transparent 35%,#5524bb 36% 64%,transparent 65%)}
+.Arcade i{background:#ff6b8e;box-shadow:6px -5px #5c33d6;width:5px;height:5px;border-radius:50%;top:28px;left:35px}
+.Mail{background:linear-gradient(#3485ff,#35c7f5)}.Mail:before{inset:15px 8px;border-radius:5px;background:white}
+.Mail:after{height:24px;width:31px;transform:rotate(45deg) skew(-10deg,-10deg);border:2.5px solid #359ef3;top:6px;left:13px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.Settings{background:linear-gradient(#dce0ea,#8f97a5)}
+.Settings:before{inset:6px;border-radius:50%;background:radial-gradient(circle,#515466 0 15%,#f8fbff 16% 25%,#7b8392 28% 42%,#e7ebf4 45% 50%,transparent 53% 61%,#676e7c 63%),repeating-conic-gradient(#616575 0 7deg,#f0f3f9 8deg 15deg);box-shadow:0 2px 3px #383e4980}
+.Dial,.Chat{background:linear-gradient(#69ee79,#15bf46)}
+.Dial:before{inset:10px 15px 10px 14px;border-radius:40% 40% 44% 42%;border-left:11px solid white;transform:rotate(-38deg)}
+.Dial:after{width:15px;height:12px;left:11px;top:12px;transform:rotate(-30deg);border-radius:4px;background:#fff;box-shadow:8px 31px white}
+.Chat:before{inset:12px 8px 14px;border-radius:50%;background:white}
+.Chat:after{width:18px;height:14px;top:36px;left:14px;clip-path:polygon(30% 0,100% 39%,0 100%);background:#fff}
+.Explore{background:linear-gradient(#13c6f5,#155ee2)}
+.Explore:before{inset:9px;border-radius:50%;border:2px solid #fffc}
+.Explore:after{inset:9px 22px;transform:rotate(35deg);background:linear-gradient(#ff535d 50%,#fff 51%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.Music{background:linear-gradient(145deg,#ff8b78,#fb135d 80%)}
+.Music:before{width:7px;height:29px;border-radius:3px;left:32px;top:11px;background:white;transform:skewY(-16deg)}
+.Music:after{left:18px;top:32px;border-radius:50%;width:21px;height:15px;background:#fff;transform:rotate(-20deg)}
+.Music i{background:#fff;top:13px;left:33px;width:15px;height:10px;transform:skewY(23deg);border-radius:0 6px 2px 2px}
+.Calc{background:linear-gradient(90deg,#555865 63%,#ff9a22 64%)}.Calc:before{inset:10px;background:radial-gradient(circle,#fff 4px,transparent 4.6px) 0 0/13px 13px}
+.Timer{background:#ef7032}.Timer:before{inset:11px;border:4px solid white;border-radius:50%}.Timer:after{inset:16px 27px 29px;background:#fff;border-radius:4px;transform-origin:bottom;transform:rotate(32deg)}
+.Light{background:linear-gradient(#849aba,#43516b)}.Light:before{inset:12px 17px;background:white;clip-path:polygon(0 0,100% 0,100% 24%,74% 42%,74% 100%,26% 100%,26% 42%,0 24%)}
+.Skies:before{inset:11px 10px 20px 20px;background:#ffdc4f;border-radius:50%}.Skies:after{background:white;width:38px;height:16px;border-radius:15px;top:29px;left:9px;box-shadow:0 -7px 0 -4px #fff}
+.Agenda{background:linear-gradient(#ff405e 29%,white 29%)}.Agenda:before{inset:22px 12px 9px;background:radial-gradient(circle,#975074 3px,transparent 3.7px) 0 0/12px 10px}
+.Exchange{background:#10b6ab}.Exchange:before,.Exchange:after{background:white;top:13px;left:12px;height:15px;width:34px;clip-path:polygon(0 28%,65% 28%,65% 0,100% 50%,65% 100%,65% 72%,0 72%)}.Exchange:after{transform:rotate(180deg);top:32px}
+.folder{padding:7px;display:grid;grid-template-columns:repeat(3,14px);gap:2px;align-content:start;backdrop-filter:blur(14px);background:var(--glass)}
+.mini{width:14px;height:14px;display:block}.mini .icon{transform:scale(.23333);transform-origin:top left}
+#view,#sheet,#lock{position:absolute;inset:0;animation:enter .245s ease-out;overflow:hidden}
+@keyframes enter{from{opacity:0;transform:scale(.94)}}
+#view{background:var(--bg);color:var(--ink);padding:60px 0 32px}
+.scroll{overflow:auto;height:100%;scrollbar-width:none;overscroll-behavior:contain;padding:0 19px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;height:34px;color:var(--blue);font-size:17px;margin-bottom:10px}
+.top button{min-height:34px}
+h1,h2,h3,p{margin:0}h1{font-size:34px;letter-spacing:-1.15px;margin-bottom:19px;line-height:1.14}h2{font-size:23px;letter-spacing:-.6px}h3{font-size:18px}
+p{line-height:1.45}small,.sub{font-size:14px;color:var(--muted);line-height:1.36}
+.card,.rows{background:var(--card);border-radius:18px;margin:12px 0 22px;overflow:hidden}
+.card{padding:18px}.card p+p{margin-top:14px}
+.row{min-height:52px;width:100%;padding:13px 15px;text-align:left;display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.32}
+.row+.row{border-top:1px solid var(--line)}
+.grow{flex:1;overflow-wrap:anywhere;min-width:0}
+.row small{display:block}
+.next{font-size:23px;line-height:18px;color:var(--muted);opacity:.63}
+.label{font-size:13px;color:var(--muted);padding:4px 12px 0;text-transform:uppercase;letter-spacing:.3px}
+.switch{background:#89899c58;width:47px;height:28px;border-radius:20px;padding:2px;display:block}
+.switch:before{display:block;content:"";width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 2px 3px #17172133}
+.switch.on{background:#29c461}.switch.on:before{margin-left:auto}
+.action{background:var(--blue);color:white;font-weight:600;width:100%;border-radius:15px;padding:14px;margin-top:14px}
+.link{color:var(--blue);padding:10px;font-weight:550}.red{color:#f54b56}
+.field{background:var(--card);border-radius:13px;width:100%;padding:13px;font-size:17px;user-select:text;outline-offset:0}
+textarea.field{height:437px;resize:none;line-height:1.45}
+.line{display:flex;gap:9px;align-items:center;margin:12px 0;justify-content:space-between}
+#sheet{background:#0b0c263d;backdrop-filter:blur(30px) saturate(1.2);padding:70px 22px 38px;z-index:7;overflow:auto;scrollbar-width:none;color:white}
+#sheet .top,#sheet small{color:white}
+#sheet .field{color:var(--ink)}
+.glass{background:#ffffff32;border-radius:27px;backdrop-filter:blur(16px);box-shadow:inset 0 1px 1px #ffffff38}
+#sheet .grid{grid-template-columns:repeat(3,1fr)}
+.folderPanel{margin-top:145px}.folderPanel h1{text-align:center;color:white;margin-bottom:31px;font-size:27px;font-weight:500}
+.folderPanel .grid{padding:35px 20px;min-height:267px;align-content:start;border-radius:41px}
+.notice{display:flex;align-items:center;border-radius:24px;gap:10px;margin:9px 0;padding:15px;background:#fafbffca;color:#161727;text-align:left;box-shadow:0 2px 4px #060b2114;backdrop-filter:blur(20px)}
+.dark .notice{background:#282834bb;color:#fff}.notice .mini,.row .mini{width:34px;height:34px}
+.notice .icon,.row .icon{transform:scale(.565)}
+.notice .grow{text-align:left;font-size:14px}.notice strong{font-size:15px;display:block;margin-bottom:3px}
+.close{width:31px;height:31px;background:#88889a45;border-radius:50%;font-size:19px;flex:none}
+#lock{padding:90px 14px 40px;text-align:center;z-index:6;background:linear-gradient(transparent,#0c114636)}
+#locktime{font-size:91px;font-weight:650;letter-spacing:-5px;line-height:1.1}
+.padlock{width:19px;height:16px;margin:0 auto 22px;background:#fff;border-radius:4px;position:relative}
+.padlock:before{content:"";position:absolute;left:3px;right:3px;top:-10px;height:13px;border:3px solid #fff;border-radius:10px}
+#locklist{position:absolute;left:13px;right:13px;bottom:113px}
+#unlock{position:absolute;left:50%;transform:translateX(-50%);bottom:43px;font-size:16px;font-weight:600;width:250px;padding:13px;text-shadow:0 1px 5px #02113d}
+#toast{position:absolute;left:19px;right:19px;top:56px;text-align:center;z-index:18;backdrop-filter:blur(23px);background:#12131fe8;color:#fff;font-size:15px;border-radius:23px;padding:13px;box-shadow:0 10px 30px #13133333;animation:enter .17s;pointer-events:none}
+.cc{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ccbox{padding:15px;background:#0a102c80;border-radius:32px;height:164px;display:flex;flex-direction:column;justify-content:space-between}
+.quad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;justify-items:center}
+.round{border-radius:50%;background:#ffffff36;width:61px;height:61px;font-size:21px;display:grid;place-content:center;justify-items:center;font-weight:600}
+.round small{font-size:10px;opacity:.94;margin-top:2px;font-weight:500}
+#sheet .link,.game .link{color:#fff}
+.cc .on{background:#167af9}.cc .air.on{background:#ff962e}
+.ccwide{width:100%;background:#0a102c80;height:67px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;font-weight:600;border-radius:28px}
+.range{background:#0a102c80;padding:17px;grid-column:span 2;border-radius:25px;font-size:14px;display:flex;gap:9px}
+input[type=range]{width:100%;min-width:0;accent-color:var(--blue)}
+.range input{accent-color:white;width:200px;margin-left:auto}
+.art{height:298px;border-radius:23px;box-shadow:0 16px 34px #07052927;background:var(--art);overflow:hidden;position:relative}
+.scene0{--art:radial-gradient(circle at 69% 33%,#fff8b6 0 8%,transparent 8.3%),linear-gradient(160deg,transparent 0 51%,#41468f 51.2% 63%,#191b53 63.4%),linear-gradient(#f86f8c,#fed58e 60%)}
+.scene1{--art:radial-gradient(ellipse 60% 42% at 85% 85%,#067d74 0 68%,transparent 69%),radial-gradient(ellipse 90% 50% at 9% 78%,#39c0a5 0 62%,transparent 63%),linear-gradient(#84dcff,#d8fff6 54%,#35689f 55%)}
+.scene2{--art:radial-gradient(ellipse at 19% 24%,#faf8f4 0 5%,transparent 5.2%),linear-gradient(45deg,#243495 0 21%,transparent 21.5%),radial-gradient(ellipse at 86% 61%,#df527c,#773e9e 39%,#232257 66%)}
+.scene3{--art:radial-gradient(ellipse at 60% 60%,#feac52,transparent 48%),repeating-linear-gradient(112deg,#ad434f 0 21px,#e76350 24px 54px,#ffca77 55px 72px)}
+.scene4{--art:repeating-radial-gradient(circle at 70% 65%,#0b3254 0 16px,#31578c 19px 38px,#20abb9 41px 54px)}
+.scene5{--art:radial-gradient(circle at 68% 62%,#ffe095 0 26%,transparent 26.3%),linear-gradient(148deg,#abe0f7 24%,#ffc7bd 24.4% 48%,#7168da 48.2%)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.gallery button{aspect-ratio:1;background:var(--art);border-radius:7px}
+.player{text-align:center}.player button{font-size:27px;width:77px;height:65px}.player .art{margin:33px auto}
+.disc{border-radius:50%;width:202px;height:202px;background:radial-gradient(#f8faff 6%,#c4f6ff 31%,#b0e9ff55 56%,transparent 68%);box-shadow:0 0 80px #08beb69c,inset 0 0 50px #02cfcb91;margin:90px auto}
+.breathing{animation:breathe 8s ease-in-out infinite}@keyframes breathe{0%,100%{transform:scale(.6)}50%{transform:scale(1.2)}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;justify-items:center;margin:19px auto}
+.keys button{width:75px;aspect-ratio:1;border-radius:50%;background:var(--card);font-size:31px}
+.keys.calc{grid-template-columns:repeat(4,1fr);gap:11px}.calc button:nth-child(4n),.calc .equals{background:#fd9336;color:#fff}
+.readout{text-align:right;min-height:89px;font-size:46px;letter-spacing:-2px;margin-top:68px;padding:0 10px;overflow:hidden;overflow-wrap:anywhere}
+.bubble{padding:12px 16px;border-radius:20px;background:var(--card);max-width:78%;margin-bottom:10px;overflow-wrap:anywhere}
+.mine{background:#1777fa;color:#fff;margin-left:auto}.bubbles{height:420px;overflow:auto}
+#view.game{background:radial-gradient(ellipse at 50% 77%,#372080,#12102b 65%);color:white}
+.game .top{color:white}
+#arena{position:relative;background:linear-gradient(90deg,#161a3fa6 49.5%,#ffffff37 50%,#19133772 50.6%),repeating-linear-gradient(0deg,transparent 0 46px,#686bff24 47px 48px);width:338px;height:493px;overflow:hidden;margin:auto;border-radius:26px;outline:2px solid #7f76f879;cursor:pointer;touch-action:none}
+.ship,.meteor{width:46px;height:46px;position:absolute;top:0;left:0}
+.ship{background:linear-gradient(135deg,#fff,#45f5fb 50%,#00b2fd 52%);clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);top:407px;transition:left .115s;z-index:2}
+.meteor{border-radius:13px;box-shadow:0 0 20px #fa397488,inset 0 0 0 3px #ffbe8c9e;background:linear-gradient(130deg,#ffc46a,#ff3968 67%);transform:rotate(45deg)}
+.playPrompt{border-radius:26px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:3;background:#0a133c79;backdrop-filter:blur(6px);padding:27px}
+.playPrompt h2{font-size:32px}.playPrompt p{margin:16px 4px;color:#c9ccfd}.playPrompt button{background:#74edfa;color:#10152e}
+</style>
+</head>
+<body>
+<div id="frame">
+<button id="power" class="hardware" title="Lock or wake" aria-label="Lock or wake" data-do="power"></button>
+<button id="silent" class="hardware" title="Silent mode" aria-label="Silent mode" data-do="toggle:silent"></button>
+<button id="up" class="hardware" title="Volume up" aria-label="Volume up" data-do="volume:10"></button>
+<button id="down" class="hardware" title="Volume down" aria-label="Volume down" data-do="volume:-10"></button>
+<main id="screen">
+<div class="wallpaper"><i></i><b></b></div>
+<div id="home"><div id="widgets"></div><div class="grid" id="apps"></div>
+<button id="search" data-do="panel:search"><span class="loupe"></span>Search</button>
+<div id="dock"></div></div>
+<section id="view" hidden></section>
+<section id="lock" hidden><div class="padlock"></div><h3>Friday, June 18</h3><div id="locktime"></div><div id="locklist"></div><button id="unlock" data-do="unlock">Tap or swipe up to unlock</button></section>
+<section id="sheet" hidden></section>
+<div id="status">
+<button id="time" title="Notifications" aria-label="Notifications" data-do="panel:alerts"></button>
+<button id="island" aria-label="Dynamic Island" title="Now playing" data-do="open:Music"></button>
+<button id="indicators" aria-label="Control Center" title="Control Center" data-do="panel:control"></button>
+</div>
+<button id="homebar" aria-label="Home" title="Home" data-do="home"></button>
+<div id="toast" role="status" hidden></div>
+</main>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),screenEl=$('#screen'),view=$('#view'),sheet=$('#sheet');
+function fit(){
+ const scale=Math.min((innerWidth-14)/416,(innerHeight-22)/870,1.22);
+ $('#frame').style.transform='scale('+scale+')'
+}
+fit();addEventListener('resize',fit);
+const state={dark:false,wifi:true,air:false,bt:true,focus:false,silent:false,volume:54,brightness:100,
+ tasks:[['Water the window garden',false],['Pick up the prints',false],['Pack a picnic',true]],
+ note:'Weekend ideas\n\nA sunrise walk by North Pier.\nPack the blue blanket, peaches and a sketchbook.',
+ chats:['The ferry leaves at 10. Meet at the pier?','I’ll bring coffee!'],
+ saved:[],track:0,radio:false,high:0,alerts:[
+ ['Chat','Nia Vale','The ferry leaves at 10. Meet at the pier?'],
+ ['Mail','Studio Finch','Your film scans are ready.'],
+ ['Tasks','Today','Water the window garden']
+ ]};
+try{Object.assign(state,JSON.parse(localStorage.getItem('daybreak.sim.1')||'{}'))}catch{}
+function save(){try{localStorage.setItem('daybreak.sim.1',JSON.stringify(state))}catch{}}
+const grid=['Gallery','Lens','Trails','Clock','Notes','Tasks','Books','Wallet','Breathe','Pulse','Daily','Arcade','Tools','Travel','Mail','Settings'];
+const dock=['Dial','Explore','Chat','Music'];
+const folders={Tools:['Calc','Timer','Light'],Travel:['Skies','Agenda','Exchange']};
+const installed=[...grid.filter(x=>!folders[x]),...dock,...Object.values(folders).flat()];
+let app='',sub='',panel='',locked=false,pending='',toastTimer,minutes=581;
+const icon=n=>'<span class="icon '+n+'"><i></i><b></b></span>';
+const mini=n=>'<span class="mini">'+icon(n)+'</span>';
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const button=(op,text,cls='')=>'<button class="'+cls+'" data-do="'+op+'">'+text+'</button>';
+const act=(id,label)=>button(id,label,'action');
+const row=(cmd,t,detail='',trailing='')=>{
+ const tag=cmd?'button':'div';
+ return '<'+tag+' class="row" '+(cmd?'data-do="'+cmd+'"':'')+'><div class="grow">'+t+(detail?'<small>'+detail+'</small>':'')+'</div>'+ (trailing||(cmd?'<b class="next">›</b>':''))+'</'+tag+'>'
+};
+const rows=(...items)=>'<div class="rows">'+items.join('')+'</div>';
+const card=body=>'<div class="card">'+body+'</div>';
+const label=t=>'<div class="label">'+t+'</div>';
+const pair=(a,b)=>'<div class="line">'+a+b+'</div>';
+const pad=n=>String(n).padStart(2,'0');
+function updateTime(){
+ const val=(Math.floor(minutes/60)%12||12)+':'+pad(minutes%60);
+ $('#time').textContent=$('#locktime').textContent=val;
+ screenEl.style.setProperty('--min',minutes*6+'deg');screenEl.style.setProperty('--hour',minutes*.5+'deg');
+ if($('#clockface'))$('#clockface').textContent=val
+}
+setInterval(()=>{minutes++;updateTime()},60000);updateTime();
+function appButton(n,docked=false){
+ const count=state.alerts.filter(a=>a[0]===n).length;
+ const art=folders[n]?'<span class="icon folder">'+folders[n].map(mini).join('')+'</span>':icon(n);
+ return '<button class="app" data-do="open:'+n+'" aria-label="'+n+'"><span class="tile">'+art+(count?'<span class="badge">'+count+'</span>':'')+'</span>'+(docked?'':'<span>'+n+'</span>')+'</button>'
+}
+function drawHome(){
+ $('#widgets').innerHTML=button('open:Skies','<div class="weather"><div class="city">Port Azure</div><div class="temp">23°</div><div class="forecast"><span class="sun"></span>Mostly sunny<br>H:26° L:17°</div></div>Skies','widget')+
+ button('open:Agenda','<div class="agenda"><strong>Friday</strong><div class="day">18</div><div class="event">Design review<small>10:30 – 11:00</small></div></div>Agenda','widget');
+ $('#apps').innerHTML=grid.map(n=>appButton(n)).join('');$('#dock').innerHTML=dock.map(n=>appButton(n,true)).join('')
+}
+let playing=false;
+function refresh(){
+ screenEl.classList.toggle('dark',state.dark);screenEl.classList.toggle('inside',!!app);
+ screenEl.classList.toggle('overlay',!!panel||locked);
+ screenEl.classList.toggle('immersive',app==='Arcade'||app==='Skies');
+ screenEl.style.filter='brightness('+(state.brightness/100)+')';
+ $('#indicators').innerHTML=(state.air?'✈':'<span class="signal"><i></i><i></i><i></i><i></i></span>')+(state.wifi?'<span class="wifi"></span>':state.air?'':'<b style="font-size:12px">5G</b>')+'<span class="battery"></span>';
+ $('#island').classList.toggle('playing',playing);
+ $('#home').hidden=locked||!!app;view.hidden=!app||locked;$('#lock').hidden=!locked;sheet.hidden=!panel;
+ for(const el of [$('#home'),view,$('#lock')])el.inert=!!panel;
+ if(!app)drawHome();
+ if(locked)$('#locklist').innerHTML=notices(2)
+}
+function toast(text){
+ clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;
+ toastTimer=setTimeout(()=>$('#toast').hidden=true,1750)
+}
+refresh();
+// App navigation and system sheets share the same simulated device state.
+const actions={},pages={};
+function display(title,content,extra=''){
+ view.innerHTML='<div class="scroll"><div class="top">'+button(sub?'back':'home','‹ '+(sub?app:'Home'))+extra+'</div>'+(title?'<h1>'+title+'</h1>':'')+content+'</div>'
+}
+function redraw(){
+ view.className=app==='Arcade'?'game':'';
+ view.style.background=app==='Skies'?'linear-gradient(#0f57ad,#79c5fe)':'';
+ view.style.color=app==='Skies'?'white':'';
+ if(app)pages[app]();
+ refresh()
+}
+function leave(){
+ arcade.running=false;breathing=false;sub='';app='';panel='';clearTimeout(breathTimer);view.innerHTML='';sheet.innerHTML=''
+}
+function openApp(n){
+ if(locked){panel='';refresh();pending=n;toast('Unlock to open '+n);return}
+ if(folders[n])return openPanel(n);
+ if(!installed.includes(n))return;
+ leave();app=n;state.alerts=state.alerts.filter(x=>x[0]!==n);
+ save();redraw()
+}
+function home(){
+ if(panel){panel='';sheet.replaceChildren();refresh();return}
+ if(locked)return unlock();
+ leave();refresh()
+}
+function lock(){
+ leave();locked=true;pending='';refresh()
+}
+function unlock(){
+ locked=false;panel='';const target=pending;pending='';if(target)openApp(target);else refresh()
+}
+function notices(limit=100){
+ return state.alerts.slice(0,limit).map(([app,name,msg],i)=>'<div class="notice">'+mini(app)+button('notify:'+i,'<strong>'+esc(name)+'</strong>'+esc(msg),'grow')+'<button class="close" aria-label="Dismiss notification" data-do="dismiss:'+i+'">×</button></div>').join('')
+}
+const names={dark:'Dark mode',wifi:'Wi-Fi',bt:'Bluetooth',focus:'Focus',air:'Airplane mode',silent:'Silent mode'};
+const switchRow=k=>row('toggle:'+k,names[k],'','<span role="switch" aria-checked="'+state[k]+'" class="switch '+(state[k]?'on':'')+'"></span>');
+const tracks=[['Violet Hour','Iris Kane'],['Paper Moons','The Halos'],['North Line','Nia Vale']];
+function mediaButtons(){
+ return '<div style="display:flex;align-items:center;justify-content:space-around;width:100%">'+button('track:-1','◀◀')+button('play',playing?'❚❚':'▶')+button('track:1','▶▶')+'</div>'
+}
+function ccToggle(k,sign,name){
+ return '<button aria-label="'+names[k]+'" aria-pressed="'+state[k]+'" class="round '+k+(state[k]?' on':'')+'" data-do="toggle:'+k+'">'+sign+'<small>'+name+'</small></button>'
+}
+function control(){
+ const track=tracks[state.track];
+ return '<div class="cc"><div class="ccbox quad">'+ccToggle('air','✈','Airplane')+ccToggle('wifi','<span class="wifi"></span>','Wi-Fi')+ccToggle('bt','ᛒ','Bluetooth')+ccToggle('focus','☾','Focus')+'</div>'+
+ '<div class="ccbox">'+button('open:Music','<div class="art scene'+(state.track+2)+'" style="width:46px;height:46px;border-radius:11px;margin-bottom:7px"></div><b>'+track[0]+'</b><br><small>'+track[1]+'</small>','grow')+mediaButtons()+'</div>'+
+ button('toggle:dark',state.dark?'☀ Light mode':'◐ Dark mode','ccwide')+button('toggle:silent',state.silent?'Sound off':'Sound on','ccwide '+(state.silent?'on':''))+
+ '<label class="range">Brightness<input id="brightness" type="range" min="38" max="110" value="'+state.brightness+'"></label>'+
+ '<label class="range">Volume<input id="volume" type="range" min="0" max="100" value="'+state.volume+'"></label>'+
+ button('panel:alerts','Alerts · '+state.alerts.length,'ccwide')+button('power',locked?'Unlock':'Lock screen','ccwide')+
+ (!locked?button('open:Timer','Timer','ccwide')+button('open:Calc','Calculator','ccwide'):'')+'</div>'
+}
+function findApps(q){
+ const matches=installed.filter(n=>n.toLowerCase().includes(q.trim().toLowerCase()));
+ $('#results').innerHTML=matches.map(n=>appButton(n)).join('')||'<p>No apps found</p>'
+}
+function openPanel(which){
+ panel=panel===which?'':which;
+ if(!panel){sheet.replaceChildren();return refresh()}
+ drawPanel()
+}
+function drawPanel(){
+ const title={control:'Control Center',alerts:'Notifications',search:'Search'}[panel]||'';
+ const head=pair('<h2>'+title+'</h2>',button('home','Done','glass link'));
+ if(folders[panel]){
+  sheet.innerHTML='<div class="folderPanel"><h1>'+panel+'</h1><div class="glass grid">'+folders[panel].map(n=>appButton(n)).join('')+'</div></div>'
+ }else if(panel==='control')sheet.innerHTML=head+control();
+ else if(panel==='alerts')sheet.innerHTML=head+pair(button('sample','＋ New alert','glass link'),state.alerts.length?button('clear','Clear all','glass link'):'')+(notices()||'<p style="text-align:center;margin-top:145px">No notifications</p>');
+ else{
+  sheet.innerHTML=head+'<input class="field" id="query" autocomplete="off" placeholder="Find an app"><div class="grid" id="results" style="margin-top:20px"></div>';findApps('')
+ }
+ refresh();if(panel==='search')$('#query').focus()
+}
+function syncPanel(){
+ if(app==='Settings'||app==='Music')redraw();else refresh();
+ if(panel)drawPanel()
+}
+function toggle(k){
+ state[k]=!state[k];
+ if(k==='air'){state.wifi=!state.air;state.bt=!state.air}
+ save();syncPanel();toast(names[k]+(state[k]?' on':' off'))
+}
+function newAlert(){
+ const samples=[['Chat','Sol Park','Sunset by the lighthouse?'],['Mail','Orchid Club','Your weekend digest has arrived.'],['Agenda','Coming up','Pier walk at 4:30 PM']];
+ state.alerts.unshift(samples[state.alerts.length%3]);state.alerts.length=Math.min(40,state.alerts.length);save();syncPanel();
+ if(!state.focus)toast('New notification · '+state.alerts[0][1])
+}
+Object.assign(actions,{
+ home,open:openApp,panel:openPanel,unlock,toggle,back:()=>{sub='';redraw()},
+ sub:value=>{sub=value;redraw()},power:()=>locked?unlock():lock(),
+ volume:delta=>{state.volume=Math.min(100,Math.max(0,state.volume+Number(delta)));save();if(panel)drawPanel();toast('Volume '+state.volume+'%')},
+ sample:newAlert,clear:()=>{state.alerts=[];save();syncPanel()},
+ dismiss:i=>{state.alerts.splice(+i,1);save();syncPanel()},
+ notify:i=>{const name=state.alerts[i][0];if(locked){panel='';refresh();pending=name;toast('Unlock to open '+name)}else openApp(name)},
+ play:()=>{playing=!playing;syncPanel();toast(playing?'Playing · '+tracks[state.track][0]:'Playback paused')},
+ track:d=>{state.track=(3+state.track+Number(d))%3;playTime=0;save();syncPanel()},
+});
+pages.Settings=()=>{
+ if(sub==='About')return display('About',rows(row('','Name','','Daybreak'),row('','Software','','Sky 18.2'),row('','Model','','gpt-6.3-astra'),row('','Capacity','','256 GB'),row('','Available','','172.8 GB'))+card('<p>Daybreak is a browser simulation. Names, activity and device values are fictional.</p>'));
+ display('Settings',card('<div class="line" style="margin:0;justify-content:flex-start"><div class="art scene5" style="width:54px;height:54px;border-radius:50%"></div><div><h2>Mira Rowan</h2><small>Daybreak profile</small></div></div>')+rows(row('sub:About','About'),switchRow('dark'),row('panel:control','Control Center'),row('panel:alerts','Notifications','',state.alerts.length+' &nbsp; ›'))+rows(switchRow('air'),switchRow('wifi'),switchRow('bt'),switchRow('focus'))+rows(row('power','Lock screen'))+card('<small>Tap the time for notifications or the battery for Control Center. Use the right side button to lock and the bottom bar to go home.</small>'))
+};
+pages.Skies=()=>{
+ const places=[['Port Azure','23°','Mostly sunny'],['Marble Bay','20°','Clear skies']];
+ const [city,temp,sky]=places[sub?1:0];
+ display('', '<div style="text-align:center;padding-top:33px"><h2>'+city+'</h2><div style="font-size:96px;font-weight:200;letter-spacing:-5px">'+temp+'</div><h3>'+sky+'</h3></div><div class="glass" style="padding:20px;margin:50px 0 20px">'+'<b>Hourly forecast</b><br><br>'+'<div style="display:flex;justify-content:space-between">'+[0,1,2,3,4].map((x,i)=>'<div>'+(i?9+i+':00':'Now')+'<i class="sun"></i>'+((sub?20:23)+Math.min(3,i))+'°</div>').join('')+'</div></div>'+button(sub?'back':'sub:bay',sub?'Port Azure':'Marble Bay','ccwide') , '');
+ view.querySelector('.top').style.color='white'
+};
+pages.Agenda=()=>{
+ const later=!!sub;
+ display('Agenda','<h2>'+(later?'Saturday, June 19':'Friday, June 18')+'</h2>'+rows(...(later?[['Market walk','8:30 AM'],['Sketch club','1:00 PM']]:[['Design review','10:30 – 11:00 AM'],['Lunch with Sol','12:15 PM'],['Pier walk','4:30 PM']]).map(([t,d])=>row('',t,d)))+act(later?'back':'sub:next',later?'Today':'Tomorrow'))
+};
+pages.Gallery=()=>{
+ const imgs=[0,1,2,3,4,5,...state.saved];
+ if(sub)return display('Photo','<div class="art scene'+sub+'" style="height:442px"></div>'+act('photoNext','Next photo'));
+ display('Gallery','<div class="gallery">'+imgs.map(x=>'<button class="scene'+x+'" aria-label="View photo '+x+'" data-do="sub:'+x+'"></button>').join('')+'</div>'+pair('<small>'+imgs.length+' photos</small>',button('open:Lens','Open Lens','link')))
+};
+actions.photoNext=()=>{sub=String((Number(sub)+1)%6);redraw()};
+let frame=1;
+pages.Lens=()=>display('Lens','<div class="art scene'+frame+'" style="height:438px"></div>'+pair(button('open:Gallery','Gallery','link'),button('capture','Capture','glass link')+button('shift','Scene','link'))+'<small>Simulated viewfinder · 6 illustrated landscapes</small>');
+actions.capture=()=>{state.saved=[...state.saved,frame].slice(-24);save();toast('Saved to Gallery')};
+actions.shift=()=>{frame=(frame+1)%6;redraw()};
+pages.Trails=()=>{
+ const hikes=[['Bay lookout','2.4 km · 36 min',1],['Sunset ridge','4.7 km · 65 min',0],['Starry summit','5.1 km · 84 min',2]];
+ if(sub){const [t,d,n]=hikes[+sub];return display(t,'<div class="art scene'+n+'"></div>'+card('<h3>'+d+'</h3><p>Follow the coral markers from Cedar Station to the lookout. The return path loops past the old mill.</p>'))}
+ display('Trails',hikes.map(([t,d,n],i)=>'<div class="rows"><div class="art scene'+n+'" style="height:122px;border-radius:0"></div>'+row('sub:'+i,t,d)+'</div>').join(''))
+};
+pages.Notes=()=>display('Notes','<textarea class="field" id="note" aria-label="Note" placeholder="Write a note…">'+esc(state.note)+'</textarea><small>Saved on this simulated phone</small>',button('saveNote','Done'));
+actions.saveNote=()=>{save();$('#note').blur();toast('Note saved')};
+pages.Tasks=()=>display('Tasks',rows(...state.tasks.map(([t,done],i)=>row('check:'+i,(done?'✓ &nbsp;<s>':'○ &nbsp;')+esc(t)+(done?'</s>':''),'',' ')))+pair('<input class="field" id="task" maxlength="64" placeholder="New task">',button('add','Add','link')));
+actions.check=i=>{state.tasks[i][1]=!state.tasks[i][1];save();redraw()};
+actions.add=()=>{const t=$('#task').value.trim();if(t){state.tasks.unshift([t,false]);save();redraw()}else toast('Enter a task first')};
+const stories=[
+ ['The Last Lantern','Beyond the salt flats, a single lamp still glowed. Every evening Lio climbed the tower and polished its glass. He kept a notebook of the ships he saw. On a night when the harbor froze, he drew the first one with wings.'],
+ ['Orchard of Stars','Mara planted a handful of silver seeds in a box on her balcony. By the first frost the vines reached the roof. She gave each neighbor a star, and together they lit the long winter street.']
+];
+const news=[['A new island garden','A group of local growers has turned the old ferry lot into a garden of sea lavender. The first open day is this Saturday.'],['Meet the night market','Under strands of paper lanterns, the pier now hosts printmakers, bakers and the tiny traveling orchestra from Marble Bay.']];
+function reader(items){
+ if(sub){const [name,body]=items[+sub];return display(name,'<div class="art scene'+(+sub+1)+'" style="height:207px"></div>'+card('<p style="font:21px/1.55 Georgia,serif">'+body+'</p>'))}
+ display(app,items.map(([name],i)=>'<div class="rows"><div class="art scene'+(i+1)+'" style="height:149px;border-radius:0"></div>'+row('sub:'+i,name,app==='Books'?'Short fiction':'Port Azure Gazette')+'</div>').join(''))
+}
+pages.Books=()=>reader(stories);pages.Daily=()=>reader(news);
+pages.Wallet=()=>display('Wallet','<div class="art scene'+(sub?'4':'3')+'" style="height:218px;padding:23px;color:white"><h2>'+(sub?'Marble Rail':'Azure Transit')+'</h2><div style="margin:54px 0 9px;font-size:32px">'+(sub?'12 rides':'$48.20')+'</div>Demo pass · 4072</div>'+rows(row('','Last trip','North Pier → Cedar Station'),row('','Valid through','July 31'))+act(sub?'back':'sub:rail','Switch pass'));
+let breathing=false,breathTimer;
+pages.Breathe=()=>display('Breathe','<div style="text-align:center"><div class="disc '+(breathing?'breathing':'')+'"></div><h2>'+(breathing?'Follow the circle':'One quiet minute')+'</h2><p style="margin:13px">Four seconds in, four seconds out</p></div>'+act('breathe',breathing?'Stop':'Begin'));
+actions.breathe=()=>{
+ clearTimeout(breathTimer);breathing=!breathing;redraw();
+ if(breathing)breathTimer=setTimeout(()=>{breathing=false;redraw();toast('One minute complete')},60000)
+};
+pages.Pulse=()=>{
+ const data=sub?[38,71,43,54,78,84,41]:[25,47,39,61,51,75,86];
+ display('Pulse',card('<small>Steps · '+(sub?'Last week':'This week')+'</small><h1>'+(sub?'40,901':'43,160')+'</h1><div style="height:205px;display:flex;align-items:end;gap:10px">'+data.map((h,i)=>'<div style="width:34px;text-align:center"><div style="height:'+h*2+'px;border-radius:8px;background:linear-gradient(#ff9377,#e93165);margin-bottom:6px"></div>'+'MTWTFSS'[i]+'</div>').join('')+'</div>')+rows(row('','Daily average','',sub?'5,843':'6,166'),row('','Active minutes','',sub?'214':'238'))+act(sub?'back':'sub:last',sub?'This week':'Last week'))
+};
+pages.Mail=()=>sub?display('Studio Finch',card('<small>From Studio Finch · 9:16 AM</small><h2 style="margin:18px 0">Your film scans are ready</h2><p>Hi Mira,</p><p>The six images from the harbor walk are ready. The light over the bay came out beautifully.</p><p>See you soon,<br>Sol</p>')+act('open:Gallery','View gallery')):display('Inbox',rows(row('sub:mail','<b>Studio Finch</b>','Your film scans are ready<br>Hi Mira, the six images from the harbor…')));
+pages.Chat=()=>{
+ display('Nia Vale','<div class="bubbles">'+state.chats.map((t,i)=>'<div class="bubble '+(i?'mine':'')+'">'+esc(t)+'</div>').join('')+'</div>'+pair('<input id="message" class="field" placeholder="Message" maxlength="280">',button('send','Send','link')));
+ const b=$('.bubbles');b.scrollTop=b.scrollHeight
+};
+actions.send=()=>{const t=$('#message').value.trim();if(!t)return toast('Write a message');state.chats.push(t);save();redraw();toast('Added to demo chat')};
+pages.Explore=()=>display('Explore','<div class="art scene2" style="height:213px"></div>'+rows(row('open:Daily','The Port Azure Gazette','Local stories'),row('open:Trails','Weekend walks','Three trails near the bay'),row('open:Books','The reading room','A collection of short fiction'))+'<small>Offline collection</small>');
+let digits='',calling=false;
+function keypad(list,type){return '<div class="keys '+type+'">'+list.map(k=>button(type+':'+k,k)).join('')+'</div>'}
+pages.Dial=()=>display('Dial',calling?card('<small>Simulated call</small><h2>'+digits+'</h2>')+act('end','End call'):'<div class="readout" style="text-align:center;font-size:33px;margin-top:40px">'+(digits||'')+'</div>'+keypad('123456789*0#'.split(''),'number')+pair(button('erase','Delete','link'),button('call','Demo call','link')));
+actions.number=n=>{digits=(digits+n).slice(0,13);redraw()};
+actions.erase=()=>{digits=digits.slice(0,-1);redraw()};
+actions.call=()=>{if(!digits)return toast('Enter a demo number');calling=true;redraw()};
+actions.end=()=>{digits='';calling=false;redraw()};
+let playTime=0;
+pages.Music=()=>{
+ const [t,d]=tracks[state.track];
+ display('Music','<div class="player"><div class="art scene'+(state.track+2)+'"></div><h2>'+t+'</h2><p>'+d+'</p><input style="margin-top:25px" id="seek" aria-label="Track position" type="range" max="180" value="'+playTime+'">'+mediaButtons()+'<small>Simulated playback</small></div>')
+};
+let timerSeconds=60,counting=false;
+const mmss=t=>pad(Math.floor(t/60))+':'+pad(t%60);
+pages.Clock=()=>{
+ display('Clock',card('<small>Port Azure</small><div id="clockface" style="font-size:72px;letter-spacing:-3px"></div>')+rows(row('open:Timer','Timer','<span id="timerPreview">'+mmss(timerSeconds)+'</span>'),row('open:Agenda','Today’s agenda')));updateTime()
+};
+pages.Timer=()=>display('Timer','<div style="text-align:center;margin:80px 0 50px;font-size:70px" id="remaining">'+mmss(timerSeconds)+'</div>'+pair(button('setTimer:10','10 sec','link'),button('setTimer:60','1 min','link')+button('setTimer:300','5 min','link'))+act('timer',counting?'Pause':timerSeconds?'Start':'Run again')+act('setTimer:60','Reset'));
+actions.setTimer=t=>{timerSeconds=+t;counting=false;redraw()};
+actions.timer=()=>{if(!timerSeconds)timerSeconds=60;counting=!counting;redraw()};
+setInterval(()=>{
+ if(playing){
+  playTime=(playTime+1)%181;
+  if(!playTime)actions.track(1);
+  if($('#seek'))$('#seek').value=playTime
+ }
+ if(counting){
+  timerSeconds--;
+  if($('#remaining'))$('#remaining').textContent=mmss(timerSeconds);
+  if($('#timerPreview'))$('#timerPreview').textContent=mmss(timerSeconds);
+  if(!timerSeconds){
+   counting=false;state.alerts.unshift(['Timer','Timer','Time is up']);save();
+   if(app==='Timer')redraw();syncPanel();toast('Time is up')
+  }
+ }
+},1000);
+let lamp=false;
+pages.Light=()=>display('Light','<div style="background:'+(lamp?'white':'#181a22')+';border-radius:44px;height:418px;box-shadow:'+(lamp?'0 0 50px #fff9ae99':'none')+'"></div>'+act('light',lamp?'Turn off':'Turn on')+'<p style="margin-top:12px;text-align:center">Screen light only</p>');
+actions.light=()=>{lamp=!lamp;redraw()};
+let val='0',saved=0,operator='',fresh=false;
+pages.Calc=()=>display('Calculator','<div class="readout">'+val+'</div>'+keypad(['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='],'calc'));
+actions.calc=k=>{
+ const reduce=()=>{
+  if(!operator||fresh)return;
+  const n=Number(val);
+  let answer=operator==='+'?saved+n:operator==='−'?saved-n:operator==='×'?saved*n:saved/n;
+  val=Number.isFinite(answer)?String(+answer.toPrecision(10)):'Error';fresh=true;operator=''
+ };
+ if(k==='AC'||val==='Error'){val='0';operator='';fresh=false}
+ else if(k==='⌫')val=String(Number(val.slice(0,-1))||0);
+ else if(k==='±')val=String(-Number(val));
+ else if(k==='%')val=String(Number(val)/100);
+ else if(k==='=')reduce();
+ else if('÷×−+'.includes(k)){reduce();saved=Number(val);operator=k;fresh=true}
+ else{
+  if(fresh){val='0';fresh=false}
+  if(k==='.'&&!val.includes('.'))val+='.';
+  else if(k!=='.'&&val.length<11)val=val==='0'?k:val+k
+ }
+ redraw()
+};
+pages.Exchange=()=>display('Exchange',card('<label>Azure credits<input type="number" class="field" id="credits" placeholder="Amount" value="10"></label><hr><small>Bay tokens</small><h1 id="tokens" style="margin-top:13px">24.00</h1>')+'<small>Sample rate · 1 credit = 2.40 tokens</small>');
+// Two lanes, alternating gaps and a shorter reaction window at higher scores.
+const arcade={running:false,lane:0,score:0,rocks:[],next:0,last:0,previous:0};
+pages.Arcade=()=>{
+ display('',pair('<h2>Orbit Dash</h2>','<b id="score">Score 0</b>')+
+ '<div id="arena" aria-label="Tap to change lanes"><div id="ship" class="ship" style="left:61px"></div><div class="playPrompt"><h2>Orbit Dash</h2><p>Tap or press Space to switch lanes. Dodge the falling crystals.</p><b>Best '+state.high+'</b>'+act('start','Play')+'</div></div>'+pair('<small style="color:#bfbbf9">Tap, Space or ← →</small>',button('start','Restart','link')))
+};
+function startGame(){
+ if(app!=='Arcade'||panel||locked)return;
+ const a=arcade;
+ Object.assign(a,{running:true,lane:0,score:0,elapsed:0,rocks:[],next:.09,last:performance.now(),previous:0});
+ $('#arena').innerHTML='<div id="ship" class="ship" style="left:61px"></div>';$('#score').textContent='Score 0'
+}
+actions.start=startGame;
+function dodge(k){
+ const a=arcade;
+ if(!a.running)return startGame();
+ a.lane=k==='ArrowLeft'?0:k==='ArrowRight'?1:1-a.lane;
+ $('#ship').style.left=(61+169*a.lane)+'px'
+}
+function animate(now){
+ const a=arcade;
+ if(a.running){
+  const dt=Math.min(.05,(now-a.last)/1000);a.last=now;
+  if(panel||document.hidden){requestAnimationFrame(animate);return}
+  a.elapsed+=dt;a.next-=dt;
+  if(a.next<=0){
+   const o=document.createElement('div');o.className='meteor';
+   const lane=a.elapsed<.3?0:(Math.random()<.79?1-a.previous:a.previous);
+   a.previous=lane;o.style.left=61+169*lane+'px';$('#arena').append(o);
+   a.rocks.push({o,y:-51,lane});a.next=Math.max(.57,1.21-.019*a.score)
+  }
+  for(const r of a.rocks){
+   r.y+=dt*Math.min(552,253+a.elapsed*7);
+   r.o.style.top=r.y+'px';
+   if(r.y>=367&&r.y<=444&&r.lane===a.lane){
+    a.running=false;
+    state.high=Math.max(state.high,a.score);save();
+    $('#arena').insertAdjacentHTML('beforeend','<div class="playPrompt"><h2>Game over</h2><p>Score '+a.score+' · Best '+state.high+'</p>'+act('start','Play again')+'</div>');break
+   }
+   if(r.y>=456&&!r.passed){
+    r.passed=true;$('#score').textContent='Score '+(++a.score)
+   }
+  }
+  while(a.rocks[0]?.y>530)a.rocks.shift().o.remove()
+ }
+ requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate);
+let first=null,ignoreClick=false;
+screenEl.addEventListener('pointerdown',e=>{
+ first={x:e.clientX,y:e.clientY,localY:e.clientY-screenEl.getBoundingClientRect().top};
+ ignoreClick=false
+});
+screenEl.addEventListener('pointerup',e=>{
+ if(!first)return;
+ const rect=screenEl.getBoundingClientRect(),dy=e.clientY-first.y;
+ if(dy< -39&&(first.localY>rect.height*.93||locked)){
+  ignoreClick=true;home()
+ }else if(dy>45&&first.localY<rect.height*.094){
+  ignoreClick=true;openPanel(first.x>rect.left+rect.width*.59?'control':'alerts')
+ }
+ first=null
+});
+document.addEventListener('click',e=>{
+ if(ignoreClick){ignoreClick=false;return}
+ const b=e.target.closest('[data-do]');
+ if(b){
+  const [id,v]=b.dataset.do.split(':');
+  if(['home','open','power','panel','back','unlock'].includes(id))$('#toast').hidden=true;
+  actions[id]?.(v);return
+ }
+ if(panel&&folders[panel]&&e.target.closest('#sheet'))return home();
+ if(e.target.closest('#arena'))dodge()
+});
+document.addEventListener('keydown',e=>{
+ const edit=e.target.matches('input,textarea');
+ if(e.key==='Escape'){if(!locked||panel)home();return}
+ if(edit){
+  if(e.key==='Enter'&&e.target.id==='task')actions.add();
+  if(e.key==='Enter'&&e.target.id==='message')actions.send();
+  if(e.key==='Enter'&&e.target.id==='query')$('#results button')?.click();
+  return
+ }
+ if(e.code==='KeyL'&&!e.repeat)actions.power();
+ if(app==='Arcade'&&!panel&&['Space','ArrowLeft','ArrowRight'].includes(e.code)){
+  e.preventDefault();if(!e.repeat)dodge(e.code)
+ }
+});
+document.addEventListener('input',e=>{
+ const {id,value}=e.target;
+ if(id==='query')findApps(value);
+ else if(id==='credits')$('#tokens').textContent=(Number(value)*2.4).toFixed(2);
+ else if(id==='seek')playTime=+value;
+ else if(id==='note'){state.note=value;save()}
+ else if(id==='volume'||id==='brightness'){
+  state[id]=+value;save();screenEl.style.filter='brightness('+(state.brightness/100)+')'
+ }
+});
+</script>
+</body>
+</html>

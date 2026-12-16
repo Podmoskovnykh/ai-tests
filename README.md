@@ -136,6 +136,24 @@
 ### Средний уровень ($1.00 < score ≤ $10.00)
 
 <details>
+<summary><code>deepseek-v4.1-flash-1214</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `deepseek/deepseek-v4.1-flash-1214`, «DeepSeek: DeepSeek V4.1 Flash 1214»): $0.30/M вход + $1.20/M выход = $1.50 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)).
+
+<details>
+<summary>Effort: max</summary>
+
+- **16-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash-1214/max/aquarium/index.html)
+
+- **16-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash-1214/max/game/index.html)
+
+- **16-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/china/deepseek-v4.1-flash-1214/max/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>hy4</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `tencent/hy4`, «Tencent: Hy4»): $0.834/M вход + $2.501/M выход = $3.335 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/tencent/hy4)).

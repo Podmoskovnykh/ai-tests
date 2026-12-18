@@ -283,6 +283,24 @@
 ### Премиум-уровень (> $10.00)
 
 <details>
+<summary><code>gemini-4-neon</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `google/gemini-4-neon`, «Google: Gemini 4 Neon»): $3.00/M вход + $15.00/M выход = $18.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/google/gemini-4-neon)).
+
+<details>
+<summary>Effort: xhigh</summary>
+
+- **18-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-neon/xhigh/aquarium/index.html)
+
+- **18-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-neon/xhigh/game/index.html)
+
+- **18-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-4-neon/xhigh/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>gpt-6.3-astra</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `openai/gpt-6.3-astra`, «OpenAI: GPT-6.3 Astra»): $8.00/M вход + $40.00/M выход = $48.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/openai/gpt-6.3-astra)).

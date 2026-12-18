@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Phone OS — Interactive Home Screen Simulation</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --phone-w: 390px;
+    --phone-h: 844px;
+    --radius-outer: 58px;
+    --radius-screen: 48px;
+    --bg-surface: #f4f5f8;
+    --bg-card: rgba(255, 255, 255, 0.86);
+    --bg-glass: rgba(255, 255, 255, 0.28);
+    --bg-dock: rgba(255, 255, 255, 0.26);
+    --text-primary: #111318;
+    --text-secondary: #5c6370;
+    --border-soft: rgba(17, 19, 24, 0.09);
+    --accent: #0a84ff;
+    --accent-green: #30d158;
+    --accent-orange: #ff9f0a;
+    --accent-red: #ff453a;
+    --screen-brightness: 1;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .theme-dark {
+    --bg-surface: #0e1015;
+    --bg-card: rgba(28, 30, 38, 0.90);
+    --bg-glass: rgba(20, 23, 32, 0.44);
+    --bg-dock: rgba(22, 24, 34, 0.48);
+    --text-primary: #f4f6fa;
+    --text-secondary: #98a0b0;
+    --border-soft: rgba(255, 255, 255, 0.11);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    background: radial-gradient(circle at 25% 20%, #1d2738 0%, #0d121c 56%, #070a10 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Responsive stage that preserves exact 390x844 phone proportions cleanly at every viewport size */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .phone-scaler {
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  /* Realistic Titanium Phone Frame */
+  .phone-chassis {
+    position: relative;
+    width: calc(var(--phone-w) + 22px);
+    height: calc(var(--phone-h) + 22px);
+    border-radius: var(--radius-outer);
+    padding: 11px;
+    background: linear-gradient(145deg, #686d78 0%, #3a3e47 22%, #1d2026 52%, #474c56 85%, #757b88 100%);
+    box-shadow:
+      0 36px 90px rgba(0, 0, 0, 0.68),
+      0 10px 28px rgba(0, 0, 0, 0.45),
+      inset 0 1px 2px rgba(255, 255, 255, 0.42),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.65);
+    transition: box-shadow 0.3s ease;
+  }
+  .phone-chassis.torch-on {
+    box-shadow:
+      0 0 95px rgba(255, 246, 214, 0.55),
+      0 36px 90px rgba(0, 0, 0, 0.62),
+      inset 0 1px 3px rgba(255, 255, 255, 0.72);
+  }
+
+  /* Subtle antenna bands on frame rim */
+  .phone-chassis::before, .phone-chassis::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 4px;
+    background: rgba(15, 17, 22, 0.5);
+    pointer-events: none;
+  }
+  .phone-chassis::before { top: 82px; }
+  .phone-chassis::after { bottom: 82px; }
+
+  /* Clickable Physical Side Buttons */
+  .hw-btn {
+    position: absolute;
+    border: none;
+    background: linear-gradient(90deg, #545964, #2b2f38, #5c626e);
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  .hw-btn:hover { filter: brightness(1.22); }
+  .hw-btn:active { transform: scaleX(0.75); }
+  .btn-action { left: -4px; top: 148px; width: 4px; height: 34px; border-radius: 3px 0 0 3px; }
+  .btn-vol-up { left: -4px; top: 204px; width: 4px; height: 58px; border-radius: 3px 0 0 3px; }
+  .btn-vol-dn { left: -4px; top: 274px; width: 4px; height: 58px; border-radius: 3px 0 0 3px; }
+  .btn-power  { right: -4px; top: 226px; width: 4px; height: 92px; border-radius: 0 3px 3px 0; }
+
+  /* Inner Black Bezel & Glass Display */
+  .phone-bezel {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--radius-screen) + 4px);
+    background: #06070a;
+    padding: 4px;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-screen);
+    overflow: hidden;
+    background: #0b1020;
+    color: var(--text-primary);
+    filter: brightness(var(--screen-brightness));
+    transition: filter 0.12s linear;
+  }
+
+  /* Original Layered CSS Wallpapers (Zero external images) */
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: background 0.5s ease, filter 0.4s ease;
+  }
+  .wp-aurora {
+    background:
+      radial-gradient(ellipse 85% 55% at 15% 18%, rgba(74, 222, 212, 0.85) 0%, transparent 62%),
+      radial-gradient(ellipse 75% 65% at 88% 26%, rgba(124, 92, 255, 0.85) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 58% at 48% 72%, rgba(255, 114, 159, 0.72) 0%, transparent 62%),
+      radial-gradient(ellipse 90% 55% at 18% 92%, rgba(36, 132, 232, 0.78) 0%, transparent 64%),
+      linear-gradient(165deg, #102549 0%, #1c1845 48%, #2e1948 100%);
+  }
+  .theme-dark .wp-aurora {
+    filter: brightness(0.76) saturate(1.12);
+  }
+  .wp-dune {
+    background:
+      radial-gradient(ellipse 85% 50% at 80% 15%, rgba(255, 206, 128, 0.92) 0%, transparent 58%),
+      radial-gradient(ellipse 80% 60% at 22% 48%, rgba(242, 118, 92, 0.85) 0%, transparent 62%),
+      radial-gradient(ellipse 90% 60% at 72% 85%, rgba(102, 58, 128, 0.88) 0%, transparent 64%),
+      linear-gradient(170deg, #35214d 0%, #7d3659 45%, #e88e64 100%);
+  }
+  .theme-dark .wp-dune { filter: brightness(0.74) saturate(1.1); }
+
+  .wp-glacier {
+    background:
+      radial-gradient(ellipse 85% 55% at 20% 22%, rgba(132, 238, 255, 0.9) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 60% at 85% 52%, rgba(56, 152, 246, 0.88) 0%, transparent 60%),
+      radial-gradient(ellipse 85% 55% at 38% 88%, rgba(44, 212, 168, 0.76) 0%, transparent 60%),
+      linear-gradient(160deg, #0b2d4a 0%, #104970 50%, #091d34 100%);
+  }
+  .theme-dark .wp-glacier { filter: brightness(0.74); }
+
+  .wallpaper::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(from 210deg at 52% 46%, rgba(255,255,255,0.16), transparent 30%, rgba(255,255,255,0.08) 55%, transparent 80%);
+    filter: blur(28px);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  /* Status Bar & Dynamic Island */
+  .status-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    padding: 15px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 60;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    pointer-events: none;
+  }
+  .status-bar.light-ink { color: #111318; }
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 12px;
+    transition: background 0.15s ease;
+  }
+  .status-left:hover, .status-right:hover { background: rgba(255, 255, 255, 0.14); }
+  .status-bar.light-ink .status-left:hover,
+  .status-bar.light-ink .status-right:hover { background: rgba(0, 0, 0, 0.08); }
+
+  /* Pure CSS Cellular Signal Bars */
+  .sig-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1.8px;
+    height: 11px;
+  }
+  .sig-bars i {
+    display: block;
+    width: 2.7px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .sig-bars i:nth-child(1) { height: 4px; }
+  .sig-bars i:nth-child(2) { height: 6px; }
+  .sig-bars i:nth-child(3) { height: 8.5px; }
+  .sig-bars i:nth-child(4) { height: 11px; }
+  .sig-bars.off i { opacity: 0.28; }
+
+  .plane-glyph {
+    display: none;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .plane-glyph.on { display: inline-block; }
+
+  /* Pure CSS Wi-Fi Arcs */
+  .wifi-icon {
+    position: relative;
+    width: 15px;
+    height: 11px;
+    display: inline-block;
+    overflow: hidden;
+  }
+  .wifi-icon::before, .wifi-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
+  .wifi-icon::before { width: 16px; height: 16px; top: 1px; }
+  .wifi-icon::after { width: 10px; height: 10px; top: 4.5px; }
+  .wifi-dot {
+    position: absolute;
+    left: 50%;
+    bottom: 0.5px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+  .wifi-icon.off { opacity: 0.25; }
+
+  /* Pure CSS Battery Icon */
+  .battery-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5px;
+  }
+  .battery-body {
+    position: relative;
+    width: 23px;
+    height: 11.5px;
+    border: 1.5px solid currentColor;
+    border-radius: 3.5px;
+    padding: 1.5px;
+  }
+  .battery-fill {
+    width: 82%;
+    height: 100%;
+    border-radius: 1.5px;
+    background: currentColor;
+    transition: background 0.2s ease, width 0.25s ease;
+  }
+  .battery-body.low-power .battery-fill { background: #ffd60a; }
+  .battery-cap {
+    width: 2px;
+    height: 4.5px;
+    border-radius: 0 1.5px 1.5px 0;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  .dnd-pill-dot {
+    display: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: inset -3px -1px 0 0 #bf8eff;
+  }
+  .dnd-pill-dot.on { display: inline-block; }
+
+  /* Interactive Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 34px;
+    border-radius: 22px;
+    background: #040507;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s ease;
+    overflow: hidden;
+  }
+  .dynamic-island.expanded {
+    width: 214px;
+    height: 40px;
+    border-radius: 22px;
+    padding: 0 14px;
+  }
+  .di-camera {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #2c4a82 0%, #0d1629 52%, #05070c 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.09);
+    flex-shrink: 0;
+  }
+  .di-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    opacity: 0;
+    max-width: 0;
+    transition: opacity 0.2s ease, max-width 0.3s ease;
+  }
+  .dynamic-island.expanded .di-content {
+    opacity: 1;
+    max-width: 164px;
+  }
+  .di-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #30d158;
+    flex-shrink: 0;
+  }
+  .di-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 13px;
+  }
+  .di-eq span {
+    width: 2.5px;
+    border-radius: 2px;
+    background: #64d2ff;
+    animation: eqBar 0.7s ease-in-out infinite alternate;
+  }
+  .di-eq span:nth-child(2) { animation-delay: 0.18s; }
+  .di-eq span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes eqBar {
+    from { height: 3px; }
+    to { height: 13px; }
+  }
+
+  /* Notification Toast Banner */
+  .notif-banner {
+    position: absolute;
+    top: 56px;
+    left: 14px;
+    right: 14px;
+    z-index: 75;
+    padding: 12px 14px;
+    border-radius: 22px;
+    background: rgba(245, 247, 252, 0.90);
+    color: #111318;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    transform: translateY(-130px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+  .theme-dark .notif-banner {
+    background: rgba(30, 34, 44, 0.92);
+    color: #f4f6fa;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .notif-banner.show {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .notif-mini-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .notif-mini-ico::before {
+    transform: scale(0.55);
+  }
+  .notif-mini-ico::after {
+    display: none;
+  }
+  .notif-text { flex: 1; min-width: 0; }
+  .notif-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .notif-head span:last-child { opacity: 0.55; font-weight: 500; font-size: 11px; }
+  .notif-body {
+    font-size: 12.5px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ============================================================================
+     HOME SCREEN: WIDGETS, APP GRID, FOLDER & DOCK
+     ============================================================================ */
+  .home-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    padding: 64px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+  .home-screen.dimmed {
+    transform: scale(0.93);
+    opacity: 0.45;
+  }
+
+  .widgets-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .widget-card {
+    height: 152px;
+    border-radius: 24px;
+    padding: 14px 15px;
+    color: #fff;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    transition: transform 0.16s ease;
+  }
+  .widget-card:active { transform: scale(0.96); }
+
+  .widget-weather {
+    background: linear-gradient(155deg, rgba(35, 130, 224, 0.86) 0%, rgba(72, 186, 240, 0.82) 100%);
+    backdrop-filter: blur(16px);
+  }
+  .theme-dark .widget-weather {
+    background: linear-gradient(155deg, rgba(22, 54, 108, 0.90) 0%, rgba(36, 86, 146, 0.86) 100%);
+  }
+  .w-city { font-size: 13px; font-weight: 650; opacity: 0.96; }
+  .w-temp { font-size: 42px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; margin: 2px 0; }
+  .w-meta { font-size: 11.5px; opacity: 0.88; font-weight: 500; }
+  /* Pure CSS sun-cloud glyph inside weather widget */
+  .css-sun {
+    position: absolute;
+    top: 14px;
+    right: 15px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff5a8, #ffb703);
+    box-shadow: 0 0 16px rgba(255, 210, 80, 0.75);
+  }
+
+  .widget-calendar {
+    background: rgba(255, 255, 255, 0.84);
+    color: #14171f;
+    backdrop-filter: blur(18px);
+  }
+  .theme-dark .widget-calendar {
+    background: rgba(26, 29, 38, 0.84);
+    color: #f4f6fa;
+  }
+  .wc-day { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ff453a; }
+  .wc-num { font-size: 36px; font-weight: 350; line-height: 1.05; margin-bottom: 6px; }
+  .wc-event {
+    font-size: 11.5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(10, 132, 255, 0.14);
+    border-left: 3px solid #0a84ff;
+    line-height: 1.25;
+  }
+  .wc-event strong { display: block; font-weight: 650; }
+  .wc-event span { opacity: 0.72; font-size: 10.5px; }
+
+  /* App Grid (4 columns) */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px 12px;
+    margin-bottom: auto;
+  }
+
+  .app-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+    background: none;
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    padding: 0;
+  }
+  .app-tile:active .icon-box { transform: scale(0.90); }
+  .app-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    max-width: 74px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-box {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Notification Badge */
+  .badge {
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #ff3b30;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+    z-index: 3;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .badge.hidden { transform: scale(0); opacity: 0; }
+
+  /* ============================================================================
+     100% ORIGINAL GENERIC PURE-CSS APP ICONS (Zero Apple/Brand Logos, Zero SVGs)
+     ============================================================================ */
+  /* 1. Messages: Emerald gradient with layered speech bubble */
+  .ico-messages { background: linear-gradient(180deg, #5ef07a, #24be4a); }
+  .ico-messages::before {
+    content: "";
+    width: 34px; height: 26px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .ico-messages::after {
+    content: "";
+    position: absolute;
+    width: 11px; height: 11px;
+    background: #fff;
+    border-radius: 2px;
+    bottom: 14px; left: 16px;
+    transform: rotate(28deg) skewX(-22deg);
+  }
+
+  /* 2. Photos: Crisp prismatic radial petals */
+  .ico-photos { background: linear-gradient(180deg, #ffffff, #edf1f7); }
+  .ico-photos::before {
+    content: "";
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #ff5e57 0deg 60deg,
+      #ffbe3b 60deg 120deg,
+      #34d17a 120deg 180deg,
+      #2ec4f1 180deg 240deg,
+      #5b6cff 240deg 300deg,
+      #d45eff 300deg 360deg
+    );
+    box-shadow: inset 0 0 0 8px rgba(255,255,255,0.34);
+  }
+  .ico-photos::after {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* 3. Calendar: Minimal crimson header + crisp numeral */
+  .ico-calendar {
+    background: #ffffff;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .ico-calendar::before {
+    content: "DEC";
+    width: 100%;
+    height: 19px;
+    background: linear-gradient(180deg, #ff5449, #e6392f);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    display: grid;
+    place-items: center;
+  }
+  .ico-calendar::after {
+    content: "18";
+    color: #16181f;
+    font-size: 25px;
+    font-weight: 300;
+    line-height: 39px;
+  }
+
+  /* 4. Notes: Warm notepad top header + lined paper */
+  .ico-notes {
+    background: repeating-linear-gradient(180deg, #fffdf8 0 9px, #e3e6ed 9px 10px);
+    align-items: flex-start;
+  }
+  .ico-notes::before {
+    content: "";
+    width: 100%;
+    height: 17px;
+    background: linear-gradient(180deg, #ffd147, #f4b21b);
+    border-bottom: 2px dashed rgba(160, 110, 0, 0.35);
+  }
+
+  /* 5. Clock: Dark dial + crisp pure-CSS clock hands */
+  .ico-clock { background: linear-gradient(180deg, #272b35, #12151c); }
+  .ico-clock::before {
+    content: "";
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #f8f9fc;
+    box-shadow: inset 0 0 0 2px #d5dae3;
+  }
+  .ico-clock::after {
+    content: "";
+    position: absolute;
+    width: 15px; height: 15px;
+    border-left: 2.5px solid #161922;
+    border-bottom: 2.5px solid #ff453a;
+    transform: translate(4px, -4px) rotate(-18deg);
+    transform-origin: left bottom;
+  }
+
+  /* 6. Calculator: Charcoal body + 4 colorful tactile key dots */
+  .ico-calc { background: linear-gradient(180deg, #2c303a, #171920); }
+  .ico-calc::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    width: 38px; height: 11px;
+    border-radius: 4px;
+    background: #485060;
+  }
+  .ico-calc::after {
+    content: "";
+    position: absolute;
+    bottom: 12px; left: 13px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #7c8496;
+    box-shadow: 15px 0 0 #7c8496, 30px 0 0 #ff9f0a, 0 -14px 0 #7c8496, 15px -14px 0 #7c8496, 30px -14px 0 #ff9f0a;
+  }
+
+  /* 7. Weather: Sky gradient + CSS sun & fluffy cloud */
+  .ico-weather { background: linear-gradient(180deg, #288bf2, #72cbff); }
+  .ico-weather::before {
+    content: "";
+    position: absolute;
+    top: 10px; right: 12px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff4a6, #ffbe1a);
+    box-shadow: 0 0 10px rgba(255, 200, 40, 0.7);
+  }
+  .ico-weather::after {
+    content: "";
+    position: absolute;
+    bottom: 12px; left: 11px;
+    width: 34px; height: 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 6px -6px 0 -1px rgba(255, 255, 255, 0.95);
+  }
+
+  /* 8. Arcade (Playable Game!): Neon indigo + glowing geometric starship/rocket diamond */
+  .ico-arcade { background: linear-gradient(145deg, #4b2ce0 0%, #9b26d9 52%, #ff3d8b 100%); }
+  .ico-arcade::before {
+    content: "";
+    width: 24px; height: 24px;
+    background: linear-gradient(135deg, #64f5ff, #ffffff);
+    transform: rotate(45deg);
+    border-radius: 5px;
+    box-shadow: 0 0 14px rgba(100, 245, 255, 0.85);
+  }
+  .ico-arcade::after {
+    content: "";
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ff2e7a;
+    box-shadow: -15px -13px 0 -2px #ffe066, 16px 14px 0 -2px #64f5ff;
+  }
+
+  /* 9. Settings: Metallic graphite + concentric gear ring */
+  .ico-settings { background: linear-gradient(180deg, #9aa2b0, #5b6270); }
+  .ico-settings::before {
+    content: "";
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 6px dashed #e6ebf2;
+    box-shadow: inset 0 0 0 5px #383e49;
+  }
+  .ico-settings::after {
+    content: "";
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #232730;
+    border: 2.5px solid #e6ebf2;
+  }
+
+  /* 10. Dock: Phone (Dialer keypad) */
+  .ico-phone { background: linear-gradient(180deg, #4ce875, #1db44b); }
+  .ico-phone::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      -11px -11px 0 #fff, 0 -11px 0 #fff, 11px -11px 0 #fff,
+      -11px 0 0 #fff, 11px 0 0 #fff,
+      -11px 11px 0 #fff, 0 11px 0 #fff, 11px 11px 0 #fff;
+  }
+
+  /* 11. Dock: Pulse Browser (Orbital compass ring) */
+  .ico-browser { background: linear-gradient(180deg, #ffffff, #e6effa); }
+  .ico-browser::before {
+    content: "";
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #55c8ff, #0a74eb);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.4);
+  }
+  .ico-browser::after {
+    content: "";
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 20px solid #ff4d4d;
+    transform: rotate(35deg) translateY(-4px);
+    filter: drop-shadow(0 10px 0 #ffffff);
+  }
+
+  /* 12. Dock: Melodia Music (Coral gradient + equalizer wave bars) */
+  .ico-music { background: linear-gradient(155deg, #ff5e7e, #ff2e55); }
+  .ico-music::before {
+    content: "";
+    width: 6px; height: 28px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: -12px 5px 0 0 rgba(255,255,255,0.88), 12px 2px 0 0 rgba(255,255,255,0.88);
+  }
+
+  /* 13. Dock: Camera (Lens aperture ring) */
+  .ico-camera { background: linear-gradient(180deg, #cfd4de, #8a919e); }
+  .ico-camera::before {
+    content: "";
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #3f76c4 0%, #151c2e 45%, #090c12 100%);
+    border: 4px solid #2b303a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+  .ico-camera::after {
+    content: "";
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #ffcf56;
+  }
+
+  /* Folder Icon Tile (Frosted container with 2x2 mini pure-CSS icons!) */
+  .ico-folder {
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 8px;
+  }
+  .theme-dark .ico-folder { background: rgba(30, 34, 48, 0.56); }
+  .mini-ico {
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+  }
+  .mi-compass { background: linear-gradient(135deg, #2d3444, #11151d); border: 1.5px solid #ff453a; }
+  .mi-voice   { background: linear-gradient(135deg, #ff5d5d, #b81f39); }
+  .mi-torch   { background: linear-gradient(135deg, #ffe066, #f59f00); }
+  .mi-convert { background: linear-gradient(135deg, #32c5ff, #0077e6); }
+
+  /* Page dots + Quick hint bar */
+  .page-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0 12px;
+  }
+  .page-dots span {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.42);
+  }
+  .page-dots span.active { background: #fff; width: 16px; border-radius: 4px; }
+
+  /* Frosted Dock */
+  .dock {
+    padding: 12px 14px;
+    border-radius: 30px;
+    background: var(--bg-dock);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+  }
+  .dock .app-label { display: none; }
+
+  /* Home Indicator Pill */
+  .home-indicator-wrap {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 28px;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .home-indicator {
+    width: 136px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    transition: width 0.16s ease, background 0.2s ease;
+  }
+  .home-indicator-wrap:hover .home-indicator { width: 152px; }
+  .home-indicator-wrap.dark-bar .home-indicator { background: rgba(17, 19, 24, 0.72); }
+
+  /* ============================================================================
+     FOLDER MODAL OVERLAY
+     ============================================================================ */
+  .folder-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    background: rgba(10, 14, 24, 0.46);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .folder-overlay.open { opacity: 1; pointer-events: auto; }
+  .folder-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .folder-box {
+    width: 286px;
+    padding: 24px 20px;
+    border-radius: 34px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 14px;
+    transform: scale(0.88);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .folder-overlay.open .folder-box { transform: scale(1); }
+
+  /* ============================================================================
+     APP SCREEN WINDOW
+     ============================================================================ */
+  .app-shell {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.86) translateY(36px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+  .app-shell.open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .app-header {
+    padding: 58px 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    flex-shrink: 0;
+  }
+  .app-back-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px 4px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .app-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .app-header-action {
+    min-width: 54px;
+    text-align: right;
+  }
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 36px;
+    scrollbar-width: none;
+  }
+  .app-body::-webkit-scrollbar { display: none; }
+
+  /* Reusable Settings / List UI inside apps */
+  .card-group {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .group-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin: 0 0 7px 12px;
+  }
+  .list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 14.5px;
+    gap: 10px;
+  }
+  .list-row:last-child { border-bottom: none; }
+  .list-row.clickable { cursor: pointer; }
+  .list-row.clickable:hover { background: rgba(120, 130, 150, 0.08); }
+  .row-val { color: var(--text-secondary); font-size: 14px; }
+  .row-val.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--text-primary); font-weight: 600; }
+
+  /* iOS Toggle Switch */
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+    background: rgba(120, 125, 140, 0.34);
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .switch.on { background: #30d158; }
+  .switch.on::after { transform: translateX(20px); }
+
+  .pill-btn {
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  .pill-btn:hover { filter: brightness(1.08); }
+  .pill-btn:active { transform: scale(0.97); }
+  .pill-btn.secondary {
+    background: rgba(120, 130, 150, 0.18);
+    color: var(--text-primary);
+  }
+
+  /* ============================================================================
+     CONTROL CENTER & NOTIFICATION CENTER DRAWERS
+     ============================================================================ */
+  .cc-overlay, .nc-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    background: rgba(12, 15, 24, 0.62);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    padding: 66px 20px 36px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+  .cc-overlay.open, .nc-overlay.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cc-panel {
+    border-radius: 24px;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .cc-conn {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cc-circle-btn {
+    height: 54px;
+    border-radius: 18px;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    transition: background 0.18s ease, transform 0.1s ease;
+  }
+  .cc-circle-btn:active { transform: scale(0.94); }
+  .cc-circle-btn.on-blue   { background: #0a84ff; }
+  .cc-circle-btn.on-orange { background: #ff9f0a; color: #161006; }
+  .cc-circle-btn.on-purple { background: #7d5cff; }
+  .cc-circle-btn.on-yellow { background: #ffd60a; color: #141206; }
+  .cc-circle-btn.on-green  { background: #30d158; color: #051c0c; }
+  .cc-glyph { font-size: 16px; line-height: 1; }
+
+  .cc-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cc-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cc-slider-head {
+    display: flex;
+    justify-content: space-between;
+    opacity: 0.9;
+  }
+  .cc-slider-row input[type="range"] {
+    width: 100%;
+    accent-color: #ffffff;
+    cursor: pointer;
+  }
+  .cc-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .cc-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 12px 10px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .cc-action-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+  /* ============================================================================
+     LOCK SCREEN OVERLAY
+     ============================================================================ */
+  .lock-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 58;
+    padding: 86px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    background: rgba(8, 12, 24, 0.24);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+  .lock-screen.locked {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .lock-padlock {
+    width: 18px;
+    height: 13px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.9);
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .lock-padlock::before {
+    content: "";
+    position: absolute;
+    left: 3px; top: -9px;
+    width: 12px; height: 10px;
+    border: 2.4px solid rgba(255, 255, 255, 0.9);
+    border-bottom: none;
+    border-radius: 7px 7px 0 0;
+  }
+  .lock-date { font-size: 17px; font-weight: 550; opacity: 0.92; margin-bottom: 2px; }
+  .lock-time { font-size: 76px; font-weight: 650; line-height: 1; letter-spacing: -0.04em; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28); }
+  .lock-notifs {
+    width: 100%;
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: 360px;
+  }
+  .lock-notif-card {
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    text-align: left;
+  }
+  .lock-notif-card .lh {
+    display: flex; justify-content: space-between;
+    font-size: 12px; font-weight: 700; margin-bottom: 3px;
+  }
+  .lock-notif-card .lb { font-size: 13px; opacity: 0.9; }
+  .lock-bottom {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 8px;
+  }
+  .lock-round-btn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 20, 32, 0.48);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .lock-round-btn.active { background: #fff; color: #111; }
+  .unlock-cta {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 650;
+    padding: 11px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .unlock-cta:hover { background: rgba(255, 255, 255, 0.32); }
+  .unlock-cta:active { transform: scale(0.96); }
+
+  /* ============================================================================
+     SPECIFIC MINI-APP STYLES (ARCADE, CALCULATOR, MESSAGES, PHOTOS, ETC.)
+     ============================================================================ */
+  /* Arcade Game Container */
+  .arcade-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 10px;
+  }
+  .arcade-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #121629;
+    color: #e9f2ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .arcade-canvas-box {
+    position: relative;
+    flex: 1;
+    min-height: 410px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #080b18;
+    border: 1px solid rgba(110, 210, 255, 0.24);
+    touch-action: none;
+  }
+  #arcade-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .arcade-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 11, 24, 0.78);
+    backdrop-filter: blur(5px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: #fff;
+    gap: 10px;
+  }
+  .arcade-overlay.hidden { display: none; }
+  .arcade-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .arcade-pad-btn {
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .arcade-pad-btn:active { background: var(--accent); color: #fff; }
+
+  /* Calculator */
+  .calc-display {
+    text-align: right;
+    font-size: 46px;
+    font-weight: 300;
+    padding: 18px 10px 14px;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .calc-key {
+    height: 64px;
+    border-radius: 32px;
+    border: none;
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(120, 128, 145, 0.20);
+    color: var(--text-primary);
+  }
+  .calc-key:active { filter: brightness(1.2); }
+  .calc-key.op { background: #ff9f0a; color: #fff; }
+  .calc-key.fn { background: rgba(145, 152, 168, 0.36); }
+  .calc-key.zero { grid-column: span 2; text-align: left; padding-left: 26px; }
+
+  /* Messages */
+  .chat-list { display: flex; flex-direction: column; gap: 10px; }
+  .chat-bubble {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .chat-bubble.in {
+    align-self: flex-start;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+  }
+  .chat-bubble.out {
+    align-self: flex-end;
+    background: #0a84ff;
+    color: #fff;
+  }
+  .chat-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  /* Procedural CSS Art Gallery in Photos */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .art-tile {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Desktop side helper caption (subtle, outside phone) */
+  .desktop-guide {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11.5px;
+    color: rgba(215, 226, 245, 0.56);
+    letter-spacing: 0.02em;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) { .desktop-guide { display: none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="phone-scaler" class="phone-scaler">
+    <div id="phone-chassis" class="phone-chassis">
+      <!-- Clickable hardware buttons on phone frame -->
+      <button id="hw-action" class="hw-btn btn-action" type="button" title="Action Button: Toggle Silent Mode" aria-label="Toggle Silent Mode"></button>
+      <button id="hw-vol-up" class="hw-btn btn-vol-up" type="button" title="Volume Up" aria-label="Volume Up"></button>
+      <button id="hw-vol-dn" class="hw-btn btn-vol-dn" type="button" title="Volume Down" aria-label="Volume Down"></button>
+      <button id="hw-power"  class="hw-btn btn-power"  type="button" title="Side Button: Lock / Wake Screen" aria-label="Lock or Wake Phone"></button>
+
+      <div class="phone-bezel">
+        <div id="phone-screen" class="phone-screen">
+          <!-- Original CSS Wallpaper -->
+          <div id="wallpaper" class="wallpaper wp-aurora"></div>
+
+          <!-- Status Bar -->
+          <div id="status-bar" class="status-bar">
+            <div id="btn-open-nc" class="status-left" title="Open Notifications">
+              <span id="sb-time">14:58</span>
+              <span id="sb-dnd" class="dnd-pill-dot" aria-label="Do Not Disturb active"></span>
+            </div>
+            <div id="btn-open-cc" class="status-right" title="Open Control Center">
+              <span id="sb-plane" class="plane-glyph" aria-label="Airplane Mode">✈</span>
+              <span id="sb-signal" class="sig-bars" aria-label="Cellular signal"><i></i><i></i><i></i><i></i></span>
+              <span id="sb-wifi" class="wifi-icon" aria-label="Wi-Fi"><span class="wifi-dot"></span></span>
+              <span class="battery-wrap" aria-label="Battery">
+                <span id="sb-bat" class="battery-body"><span id="sb-bat-fill" class="battery-fill"></span></span>
+                <span class="battery-cap"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Dynamic Island -->
+          <div id="dynamic-island" class="dynamic-island" role="button" tabindex="0" aria-label="Dynamic Island">
+            <div id="di-content" class="di-content">
+              <span id="di-dot" class="di-dot"></span>
+              <span id="di-text">Ready</span>
+            </div>
+            <div class="di-camera" aria-hidden="true"></div>
+          </div>
+
+          <!-- Live Notification Toast Banner -->
+          <div id="notif-banner" class="notif-banner" role="alert">
+            <div id="notif-ico" class="notif-mini-ico ico-messages"></div>
+            <div class="notif-text">
+              <div class="notif-head">
+                <span id="notif-app">Messages</span>
+                <span>now</span>
+              </div>
+              <div id="notif-msg" class="notif-body">Mila Vance: Ready for the Solstice demo?</div>
+            </div>
+          </div>
+
+          <!-- HOME SCREEN -->
+          <main id="home-screen" class="home-screen">
+            <div class="widgets-row">
+              <div class="widget-card widget-weather" data-open-app="weather" role="button" tabindex="0" aria-label="Weather widget for Solstice Bay">
+                <div class="css-sun" aria-hidden="true"></div>
+                <div>
+                  <div class="w-city">Solstice Bay</div>
+                  <div class="w-temp">22°</div>
+                </div>
+                <div class="w-meta">Clear Breeze · H:25° L:16°</div>
+              </div>
+              <div class="widget-card widget-calendar" data-open-app="calendar" role="button" tabindex="0" aria-label="Calendar widget">
+                <div>
+                  <div id="w-cal-day" class="wc-day">FRIDAY</div>
+                  <div id="w-cal-num" class="wc-num">18</div>
+                </div>
+                <div class="wc-event">
+                  <strong>Studio Demo</strong>
+                  <span>15:30 · Room 4B</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-grid">
+              <button class="app-tile" data-open-app="messages" type="button">
+                <span id="badge-messages" class="badge">3</span>
+                <span class="icon-box ico-messages"></span>
+                <span class="app-label">Messages</span>
+              </button>
+              <button class="app-tile" data-open-app="photos" type="button">
+                <span class="icon-box ico-photos"></span>
+                <span class="app-label">Photos</span>
+              </button>
+              <button class="app-tile" data-open-app="calendar" type="button">
+                <span class="icon-box ico-calendar"></span>
+                <span class="app-label">Calendar</span>
+              </button>
+              <button class="app-tile" data-open-app="notes" type="button">
+                <span class="icon-box ico-notes"></span>
+                <span class="app-label">Notes</span>
+              </button>
+              <button class="app-tile" data-open-app="clock" type="button">
+                <span class="icon-box ico-clock"></span>
+                <span class="app-label">Clock</span>
+              </button>
+              <button class="app-tile" data-open-app="calculator" type="button">
+                <span class="icon-box ico-calc"></span>
+                <span class="app-label">Calculator</span>
+              </button>
+              <button class="app-tile" data-open-app="weather" type="button">
+                <span class="icon-box ico-weather"></span>
+                <span class="app-label">Weather</span>
+              </button>
+              <button class="app-tile" data-open-app="arcade" type="button">
+                <span id="badge-arcade" class="badge">1</span>
+                <span class="icon-box ico-arcade"></span>
+                <span class="app-label">Arcade</span>
+              </button>
+              <button class="app-tile" data-open-app="settings" type="button">
+                <span class="icon-box ico-settings"></span>
+                <span class="app-label">Settings</span>
+              </button>
+              <button class="app-tile" id="btn-open-folder" type="button">
+                <span class="icon-box ico-folder">
+                  <span class="mini-ico mi-compass"></span>
+                  <span class="mini-ico mi-voice"></span>
+                  <span class="mini-ico mi-torch"></span>
+                  <span class="mini-ico mi-convert"></span>
+                </span>
+                <span class="app-label">Utilities</span>
+              </button>
+            </div>
+
+            <div class="page-dots" aria-hidden="true">
+              <span class="active"></span><span></span>
+            </div>
+
+            <!-- Dock -->
+            <nav class="dock" aria-label="Dock">
+              <button class="app-tile" data-open-app="phone" type="button" aria-label="Phone">
+                <span id="badge-phone" class="badge">1</span>
+                <span class="icon-box ico-phone"></span>
+                <span class="app-label">Phone</span>
+              </button>
+              <button class="app-tile" data-open-app="browser" type="button" aria-label="Pulse Browser">
+                <span class="icon-box ico-browser"></span>
+                <span class="app-label">Pulse</span>
+              </button>
+              <button class="app-tile" data-open-app="music" type="button" aria-label="Melodia Music">
+                <span class="icon-box ico-music"></span>
+                <span class="app-label">Melodia</span>
+              </button>
+              <button class="app-tile" data-open-app="camera" type="button" aria-label="Camera">
+                <span class="icon-box ico-camera"></span>
+                <span class="app-label">Camera</span>
+              </button>
+            </nav>
+          </main>
+
+          <!-- UTILITIES FOLDER OVERLAY -->
+          <div id="folder-overlay" class="folder-overlay" role="dialog" aria-label="Utilities folder">
+            <div class="folder-title">Utilities</div>
+            <div class="folder-box">
+              <button class="app-tile" data-open-app="compass" type="button">
+                <span class="icon-box" style="background:linear-gradient(155deg,#252b3b,#10131a);border:2px solid #ff453a;"><span style="color:#ff5e57;font-size:20px;font-weight:800;">N</span></span>
+                <span class="app-label">Compass</span>
+              </button>
+              <button class="app-tile" data-open-app="converter" type="button">
+                <span class="icon-box" style="background:linear-gradient(155deg,#28c0f5,#0072e5);"><span style="color:#fff;font-size:18px;font-weight:800;">⇄</span></span>
+                <span class="app-label">Convert</span>
+              </button>
+              <button class="app-tile" id="folder-torch-btn" type="button">
+                <span class="icon-box" style="background:linear-gradient(155deg,#ffd644,#f08c00);"><span style="color:#1b1200;font-size:20px;font-weight:900;">☀</span></span>
+                <span class="app-label">Flashlight</span>
+              </button>
+              <button class="app-tile" data-open-app="about" type="button">
+                <span class="icon-box ico-settings"></span>
+                <span class="app-label">About</span>
+              </button>
+            </div>
+            <button id="btn-close-folder" class="unlock-cta" type="button">Close Folder</button>
+          </div>
+
+          <!-- ACTIVE APP SHELL -->
+          <section id="app-shell" class="app-shell" aria-hidden="true">
+            <header class="app-header">
+              <button id="btn-app-back" class="app-back-btn" type="button">‹ Home</button>
+              <div id="app-title" class="app-title">App</div>
+              <div id="app-header-action" class="app-header-action"></div>
+            </header>
+            <div id="app-body" class="app-body"></div>
+          </section>
+
+          <!-- CONTROL CENTER OVERLAY -->
+          <section id="cc-overlay" class="cc-overlay" aria-hidden="true" aria-label="Control Center">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:17px;">Control Center</strong>
+              <button id="btn-close-cc" class="cc-action-btn" style="padding:6px 12px;border-radius:999px;" type="button">Done</button>
+            </div>
+            <div class="cc-grid">
+              <div class="cc-panel cc-conn">
+                <button id="cc-airplane" class="cc-circle-btn" type="button"><span class="cc-glyph">✈</span><span>Airplane</span></button>
+                <button id="cc-wifi" class="cc-circle-btn on-blue" type="button"><span class="cc-glyph">◐</span><span>Wi-Fi</span></button>
+                <button id="cc-bt" class="cc-circle-btn on-blue" type="button"><span class="cc-glyph">❖</span><span>Bluetooth</span></button>
+                <button id="cc-dnd" class="cc-circle-btn" type="button"><span class="cc-glyph">☾</span><span>Focus</span></button>
+              </div>
+              <div class="cc-panel cc-conn">
+                <button id="cc-theme" class="cc-circle-btn" type="button"><span class="cc-glyph">◑</span><span id="cc-theme-lbl">Dark Mode</span></button>
+                <button id="cc-torch" class="cc-circle-btn" type="button"><span class="cc-glyph">☀</span><span>Torch</span></button>
+                <button id="cc-lowpower" class="cc-circle-btn" type="button"><span class="cc-glyph">⚡</span><span>Low Power</span></button>
+                <button id="cc-silent" class="cc-circle-btn" type="button"><span class="cc-glyph">🔕</span><span>Silent</span></button>
+              </div>
+            </div>
+
+            <div class="cc-sliders">
+              <label class="cc-slider-row">
+                <span class="cc-slider-head"><span>Display Brightness</span><span id="cc-bright-val">100%</span></span>
+                <input id="cc-brightness" type="range" min="45" max="108" value="100" />
+              </label>
+              <label class="cc-slider-row">
+                <span class="cc-slider-head"><span>Media Volume</span><span id="cc-vol-val">68%</span></span>
+                <input id="cc-volume" type="range" min="0" max="100" value="68" />
+              </label>
+            </div>
+
+            <div class="cc-panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:11px;opacity:0.65;text-transform:uppercase;letter-spacing:0.06em;">Melodia</div>
+                <div id="cc-track-name" style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Neon Horizon — Aria K.</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button id="cc-play-btn" class="cc-action-btn" style="padding:8px 13px;" type="button">▶</button>
+                <button id="cc-next-btn" class="cc-action-btn" style="padding:8px 12px;" type="button">⏭</button>
+              </div>
+            </div>
+
+            <div class="cc-actions">
+              <button id="cc-send-notif" class="cc-action-btn" type="button">Send Demo Alert</button>
+              <button id="cc-lock-btn" class="cc-action-btn" type="button">Lock Screen</button>
+            </div>
+          </section>
+
+          <!-- NOTIFICATION CENTER OVERLAY -->
+          <section id="nc-overlay" class="nc-overlay" aria-hidden="true" aria-label="Notification Center">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:18px;">Notifications</strong>
+              <div style="display:flex;gap:8px;">
+                <button id="nc-clear-all" class="cc-action-btn" style="padding:6px 12px;border-radius:999px;" type="button">Clear All</button>
+                <button id="nc-close" class="cc-action-btn" style="padding:6px 12px;border-radius:999px;" type="button">Done</button>
+              </div>
+            </div>
+            <div id="nc-list" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;"></div>
+          </section>
+
+          <!-- SIMULATED LOCK SCREEN -->
+          <section id="lock-screen" class="lock-screen" aria-hidden="true" aria-label="Lock Screen">
+            <div class="lock-padlock" aria-hidden="true"></div>
+            <div id="lock-date" class="lock-date">Friday, December 18</div>
+            <div id="lock-time" class="lock-time">14:58</div>
+            <div id="lock-notifs" class="lock-notifs"></div>
+            <div class="lock-bottom">
+              <button id="lock-torch-btn" class="lock-round-btn" type="button" title="Toggle Flashlight" aria-label="Toggle Flashlight">☀</button>
+              <button id="btn-unlock" class="unlock-cta" type="button">Tap to Unlock</button>
+              <button id="lock-cam-btn" class="lock-round-btn" type="button" title="Quick Camera" aria-label="Open Camera">◎</button>
+            </div>
+          </section>
+
+          <!-- Bottom Home Indicator (Click anytime to go Home / Unlock) -->
+          <div id="home-indicator-wrap" class="home-indicator-wrap" role="button" tabindex="0" aria-label="Home Indicator — Return to Home Screen">
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="desktop-guide">
+  Tap icons · Top-right status bar → Control Center · Top-left time → Notifications · Right edge button → Lock/Unlock · Esc → Home
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Authoritative model name from RESULT_DIR model folder (gemini/gemini-4-neon/xhigh)
+  const SIM_MODEL_NAME = 'gemini-4-neon';
+  const STORAGE_KEY = 'simphone_v1_state';
+
+  const DEFAULT_STATE = {
+    theme: 'light',
+    wallpaper: 'aurora',
+    airplane: false,
+    wifi: true,
+    bluetooth: true,
+    dnd: false,
+    torch: false,
+    lowPower: false,
+    silent: false,
+    brightness: 100,
+    volume: 68,
+    locked: false,
+    musicPlaying: false,
+    trackIndex: 0,
+    badges: { messages: 3, arcade: 1, phone: 1 },
+    arcadeBest: 0,
+    notes: [
+      { id: 1, title: 'Solstice Weekend Plan', body: 'Pack sketchbooks, coastal trail snacks, and portable synth.' },
+      { id: 2, title: 'Coffee Tasting Notes', body: 'Bright citrus aroma, roasted hazelnut finish, smooth crema.' }
+    ],
+    messages: [
+      { id: 1, sender: 'Mila Vance', text: 'Hey! Are we still on for the Solstice Bay showcase at 15:30?', dir: 'in', time: '14:42' },
+      { id: 2, sender: 'You', text: 'Yes! Bringing the updated prototype right now.', dir: 'out', time: '14:44' },
+      { id: 3, sender: 'Devon Park', text: 'I beat 180 points in Meteor Dash inside Arcade — try topping that!', dir: 'in', time: '14:51' }
+    ],
+    notifications: [
+      { id: 101, app: 'Messages', icon: 'ico-messages', target: 'messages', title: 'Mila Vance', body: 'Are we still on for the Solstice Bay showcase at 15:30?', time: '12m ago' },
+      { id: 102, app: 'Calendar', icon: 'ico-calendar', target: 'calendar', title: 'Upcoming Event', body: 'Studio Demo starts at 15:30 in Room 4B.', time: '25m ago' },
+      { id: 103, app: 'Arcade', icon: 'ico-arcade', target: 'arcade', title: 'New Challenge', body: 'Devon Park scored 180 in Meteor Dash!', time: '1h ago' }
+    ]
+  };
+
+  const TRACKS = [
+    { title: 'Neon Horizon', artist: 'Aria K.', duration: '3:24', accent: '#ff4f79' },
+    { title: 'Glass Harbor', artist: 'Lumen Drift', duration: '4:08', accent: '#35c6ff' },
+    { title: 'Velvet Orbit', artist: 'Sora & Moss', duration: '2:56', accent: '#9d6bff' }
+  ];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        badges: { ...DEFAULT_STATE.badges, ...(parsed.badges || {}) }
+      };
+    } catch (_) {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // DOM References
+  const scaler = document.getElementById('phone-scaler');
+  const chassis = document.getElementById('phone-chassis');
+  const screenEl = document.getElementById('phone-screen');
+  const wallpaperEl = document.getElementById('wallpaper');
+  const statusBar = document.getElementById('status-bar');
+  const homeScreen = document.getElementById('home-screen');
+  const appShell = document.getElementById('app-shell');
+  const appTitleEl = document.getElementById('app-title');
+  const appBodyEl = document.getElementById('app-body');
+  const appHeaderAction = document.getElementById('app-header-action');
+  const folderOverlay = document.getElementById('folder-overlay');
+  const ccOverlay = document.getElementById('cc-overlay');
+  const ncOverlay = document.getElementById('nc-overlay');
+  const lockScreen = document.getElementById('lock-screen');
+  const homeBarWrap = document.getElementById('home-indicator-wrap');
+  const dynamicIsland = document.getElementById('dynamic-island');
+  const diContent = document.getElementById('di-content');
+  const diText = document.getElementById('di-text');
+  const diDot = document.getElementById('di-dot');
+  const notifBanner = document.getElementById('notif-banner');
+
+  let activeApp = null;
+  let folderOpen = false;
+  let ccOpen = false;
+  let ncOpen = false;
+  let diTimer = null;
+  let notifTimer = null;
+  let arcadeCleanup = null;
+  let clockInterval = null;
+  let stopwatchState = { running: false, elapsedMs: 0, lastTick: 0 };
+
+  // ============================================================================
+  // RESPONSIVE VIEWPORT SCALING
+  // ============================================================================
+  function fitPhoneToViewport() {
+    const pad = 26;
+    const availW = Math.max(260, window.innerWidth - pad);
+    const availH = Math.max(420, window.innerHeight - pad - (window.innerWidth > 640 ? 22 : 0));
+    const fullW = 412;
+    const fullH = 866;
+    const scale = Math.min(1.0, availW / fullW, availH / fullH);
+    scaler.style.transform = `scale(${scale.toFixed(4)})`;
+  }
+  window.addEventListener('resize', fitPhoneToViewport);
+  fitPhoneToViewport();
+
+  // ============================================================================
+  // LIVE CLOCK & DYNAMIC ISLAND FEEDBACK
+  // ============================================================================
+  function updateClockDisplays() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const timeStr = `${hh}:${mm}`;
+    document.getElementById('sb-time').textContent = timeStr;
+    document.getElementById('lock-time').textContent = timeStr;
+
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    document.getElementById('lock-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+    document.getElementById('w-cal-day').textContent = days[now.getDay()].toUpperCase();
+    document.getElementById('w-cal-num').textContent = String(now.getDate());
+  }
+  updateClockDisplays();
+  setInterval(updateClockDisplays, 10000);
+
+  function pulseDynamicIsland(text, dotColor = '#30d158', durationMs = 2400) {
+    clearTimeout(diTimer);
+    diDot.style.background = dotColor;
+    diText.textContent = text;
+    dynamicIsland.classList.add('expanded');
+    diTimer = setTimeout(() => {
+      if (state.musicPlaying) {
+        const tr = TRACKS[state.trackIndex];
+        diDot.style.background = tr.accent;
+        diText.textContent = `♪ ${tr.title}`;
+      } else {
+        dynamicIsland.classList.remove('expanded');
+      }
+    }, durationMs);
+  }
+
+  dynamicIsland.addEventListener('click', () => {
+    if (state.musicPlaying) {
+      openApp('music');
+    } else if (dynamicIsland.classList.contains('expanded')) {
+      dynamicIsland.classList.remove('expanded');
+    } else {
+      pulseDynamicIsland(state.locked ? 'Screen Locked' : `Model · ${SIM_MODEL_NAME}`, '#64d2ff', 2200);
+    }
+  });
+
+  // ============================================================================
+  // SYNC SYSTEM UI STATE (THEME, WALLPAPER, STATUS BAR, BADGES, CONTROL CENTER)
+  // ============================================================================
+  function syncSystemUI() {
+    screenEl.classList.toggle('theme-dark', state.theme === 'dark');
+    wallpaperEl.className = `wallpaper wp-${state.wallpaper}`;
+    chassis.classList.toggle('torch-on', state.torch);
+    screenEl.style.setProperty('--screen-brightness', (state.brightness / 100).toFixed(2));
+
+    // Status bar icons reflect live Control Center toggles
+    document.getElementById('sb-signal').classList.toggle('off', state.airplane);
+    document.getElementById('sb-plane').classList.toggle('on', state.airplane);
+    document.getElementById('sb-wifi').classList.toggle('off', state.airplane || !state.wifi);
+    document.getElementById('sb-bat').classList.toggle('low-power', state.lowPower);
+    document.getElementById('sb-dnd').classList.toggle('on', state.dnd);
+
+    // Status ink adapts when an opaque light app is open
+    const lightAppInk = Boolean(activeApp && state.theme === 'light' && !ccOpen && !ncOpen && !state.locked && activeApp !== 'camera' && activeApp !== 'arcade');
+    statusBar.classList.toggle('light-ink', lightAppInk);
+    homeBarWrap.classList.toggle('dark-bar', lightAppInk);
+
+    // Badges
+    for (const key of ['messages', 'arcade', 'phone']) {
+      const el = document.getElementById(`badge-${key}`);
+      if (!el) continue;
+      const count = state.badges[key] || 0;
+      el.textContent = String(count);
+      el.classList.toggle('hidden', count <= 0);
+    }
+
+    // Control Center button states
+    document.getElementById('cc-airplane').className = `cc-circle-btn${state.airplane ? ' on-orange' : ''}`;
+    document.getElementById('cc-wifi').className = `cc-circle-btn${!state.airplane && state.wifi ? ' on-blue' : ''}`;
+    document.getElementById('cc-bt').className = `cc-circle-btn${state.bluetooth ? ' on-blue' : ''}`;
+    document.getElementById('cc-dnd').className = `cc-circle-btn${state.dnd ? ' on-purple' : ''}`;
+    document.getElementById('cc-theme').className = `cc-circle-btn${state.theme === 'dark' ? ' on-purple' : ''}`;
+    document.getElementById('cc-theme-lbl').textContent = state.theme === 'dark' ? 'Dark On' : 'Light On';
+    document.getElementById('cc-torch').className = `cc-circle-btn${state.torch ? ' on-yellow' : ''}`;
+    document.getElementById('cc-lowpower').className = `cc-circle-btn${state.lowPower ? ' on-yellow' : ''}`;
+    document.getElementById('cc-silent').className = `cc-circle-btn${state.silent ? ' on-orange' : ''}`;
+    document.getElementById('lock-torch-btn').classList.toggle('active', state.torch);
+
+    document.getElementById('cc-brightness').value = String(state.brightness);
+    document.getElementById('cc-bright-val').textContent = `${state.brightness}%`;
+    document.getElementById('cc-volume').value = String(state.volume);
+    document.getElementById('cc-vol-val').textContent = `${state.volume}%`;
+
+    const tr = TRACKS[state.trackIndex];
+    document.getElementById('cc-track-name').textContent = `${tr.title} — ${tr.artist}`;
+    document.getElementById('cc-play-btn').textContent = state.musicPlaying ? '⏸' : '▶';
+
+    if (state.musicPlaying && !diTimer) {
+      diDot.style.background = tr.accent;
+      diText.textContent = `♪ ${tr.title}`;
+      dynamicIsland.classList.add('expanded');
+    }
+
+    // Lock screen
+    lockScreen.classList.toggle('locked', state.locked);
+    lockScreen.setAttribute('aria-hidden', String(!state.locked));
+    renderNotificationLists();
+    saveState();
+  }
+
+  // ============================================================================
+  // FAKE NOTIFICATIONS & NOTIFICATION CENTER
+  // ============================================================================
+  const DEMO_ALERTS = [
+    { app: 'Messages', icon: 'ico-messages', target: 'messages', title: 'Sora Lin', body: 'Just shared the color palettes for the homepage!' },
+    { app: 'Weather', icon: 'ico-weather', target: 'weather', title: 'Solstice Bay', body: 'Clear skies expected through evening · 22°C.' },
+    { app: 'Arcade', icon: 'ico-arcade', target: 'arcade', title: 'Meteor Dash', body: 'Daily bonus active! Can you set a new high score?' },
+    { app: 'Calendar', icon: 'ico-calendar', target: 'calendar', title: 'Reminder', body: 'Design sync begins in 30 minutes.' }
+  ];
+  let demoAlertCursor = 0;
+
+  function pushFakeNotification(customAlert = null) {
+    const item = customAlert || DEMO_ALERTS[demoAlertCursor++ % DEMO_ALERTS.length];
+    const entry = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      app: item.app,
+      icon: item.icon,
+      target: item.target,
+      title: item.title,
+      body: item.body,
+      time: 'now'
+    };
+    state.notifications.unshift(entry);
+    if (state.notifications.length > 8) state.notifications.pop();
+    if (item.target === 'messages') state.badges.messages = (state.badges.messages || 0) + 1;
+    syncSystemUI();
+
+    if (!state.dnd) {
+      document.getElementById('notif-ico').className = `notif-mini-ico ${entry.icon}`;
+      document.getElementById('notif-app').textContent = `${entry.app} · ${entry.title}`;
+      document.getElementById('notif-msg').textContent = entry.body;
+      notifBanner.dataset.target = entry.target;
+      notifBanner.classList.add('show');
+      clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => notifBanner.classList.remove('show'), 4200);
+      pulseDynamicIsland(`${entry.app}: ${entry.title}`, '#0a84ff', 2200);
+    } else {
+      pulseDynamicIsland('Focus muted alert', '#bf8eff', 1800);
+    }
+  }
+
+  notifBanner.addEventListener('click', () => {
+    const target = notifBanner.dataset.target;
+    notifBanner.classList.remove('show');
+    if (state.locked) unlockPhone();
+    if (target) openApp(target);
+  });
+
+  function renderNotificationLists() {
+    const renderCards = (containerEl, isLock) => {
+      containerEl.innerHTML = '';
+      if (state.notifications.length === 0) {
+        containerEl.innerHTML = `<div style="text-align:center;opacity:0.55;font-size:13px;padding:18px 0;">No Notifications</div>`;
+        return;
+      }
+      state.notifications.forEach((n) => {
+        const card = document.createElement('div');
+        card.className = 'lock-notif-card';
+        card.innerHTML = `<div class="lh"><span>${n.app} · ${n.title}</span><span style="opacity:0.65;font-weight:500;">${n.time}</span></div><div class="lb">${n.body}</div>`;
+        card.addEventListener('click', () => {
+          state.notifications = state.notifications.filter((x) => x.id !== n.id);
+          if (isLock) unlockPhone();
+          closeOverlays();
+          openApp(n.target);
+          syncSystemUI();
+        });
+        containerEl.appendChild(card);
+      });
+    };
+    renderCards(document.getElementById('lock-notifs'), true);
+    renderCards(document.getElementById('nc-list'), false);
+  }
+
+  // ============================================================================
+  // NAVIGATION: HOME, APPS, FOLDER, CONTROL CENTER, LOCK / UNLOCK
+  // ============================================================================
+  function stopActiveAppLoops() {
+    if (arcadeCleanup) { arcadeCleanup(); arcadeCleanup = null; }
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+  }
+
+  function closeOverlays() {
+    folderOpen = false;
+    ccOpen = false;
+    ncOpen = false;
+    folderOverlay.classList.remove('open');
+    ccOverlay.classList.remove('open');
+    ncOverlay.classList.remove('open');
+    ccOverlay.setAttribute('aria-hidden', 'true');
+    ncOverlay.setAttribute('aria-hidden', 'true');
+    homeScreen.classList.toggle('dimmed', Boolean(activeApp));
+    syncSystemUI();
+  }
+
+  function goHome() {
+    stopActiveAppLoops();
+    if (ccOpen || ncOpen || folderOpen) {
+      closeOverlays();
+      return;
+    }
+    if (state.locked) {
+      unlockPhone();
+      return;
+    }
+    activeApp = null;
+    appShell.classList.remove('open');
+    appShell.setAttribute('aria-hidden', 'true');
+    homeScreen.classList.remove('dimmed');
+    syncSystemUI();
+  }
+
+  function lockPhone() {
+    stopActiveAppLoops();
+    closeOverlays();
+    state.locked = true;
+    syncSystemUI();
+    pulseDynamicIsland('Locked', '#ff9f0a', 1500);
+  }
+
+  function unlockPhone() {
+    state.locked = false;
+    syncSystemUI();
+    pulseDynamicIsland('Unlocked', '#30d158', 1600);
+  }
+
+  function toggleControlCenter(force) {
+    if (state.locked) return;
+    const next = typeof force === 'boolean' ? force : !ccOpen;
+    if (next) {
+      folderOpen = false; ncOpen = false;
+      folderOverlay.classList.remove('open');
+      ncOverlay.classList.remove('open');
+    }
+    ccOpen = next;
+    ccOverlay.classList.toggle('open', ccOpen);
+    ccOverlay.setAttribute('aria-hidden', String(!ccOpen));
+    homeScreen.classList.toggle('dimmed', ccOpen || Boolean(activeApp));
+    syncSystemUI();
+  }
+
+  function toggleNotificationCenter(force) {
+    if (state.locked) return;
+    const next = typeof force === 'boolean' ? force : !ncOpen;
+    if (next) {
+      folderOpen = false; ccOpen = false;
+      folderOverlay.classList.remove('open');
+      ccOverlay.classList.remove('open');
+    }
+    ncOpen = next;
+    ncOverlay.classList.toggle('open', ncOpen);
+    ncOverlay.setAttribute('aria-hidden', String(!ncOpen));
+    homeScreen.classList.toggle('dimmed', ncOpen || Boolean(activeApp));
+    syncSystemUI();
+  }
+
+  // ============================================================================
+  // APP RENDERERS
+  // ============================================================================
+  function openApp(appId) {
+    if (state.locked) return;
+    stopActiveAppLoops();
+    closeOverlays();
+
+    activeApp = appId;
+    appHeaderAction.innerHTML = '';
+    appBodyEl.innerHTML = '';
+    appBodyEl.style.background = '';
+    appBodyEl.style.color = '';
+    appBodyEl.style.padding = '16px 16px 36px';
+
+    if (state.badges[appId]) {
+      state.badges[appId] = 0;
+    }
+
+    const renderers = {
+      settings: renderSettingsApp,
+      about: renderAboutApp,
+      arcade: renderArcadeApp,
+      messages: renderMessagesApp,
+      photos: renderPhotosApp,
+      calendar: renderCalendarApp,
+      notes: renderNotesApp,
+      clock: renderClockApp,
+      calculator: renderCalculatorApp,
+      weather: renderWeatherApp,
+      phone: renderPhoneApp,
+      browser: renderBrowserApp,
+      music: renderMusicApp,
+      camera: renderCameraApp,
+      compass: renderCompassApp,
+      converter: renderConverterApp
+    };
+
+    const fn = renderers[appId] || renderSettingsApp;
+    fn();
+
+    appShell.classList.add('open');
+    appShell.setAttribute('aria-hidden', 'false');
+    homeScreen.classList.add('dimmed');
+    syncSystemUI();
+  }
+
+  // 1. SETTINGS APP (Appearance, Wallpapers, Notifications, General -> About with MODEL NAME!)
+  function renderSettingsApp() {
+    appTitleEl.textContent = 'Settings';
+    appBodyEl.innerHTML = `
+      <div class="card-group">
+        <div class="list-row clickable" id="set-open-about">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#64d2ff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;">AK</div>
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">Alex Mercer</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Simulated Profile · About Device</div>
+            </div>
+          </div>
+          <span class="row-val">›</span>
+        </div>
+      </div>
+
+      <div class="group-label">Display & Theme</div>
+      <div class="card-group">
+        <div class="list-row">
+          <span>Dark Mode</span>
+          <button id="set-dark-sw" class="switch ${state.theme === 'dark' ? 'on' : ''}" type="button" role="switch" aria-checked="${state.theme === 'dark'}"></button>
+        </div>
+        <div class="list-row">
+          <span>Wallpaper</span>
+          <div style="display:flex;gap:8px;">
+            ${['aurora', 'dune', 'glacier'].map((w) => `
+              <button class="pill-btn ${state.wallpaper === w ? '' : 'secondary'}" data-wp="${w}" style="padding:5px 10px;font-size:12px;text-transform:capitalize;" type="button">${w}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="group-label">General & About</div>
+      <div class="card-group">
+        <div class="list-row clickable" id="set-about-row">
+          <span>About This Device</span>
+          <span class="row-val mono">${SIM_MODEL_NAME} ›</span>
+        </div>
+        <div class="list-row">
+          <span>Low Power Mode</span>
+          <button id="set-lp-sw" class="switch ${state.lowPower ? 'on' : ''}" type="button" role="switch" aria-checked="${state.lowPower}"></button>
+        </div>
+        <div class="list-row">
+          <span>Do Not Disturb</span>
+          <button id="set-dnd-sw" class="switch ${state.dnd ? 'on' : ''}" type="button" role="switch" aria-checked="${state.dnd}"></button>
+        </div>
+      </div>
+
+      <div class="group-label">Simulation Tools</div>
+      <div class="card-group">
+        <div class="list-row clickable" id="set-send-alert">
+          <span style="color:var(--accent);font-weight:600;">Trigger Demo Notification</span>
+          <span class="row-val">›</span>
+        </div>
+        <div class="list-row clickable" id="set-lock-now">
+          <span style="color:var(--accent);font-weight:600;">Lock Device Now</span>
+          <span class="row-val">›</span>
+        </div>
+        <div class="list-row clickable" id="set-reset-demo">
+          <span style="color:var(--accent-red);font-weight:600;">Reset Demo Data</span>
+          <span class="row-val">›</span>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('set-open-about').addEventListener('click', () => openApp('about'));
+    document.getElementById('set-about-row').addEventListener('click', () => openApp('about'));
+    document.getElementById('set-dark-sw').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      syncSystemUI();
+      renderSettingsApp();
+      pulseDynamicIsland(state.theme === 'dark' ? 'Dark Mode On' : 'Light Mode On', '#7d5cff', 1500);
+    });
+    document.getElementById('set-lp-sw').addEventListener('click', () => {
+      state.lowPower = !state.lowPower;
+      syncSystemUI();
+      renderSettingsApp();
+    });
+    document.getElementById('set-dnd-sw').addEventListener('click', () => {
+      state.dnd = !state.dnd;
+      syncSystemUI();
+      renderSettingsApp();
+    });
+    appBodyEl.querySelectorAll('[data-wp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.wallpaper = btn.dataset.wp;
+        syncSystemUI();
+        renderSettingsApp();
+        pulseDynamicIsland(`Wallpaper: ${state.wallpaper}`, '#32c5ff', 1500);
+      });
+    });
+    document.getElementById('set-send-alert').addEventListener('click', () => pushFakeNotification());
+    document.getElementById('set-lock-now').addEventListener('click', () => lockPhone());
+    document.getElementById('set-reset-demo').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_STATE);
+      syncSystemUI();
+      renderSettingsApp();
+      pulseDynamicIsland('Demo Data Reset', '#ff9f0a', 1800);
+    });
+  }
+
+  // 2. SETTINGS -> ABOUT SCREEN (Displays exact RESULT_DIR model name: gemini-4-neon)
+  function renderAboutApp() {
+    appTitleEl.textContent = 'About';
+    appHeaderAction.innerHTML = `<button class="app-back-btn" id="about-to-settings" type="button" style="font-size:13.5px;">Settings</button>`;
+    document.getElementById('about-to-settings').addEventListener('click', () => openApp('settings'));
+
+    appBodyEl.innerHTML = `
+      <div class="group-label">Device Identity</div>
+      <div class="card-group">
+        <div class="list-row"><span>Name</span><span class="row-val">Solstice Pocket</span></div>
+        <div class="list-row"><span>OS Version</span><span class="row-val">SimOS 18.4</span></div>
+        <div class="list-row"><span>Model Name</span><span id="about-model-name" class="row-val mono">${SIM_MODEL_NAME}</span></div>
+        <div class="list-row"><span>Build Channel</span><span class="row-val">Browser Sandbox</span></div>
+        <div class="list-row"><span>Serial Number</span><span class="row-val mono">SP-8420-DEMO</span></div>
+      </div>
+
+      <div class="group-label">Simulated Storage</div>
+      <div class="card-group">
+        <div class="list-row"><span>Capacity</span><span class="row-val">256 GB (Virtual)</span></div>
+        <div class="list-row"><span>Available</span><span class="row-val">214.8 GB</span></div>
+        <div class="list-row"><span>Network Access</span><span class="row-val">Offline · Local Only</span></div>
+      </div>
+    `;
+  }
+
+  // 3. ARCADE APP: PLAYABLE TAP-TO-DODGE MINI-GAME ("Meteor Dash")
+  function renderArcadeApp() {
+    appTitleEl.textContent = 'Arcade · Meteor Dash';
+    appBodyEl.style.background = '#090d1a';
+    appBodyEl.style.color = '#f4f8ff';
+    appBodyEl.style.padding = '12px 14px 32px';
+
+    appBodyEl.innerHTML = `
+      <div class="arcade-wrap">
+        <div class="arcade-hud">
+          <div>
+            <div style="font-size:10px;opacity:0.65;letter-spacing:0.1em;text-transform:uppercase;">Score</div>
+            <div id="arc-score" style="font-size:22px;font-weight:800;color:#64f5ff;">0</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:10px;opacity:0.65;letter-spacing:0.1em;text-transform:uppercase;">Level</div>
+            <div id="arc-lvl" style="font-size:18px;font-weight:700;color:#ff85b3;">1</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;opacity:0.65;letter-spacing:0.1em;text-transform:uppercase;">Best</div>
+            <div id="arc-best" style="font-size:22px;font-weight:800;color:#ffd166;">${state.arcadeBest}</div>
+          </div>
+        </div>
+
+        <div id="arcade-box" class="arcade-canvas-box">
+          <canvas id="arcade-canvas"></canvas>
+          <div id="arcade-over" class="arcade-overlay hidden">
+            <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b8b;font-weight:800;">Shield Down</div>
+            <div style="font-size:26px;font-weight:900;">Game Over</div>
+            <div id="arc-final-txt" style="font-size:15px;opacity:0.9;">Score: 0 · Best: ${state.arcadeBest}</div>
+            <button id="arc-restart-btn" class="pill-btn" style="margin-top:6px;background:linear-gradient(135deg,#2ec4b6,#0a84ff);padding:12px 26px;" type="button">Restart Run</button>
+            <div style="font-size:11.5px;opacity:0.62;">Space / Enter to restart</div>
+          </div>
+        </div>
+
+        <div class="arcade-controls">
+          <button id="arc-left-btn" class="arcade-pad-btn" type="button">◀ Move Left</button>
+          <button id="arc-right-btn" class="arcade-pad-btn" type="button">Move Right ▶</button>
+        </div>
+      </div>
+    `;
+
+    const canvas = document.getElementById('arcade-canvas');
+    const box = document.getElementById('arcade-box');
+    const ctx = canvas.getContext('2d');
+    const elScore = document.getElementById('arc-score');
+    const elBest = document.getElementById('arc-best');
+    const elLvl = document.getElementById('arc-lvl');
+    const elOver = document.getElementById('arcade-over');
+    const elFinal = document.getElementById('arc-final-txt');
+    const btnRestart = document.getElementById('arc-restart-btn');
+    const btnLeft = document.getElementById('arc-left-btn');
+    const btnRight = document.getElementById('arc-right-btn');
+
+    const W = 340, H = 430;
+    canvas.width = W;
+    canvas.height = H;
+
+    let running = true;
+    let rafId = 0;
+    let score = 0;
+    let elapsed = 0;
+    let playerX = W / 2;
+    const playerY = H - 56;
+    const playerR = 16;
+    let holdLeft = false;
+    let holdRight = false;
+    let pointerTargetX = null;
+
+    const stars = Array.from({ length: 42 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: 0.8 + Math.random() * 1.8,
+      v: 28 + Math.random() * 65
+    }));
+    const meteors = [];
+    const sparks = [];
+    let spawnTimer = 0.65;
+
+    function resetArcade() {
+      running = true;
+      score = 0;
+      elapsed = 0;
+      playerX = W / 2;
+      pointerTargetX = null;
+      meteors.length = 0;
+      sparks.length = 0;
+      spawnTimer = 0.55;
+      elScore.textContent = '0';
+      elLvl.textContent = '1';
+      elOver.classList.add('hidden');
+      // Seed one visible incoming meteor near the top right away
+      meteors.push({ x: W * 0.28, y: -18, r: 15, vx: 12, vy: 155, rot: 0, vrot: 2.2, color: '#ff5d8f' });
+    }
+
+    function endArcade() {
+      running = false;
+      const finalScore = Math.floor(score);
+      if (finalScore > state.arcadeBest) {
+        state.arcadeBest = finalScore;
+        saveState();
+      }
+      elBest.textContent = String(state.arcadeBest);
+      elFinal.textContent = `Score: ${finalScore} · Best: ${state.arcadeBest}`;
+      elOver.classList.remove('hidden');
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        sparks.push({ x: playerX, y: playerY, vx: Math.cos(a) * (70 + Math.random() * 90), vy: Math.sin(a) * (70 + Math.random() * 90), life: 0.6 });
+      }
+      pulseDynamicIsland(`Arcade Score: ${finalScore}`, '#ff453a', 2000);
+    }
+
+    // Expose live test hooks for verification while Arcade is open
+    window.__ARCADE_API__ = {
+      getState: () => ({ running, score: Math.floor(score), best: state.arcadeBest, playerX: Math.round(playerX), meteorCount: meteors.length }),
+      moveLeft: () => { playerX = Math.max(24, playerX - 42); },
+      moveRight: () => { playerX = Math.min(W - 24, playerX + 42); },
+      forceHit: () => { meteors.push({ x: playerX, y: playerY, r: 16, vx: 0, vy: 100, rot: 0, vrot: 1, color: '#ff5d8f' }); },
+      restart: resetArcade
+    };
+
+    const onKeyDown = (e) => {
+      if (activeApp !== 'arcade') return;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); holdLeft = true; pointerTargetX = null; }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); holdRight = true; pointerTargetX = null; }
+      if ((e.code === 'Space' || e.code === 'Enter') && !running) { e.preventDefault(); resetArcade(); }
+    };
+    const onKeyUp = (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') holdLeft = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') holdRight = false;
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+
+    const setPointerFromEvent = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+      pointerTargetX = Math.max(22, Math.min(W - 22, x));
+    };
+    let dragging = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!running) return;
+      dragging = true;
+      setPointerFromEvent(e);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (dragging && running) setPointerFromEvent(e); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    // Dedicated Left / Right tap-and-hold buttons for effortless thumb control
+    const bindHold = (btn, dir) => {
+      const set = (v) => { if (dir < 0) holdLeft = v; else holdRight = v; if (v) pointerTargetX = null; };
+      btn.addEventListener('pointerdown', () => set(true));
+      btn.addEventListener('pointerup', () => set(false));
+      btn.addEventListener('pointerleave', () => set(false));
+      btn.addEventListener('click', () => {
+        if (running) playerX = Math.max(22, Math.min(W - 22, playerX + dir * 28));
+      });
+    };
+    bindHold(btnLeft, -1);
+    bindHold(btnRight, 1);
+    btnRestart.addEventListener('click', resetArcade);
+
+    resetArcade();
+    let prevMs = performance.now();
+
+    function loop(nowMs) {
+      rafId = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, Math.max(0, (nowMs - prevMs) * 0.001));
+      prevMs = nowMs;
+
+      // Starfield backdrop
+      ctx.fillStyle = '#070b18';
+      ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y += s.v * dt * (running ? 1.0 : 0.25);
+        if (s.y > H) { s.y = -4; s.x = Math.random() * W; }
+        ctx.fillStyle = 'rgba(180, 224, 255, 0.55)';
+        ctx.fillRect(s.x, s.y, s.s, s.s);
+      }
+
+      if (running) {
+        elapsed += dt;
+        const level = 1 + Math.floor(elapsed / 8);
+        score += dt * (18 + level * 4);
+        elScore.textContent = String(Math.floor(score));
+        elLvl.textContent = String(level);
+
+        const moveSpeed = 275;
+        if (holdLeft) playerX -= moveSpeed * dt;
+        if (holdRight) playerX += moveSpeed * dt;
+        if (pointerTargetX !== null) {
+          const diff = pointerTargetX - playerX;
+          playerX += Math.sign(diff) * Math.min(Math.abs(diff), moveSpeed * 1.35 * dt);
+        }
+        playerX = Math.max(22, Math.min(W - 22, playerX));
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          const r = 12 + Math.random() * 11;
+          const colors = ['#ff5d8f', '#ff9f1c', '#b565ff', '#ff4d6d'];
+          meteors.push({
+            x: r + Math.random() * (W - r * 2),
+            y: -r - 8,
+            r,
+            vx: (Math.random() - 0.5) * (35 + level * 12),
+            vy: 148 + level * 26 + Math.random() * 60,
+            rot: Math.random() * 6.28,
+            vrot: (Math.random() - 0.5) * 4.5,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+          spawnTimer = Math.max(0.24, 0.72 - level * 0.055);
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.rot += m.vrot * dt;
+          if (m.x < m.r || m.x > W - m.r) m.vx *= -1;
+
+          const dist = Math.hypot(m.x - playerX, m.y - playerY);
+          if (dist < m.r + playerR - 4) {
+            endArcade();
+            break;
+          }
+          if (m.y > H + m.r + 12) meteors.splice(i, 1);
+        }
+      }
+
+      // Draw meteors
+      for (const m of meteors) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.rotate(m.rot);
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const rad = m.r * (k % 2 === 0 ? 1.0 : 0.78);
+          if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw neon starship player
+      if (running) {
+        ctx.save();
+        ctx.translate(playerX, playerY);
+        // Thruster glow
+        ctx.fillStyle = 'rgba(100, 245, 255, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 6, 10 + Math.sin(elapsed * 32) * 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Hull
+        ctx.fillStyle = '#64f5ff';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(16, 14);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-16, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(255, 210, 102, ${Math.max(0, sp.life / 0.6)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+
+    arcadeCleanup = () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      delete window.__ARCADE_API__;
+    };
+  }
+
+  // 4. MESSAGES APP
+  function renderMessagesApp() {
+    appTitleEl.textContent = 'Messages';
+    const listHtml = state.messages.map((m) => `
+      <div class="chat-bubble ${m.dir}">
+        ${m.dir === 'in' ? `<div style="font-size:11px;font-weight:700;opacity:0.65;margin-bottom:2px;">${m.sender}</div>` : ''}
+        <div>${m.text}</div>
+        <div style="font-size:10px;opacity:0.55;margin-top:3px;text-align:right;">${m.time}</div>
+      </div>
+    `).join('');
+    appBodyEl.innerHTML = `
+      <div id="msg-thread" class="chat-list">${listHtml}</div>
+      <form id="msg-form" class="chat-form">
+        <input id="msg-input" class="chat-input" type="text" placeholder="Message Solstice Group..." autocomplete="off" />
+        <button class="pill-btn" type="submit">Send</button>
+      </form>
+    `;
+    document.getElementById('msg-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('msg-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.messages.push({ id: Date.now(), sender: 'You', text: txt, dir: 'out', time: t });
+      saveState();
+      renderMessagesApp();
+    });
+  }
+
+  // 5. PHOTOS APP (Pure CSS Procedural Art Collection)
+  function renderPhotosApp() {
+    appTitleEl.textContent = 'Photos';
+    const artworks = [
+      { name: 'Aurora Peak', bg: 'linear-gradient(135deg,#0f2027,#203a43,#2c5364)' },
+      { name: 'Coral Sunset', bg: 'radial-gradient(circle at 70% 30%,#ffd166,#ef476f 55%,#2b193d)' },
+      { name: 'Mint Lagoon', bg: 'linear-gradient(160deg,#06d6a0,#118ab2,#073b4c)' },
+      { name: 'Prism Bloom', bg: 'conic-gradient(from 45deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#ff6b6b)' },
+      { name: 'Canyon Dusk', bg: 'linear-gradient(180deg,#4a2545,#c85a32,#f4b942)' },
+      { name: 'Deep Nebula', bg: 'radial-gradient(circle at 30% 40%,#7b2cbf,#240046 65%,#10002b)' },
+      { name: 'Morning Mist', bg: 'linear-gradient(145deg,#89f7fe,#66a6ff)' },
+      { name: 'Botanical', bg: 'radial-gradient(circle at 60% 60%,#80ed99,#2d6a4f 65%,#081c15)' },
+      { name: 'Solar Flare', bg: 'radial-gradient(circle at 50% 45%,#fff3b0,#e09f3e 45%,#9e2a2b)' }
+    ];
+    appBodyEl.innerHTML = `
+      <div id="photo-preview" style="display:none;margin-bottom:14px;border-radius:18px;height:210px;position:relative;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,0.22);">
+        <div id="photo-caption" style="position:absolute;bottom:10px;left:12px;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,0.48);color:#fff;font-size:12.5px;font-weight:600;"></div>
+      </div>
+      <div class="group-label">Synthetic Gallery · 9 Items</div>
+      <div class="photo-grid">
+        ${artworks.map((a, i) => `<div class="art-tile" data-art="${i}" style="background:${a.bg};" title="${a.name}"></div>`).join('')}
+      </div>
+    `;
+    appBodyEl.querySelectorAll('[data-art]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const a = artworks[Number(el.dataset.art)];
+        const prev = document.getElementById('photo-preview');
+        prev.style.display = 'block';
+        prev.style.background = a.bg;
+        document.getElementById('photo-caption').textContent = `${a.name} · Generated CSS Art`;
+      });
+    });
+  }
+
+  // 6. CALENDAR APP
+  function renderCalendarApp() {
+    appTitleEl.textContent = 'Calendar';
+    const days = Array.from({ length: 31 }, (_, i) => i + 1);
+    appBodyEl.innerHTML = `
+      <div class="card-group" style="padding:14px;">
+        <div style="font-weight:800;font-size:16px;margin-bottom:10px;">December 2026</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;">
+          ${['S','M','T','W','T','F','S'].map(d => `<div style="opacity:0.55;font-weight:700;">${d}</div>`).join('')}
+          <div></div><div></div>
+          ${days.map(d => `<div style="padding:6px 0;border-radius:50%;${d === 18 ? 'background:#ff453a;color:#fff;font-weight:800;' : ''}">${d}</div>`).join('')}
+        </div>
+      </div>
+      <div class="group-label">Today's Schedule</div>
+      <div class="card-group">
+        <div class="list-row"><span><strong>15:30</strong> · Studio Demo</span><span class="row-val">Room 4B</span></div>
+        <div class="list-row"><span><strong>18:00</strong> · Coastal Walk</span><span class="row-val">Solstice Bay</span></div>
+        <div class="list-row"><span><strong>20:15</strong> · Synth Jam</span><span class="row-val">Loft 2</span></div>
+      </div>
+    `;
+  }
+
+  // 7. NOTES APP (Persistent in localStorage)
+  function renderNotesApp() {
+    appTitleEl.textContent = 'Notes';
+    appBodyEl.innerHTML = `
+      <div class="card-group" style="padding:12px;">
+        <input id="note-title" class="chat-input" style="width:100%;margin-bottom:8px;border-radius:12px;" placeholder="New note title..." />
+        <textarea id="note-body" class="chat-input" rows="2" style="width:100%;border-radius:12px;resize:none;" placeholder="Write a simulated note..."></textarea>
+        <button id="note-add" class="pill-btn" style="margin-top:8px;width:100%;" type="button">Save Note</button>
+      </div>
+      <div class="group-label">Saved Notes (${state.notes.length})</div>
+      <div class="card-group">
+        ${state.notes.map((n) => `
+          <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+              <strong>${n.title}</strong>
+              <button data-del-note="${n.id}" style="background:none;border:none;color:var(--accent-red);font-size:12px;cursor:pointer;" type="button">Delete</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);">${n.body}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('note-add').addEventListener('click', () => {
+      const t = document.getElementById('note-title').value.trim();
+      const b = document.getElementById('note-body').value.trim();
+      if (!t && !b) return;
+      state.notes.unshift({ id: Date.now(), title: t || 'Untitled Note', body: b || '—' });
+      saveState();
+      renderNotesApp();
+    });
+    appBodyEl.querySelectorAll('[data-del-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.delNote);
+        state.notes = state.notes.filter((n) => n.id !== id);
+        saveState();
+        renderNotesApp();
+      });
+    });
+  }
+
+  // 8. CLOCK APP (World Clocks + Live Stopwatch)
+  function renderClockApp() {
+    appTitleEl.textContent = 'Clock';
+    const fmtSw = (ms) => {
+      const m = Math.floor(ms / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const cs = Math.floor((ms % 1000) / 10);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    };
+    appBodyEl.innerHTML = `
+      <div class="card-group" style="padding:20px;text-align:center;">
+        <div style="font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.08em;">Stopwatch</div>
+        <div id="sw-readout" style="font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;margin:10px 0 16px;">${fmtSw(stopwatchState.elapsedMs)}</div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button id="sw-toggle" class="pill-btn" type="button">${stopwatchState.running ? 'Pause' : 'Start'}</button>
+          <button id="sw-reset" class="pill-btn secondary" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="group-label">World Clocks (Simulated)</div>
+      <div class="card-group">
+        <div class="list-row"><span>Solstice Bay</span><span class="row-val mono">14:58</span></div>
+        <div class="list-row"><span>Cedar Ridge</span><span class="row-val mono">11:58</span></div>
+        <div class="list-row"><span>Harbor Point</span><span class="row-val mono">20:58</span></div>
+      </div>
+    `;
+    const updateSw = () => {
+      if (stopwatchState.running) {
+        const now = performance.now();
+        stopwatchState.elapsedMs += (now - stopwatchState.lastTick);
+        stopwatchState.lastTick = now;
+      }
+      const el = document.getElementById('sw-readout');
+      if (el) el.textContent = fmtSw(stopwatchState.elapsedMs);
+    };
+    clockInterval = setInterval(updateSw, 45);
+    document.getElementById('sw-toggle').addEventListener('click', () => {
+      stopwatchState.running = !stopwatchState.running;
+      stopwatchState.lastTick = performance.now();
+      document.getElementById('sw-toggle').textContent = stopwatchState.running ? 'Pause' : 'Start';
+      if (stopwatchState.running) pulseDynamicIsland('Stopwatch Running', '#ff9f0a', 1800);
+    });
+    document.getElementById('sw-reset').addEventListener('click', () => {
+      stopwatchState.running = false;
+      stopwatchState.elapsedMs = 0;
+      document.getElementById('sw-toggle').textContent = 'Start';
+      updateSw();
+    });
+  }
+
+  // 9. CALCULATOR APP
+  function renderCalculatorApp() {
+    appTitleEl.textContent = 'Calculator';
+    let cur = '0', prev = null, op = null, fresh = false;
+    const keys = [
+      ['AC','fn'],['±','fn'],['%','fn'],['÷','op'],
+      ['7',''],['8',''],['9',''],['×','op'],
+      ['4',''],['5',''],['6',''],['−','op'],
+      ['1',''],['2',''],['3',''],['+','op'],
+      ['0','zero'],['.',''],['=','op']
+    ];
+    appBodyEl.innerHTML = `
+      <div id="calc-disp" class="calc-display">0</div>
+      <div class="calc-grid">
+        ${keys.map(([k, cls]) => `<button class="calc-key ${cls}" data-ck="${k}" type="button">${k}</button>`).join('')}
+      </div>
+    `;
+    const disp = document.getElementById('calc-disp');
+    const evalOp = (a, b, o) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : o === '÷' ? (b === 0 ? 0 : a / b) : b;
+
+    appBodyEl.querySelectorAll('[data-ck]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.ck;
+        if (k === 'AC') { cur = '0'; prev = null; op = null; fresh = false; }
+        else if (k === '±') { cur = String(-parseFloat(cur)); }
+        else if (k === '%') { cur = String(parseFloat(cur) / 100); }
+        else if (['+','−','×','÷'].includes(k)) {
+          if (op && !fresh && prev !== null) cur = String(Number(evalOp(prev, parseFloat(cur), op).toFixed(8)));
+          prev = parseFloat(cur); op = k; fresh = true;
+        } else if (k === '=') {
+          if (op && prev !== null) {
+            cur = String(Number(evalOp(prev, parseFloat(cur), op).toFixed(8)));
+            prev = null; op = null; fresh = true;
+          }
+        } else if (k === '.') {
+          if (fresh) { cur = '0.'; fresh = false; }
+          else if (!cur.includes('.')) cur += '.';
+        } else {
+          if (cur === '0' || fresh) { cur = k; fresh = false; }
+          else if (cur.length < 11) cur += k;
+        }
+        disp.textContent = cur;
+      });
+    });
+  }
+
+  // 10. WEATHER APP
+  function renderWeatherApp() {
+    appTitleEl.textContent = 'Weather';
+    const cities = [
+      { name: 'Solstice Bay', temp: 22, cond: 'Clear Breeze', hi: 25, lo: 16 },
+      { name: 'Cedar Ridge', temp: 14, cond: 'Crisp Alpine', hi: 17, lo: 8 },
+      { name: 'Harbor Point', temp: 19, cond: 'Partly Cloudy', hi: 21, lo: 14 }
+    ];
+    appBodyEl.innerHTML = cities.map((c) => `
+      <div class="card-group" style="padding:16px;background:linear-gradient(135deg,#1d78d8,#4db6f7);color:#fff;border:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:18px;font-weight:700;">${c.name}</div>
+            <div style="font-size:13px;opacity:0.9;">${c.cond}</div>
+          </div>
+          <div style="font-size:40px;font-weight:300;">${c.temp}°</div>
+        </div>
+        <div style="font-size:12px;opacity:0.86;margin-top:10px;">High ${c.hi}° · Low ${c.lo}° · Synthetic Forecast</div>
+      </div>
+    `).join('');
+  }
+
+  // 11. PHONE DIALER APP
+  function renderPhoneApp() {
+    appTitleEl.textContent = 'Phone';
+    let dialed = '';
+    const digits = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+    appBodyEl.innerHTML = `
+      <div id="dial-out" style="text-align:center;font-size:28px;font-weight:500;min-height:42px;margin:8px 0 16px;font-variant-numeric:tabular-nums;"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:250px;margin:0 auto 18px;">
+        ${digits.map(d => `<button class="calc-key" style="height:62px;" data-dg="${d}" type="button">${d}</button>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:center;gap:14px;">
+        <button id="dial-call" class="pill-btn" style="background:#30d158;border-radius:999px;padding:12px 28px;" type="button">Simulate Call</button>
+        <button id="dial-del" class="pill-btn secondary" style="border-radius:999px;" type="button">⌫</button>
+      </div>
+    `;
+    const out = document.getElementById('dial-out');
+    appBodyEl.querySelectorAll('[data-dg]').forEach(b => b.addEventListener('click', () => {
+      if (dialed.length < 12) { dialed += b.dataset.dg; out.textContent = dialed; }
+    }));
+    document.getElementById('dial-del').addEventListener('click', () => { dialed = dialed.slice(0, -1); out.textContent = dialed; });
+    document.getElementById('dial-call').addEventListener('click', () => {
+      const target = dialed || '555-0148 (Demo)';
+      pulseDynamicIsland(`Calling ${target}`, '#30d158', 3000);
+    });
+  }
+
+  // 12. PULSE BROWSER (100% Offline Simulated Pages — Zero Network Requests)
+  function renderBrowserApp() {
+    appTitleEl.textContent = 'Pulse Browser';
+    const pages = {
+      home: { url: 'pulse://solstice-daily', h: 'Solstice Bay Gazette', p: 'Local coastal observatories report vivid winter aurora ribbons visible across the bay tonight. All readings are synthetic offline simulation articles.' },
+      tech: { url: 'pulse://pocket-lab', h: 'Pocket Graphics Notes', p: 'Modern mobile interfaces combine frosted surfaces, crisp typography, and responsive touch targets without external bloat.' },
+      games: { url: 'pulse://arcade-tips', h: 'Meteor Dash Strategy', p: 'Stay near the center lane so you can dodge fast meteors left or right with minimal travel time!' }
+    };
+    const renderPage = (key) => {
+      const pg = pages[key];
+      appBodyEl.innerHTML = `
+        <div style="padding:9px 12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-soft);font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">🔒 ${pg.url} (Offline)</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="pill-btn ${key === 'home' ? '' : 'secondary'}" data-pg="home" style="padding:7px 11px;font-size:12px;" type="button">Gazette</button>
+          <button class="pill-btn ${key === 'tech' ? '' : 'secondary'}" data-pg="tech" style="padding:7px 11px;font-size:12px;" type="button">Pocket Lab</button>
+          <button class="pill-btn ${key === 'games' ? '' : 'secondary'}" data-pg="games" style="padding:7px 11px;font-size:12px;" type="button">Arcade Tips</button>
+        </div>
+        <div class="card-group" style="padding:16px;">
+          <h3 style="margin-bottom:8px;font-size:18px;">${pg.h}</h3>
+          <p style="font-size:14px;line-height:1.5;color:var(--text-secondary);">${pg.p}</p>
+        </div>
+      `;
+      appBodyEl.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => renderPage(b.dataset.pg)));
+    };
+    renderPage('home');
+  }
+
+  // 13. MELODIA MUSIC APP (Synced with Dynamic Island & Control Center)
+  function renderMusicApp() {
+    appTitleEl.textContent = 'Melodia';
+    const tr = TRACKS[state.trackIndex];
+    appBodyEl.innerHTML = `
+      <div style="width:210px;height:210px;margin:10px auto 18px;border-radius:26px;background:radial-gradient(circle at 30% 30%, ${tr.accent}, #181a2b 82%);box-shadow:0 16px 36px rgba(0,0,0,0.3);display:grid;place-items:center;color:#fff;font-size:52px;">♪</div>
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:21px;font-weight:800;">${tr.title}</div>
+        <div style="font-size:14px;color:var(--text-secondary);">${tr.artist} · ${tr.duration}</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:14px;margin-bottom:20px;">
+        <button id="mus-prev" class="pill-btn secondary" type="button">⏮</button>
+        <button id="mus-play" class="pill-btn" style="padding:12px 28px;" type="button">${state.musicPlaying ? 'Pause' : 'Play'}</button>
+        <button id="mus-next" class="pill-btn secondary" type="button">⏭</button>
+      </div>
+      <div class="card-group">
+        ${TRACKS.map((t, i) => `
+          <div class="list-row clickable" data-tr="${i}">
+            <span>${i === state.trackIndex ? '♪ ' : ''}${t.title}</span>
+            <span class="row-val">${t.artist}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('mus-play').addEventListener('click', () => {
+      state.musicPlaying = !state.musicPlaying;
+      syncSystemUI();
+      pulseDynamicIsland(state.musicPlaying ? `Playing · ${tr.title}` : 'Paused', tr.accent, 2000);
+      renderMusicApp();
+    });
+    document.getElementById('mus-prev').addEventListener('click', () => {
+      state.trackIndex = (state.trackIndex + TRACKS.length - 1) % TRACKS.length;
+      syncSystemUI(); renderMusicApp();
+    });
+    document.getElementById('mus-next').addEventListener('click', () => {
+      state.trackIndex = (state.trackIndex + 1) % TRACKS.length;
+      syncSystemUI(); renderMusicApp();
+    });
+    appBodyEl.querySelectorAll('[data-tr]').forEach(r => r.addEventListener('click', () => {
+      state.trackIndex = Number(r.dataset.tr);
+      state.musicPlaying = true;
+      syncSystemUI();
+      pulseDynamicIsland(`Playing · ${TRACKS[state.trackIndex].title}`, TRACKS[state.trackIndex].accent, 2000);
+      renderMusicApp();
+    }));
+  }
+
+  // 14. SIMULATED CAMERA VIEWFINDER (Zero device permissions!)
+  function renderCameraApp() {
+    appTitleEl.textContent = 'Camera';
+    appBodyEl.style.background = '#050608';
+    appBodyEl.style.color = '#fff';
+    let zoom = '1×';
+    appBodyEl.innerHTML = `
+      <div id="cam-vf" style="height:410px;border-radius:20px;background:radial-gradient(circle at 42% 38%, #3c8dad, #12243b 65%, #070d17);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.12);transition:transform 0.25s ease;">
+        <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);opacity:0.22;pointer-events:none;">
+          ${Array(9).fill('<div style="border:0.5px solid #fff;"></div>').join('')}
+        </div>
+        <div id="cam-flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.16s ease;"></div>
+        <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;">
+          ${['0.5×','1×','2×'].map(z => `<button class="pill-btn secondary" data-zm="${z}" style="padding:6px 11px;border-radius:999px;font-size:12px;color:#fff;background:rgba(0,0,0,0.5);" type="button">${z}</button>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;align-items:center;margin-top:24px;">
+        <button id="cam-shutter" type="button" aria-label="Take simulated photo" style="width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,0.92);cursor:pointer;"></button>
+      </div>
+      <div id="cam-status" style="text-align:center;font-size:12px;opacity:0.65;margin-top:10px;">Simulated Viewfinder · No Real Camera Accessed</div>
+    `;
+    const vf = document.getElementById('cam-vf');
+    appBodyEl.querySelectorAll('[data-zm]').forEach(b => b.addEventListener('click', () => {
+      zoom = b.dataset.zm;
+      const sc = zoom === '0.5×' ? 0.94 : zoom === '2×' ? 1.15 : 1.0;
+      vf.style.backgroundSize = `${sc * 100}%`;
+      document.getElementById('cam-status').textContent = `Zoom ${zoom} · Simulated Viewfinder`;
+    }));
+    document.getElementById('cam-shutter').addEventListener('click', () => {
+      const fl = document.getElementById('cam-flash');
+      fl.style.opacity = '0.9';
+      setTimeout(() => { fl.style.opacity = '0'; }, 130);
+      pulseDynamicIsland(`Captured (${zoom})`, '#ffd60a', 1600);
+    });
+  }
+
+  // 15. COMPASS & UNIT CONVERTER (Inside Utilities Folder)
+  function renderCompassApp() {
+    appTitleEl.textContent = 'Compass';
+    let deg = 38;
+    appBodyEl.innerHTML = `
+      <div style="text-align:center;padding:20px 10px;">
+        <div id="comp-dial" style="width:210px;height:210px;margin:0 auto 20px;border-radius:50%;border:4px solid var(--border-soft);background:var(--bg-card);position:relative;display:grid;place-items:center;transition:transform 0.35s ease;">
+          <div style="position:absolute;top:12px;font-weight:800;color:#ff453a;">N</div>
+          <div style="position:absolute;right:14px;font-weight:700;opacity:0.6;">E</div>
+          <div style="position:absolute;bottom:12px;font-weight:700;opacity:0.6;">S</div>
+          <div style="position:absolute;left:14px;font-weight:700;opacity:0.6;">W</div>
+          <div style="width:4px;height:80px;background:linear-gradient(#ff453a 50%, var(--text-primary) 50%);border-radius:3px;"></div>
+        </div>
+        <div id="comp-read" style="font-size:34px;font-weight:300;margin-bottom:14px;">38° NE</div>
+        <button id="comp-rot" class="pill-btn" type="button">Rotate Heading +45°</button>
+      </div>
+    `;
+    const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+    document.getElementById('comp-rot').addEventListener('click', () => {
+      deg = (deg + 45) % 360;
+      document.getElementById('comp-dial').style.transform = `rotate(${-deg}deg)`;
+      document.getElementById('comp-read').textContent = `${deg}° ${dirs[Math.round(deg / 45) % 8]}`;
+    });
+  }
+
+  function renderConverterApp() {
+    appTitleEl.textContent = 'Unit Converter';
+    appBodyEl.innerHTML = `
+      <div class="card-group" style="padding:16px;">
+        <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:6px;">Celsius (°C)</label>
+        <input id="conv-c" class="chat-input" type="number" value="22" style="width:100%;border-radius:12px;margin-bottom:14px;" />
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">Fahrenheit (°F)</div>
+        <div id="conv-f" style="font-size:32px;font-weight:700;color:var(--accent);">71.6 °F</div>
+      </div>
+    `;
+    document.getElementById('conv-c').addEventListener('input', (e) => {
+      const c = parseFloat(e.target.value);
+      document.getElementById('conv-f').textContent = Number.isFinite(c) ? `${((c * 9) / 5 + 32).toFixed(1)} °F` : '—';
+    });
+  }
+
+  // ============================================================================
+  // EVENT WIRING
+  // ============================================================================
+  document.querySelectorAll('[data-open-app]').forEach((el) => {
+    el.addEventListener('click', () => openApp(el.dataset.openApp));
+  });
+
+  document.getElementById('btn-app-back').addEventListener('click', goHome);
+  homeBarWrap.addEventListener('click', goHome);
+
+  // Folder interactions
+  document.getElementById('btn-open-folder').addEventListener('click', () => {
+    folderOpen = true;
+    folderOverlay.classList.add('open');
+    homeScreen.classList.add('dimmed');
+  });
+  document.getElementById('btn-close-folder').addEventListener('click', closeOverlays);
+  document.getElementById('folder-torch-btn').addEventListener('click', () => {
+    state.torch = !state.torch;
+    syncSystemUI();
+    pulseDynamicIsland(state.torch ? 'Flashlight On' : 'Flashlight Off', '#ffd60a', 1500);
+  });
+
+  // Status bar drawers
+  document.getElementById('btn-open-cc').addEventListener('click', () => toggleControlCenter());
+  document.getElementById('btn-close-cc').addEventListener('click', () => toggleControlCenter(false));
+  document.getElementById('btn-open-nc').addEventListener('click', () => toggleNotificationCenter());
+  document.getElementById('nc-close').addEventListener('click', () => toggleNotificationCenter(false));
+  document.getElementById('nc-clear-all').addEventListener('click', () => {
+    state.notifications = [];
+    syncSystemUI();
+  });
+
+  // Control Center Toggles
+  document.getElementById('cc-airplane').addEventListener('click', () => {
+    state.airplane = !state.airplane;
+    syncSystemUI();
+    pulseDynamicIsland(state.airplane ? 'Airplane Mode On' : 'Airplane Mode Off', '#ff9f0a', 1600);
+  });
+  document.getElementById('cc-wifi').addEventListener('click', () => {
+    state.wifi = !state.wifi;
+    if (state.wifi) state.airplane = false;
+    syncSystemUI();
+    pulseDynamicIsland(state.wifi ? 'Wi-Fi Connected' : 'Wi-Fi Off', '#0a84ff', 1500);
+  });
+  document.getElementById('cc-bt').addEventListener('click', () => {
+    state.bluetooth = !state.bluetooth;
+    syncSystemUI();
+    pulseDynamicIsland(state.bluetooth ? 'Bluetooth On' : 'Bluetooth Off', '#0a84ff', 1500);
+  });
+  document.getElementById('cc-dnd').addEventListener('click', () => {
+    state.dnd = !state.dnd;
+    syncSystemUI();
+    pulseDynamicIsland(state.dnd ? 'Focus Mode On' : 'Focus Mode Off', '#7d5cff', 1500);
+  });
+  document.getElementById('cc-theme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    syncSystemUI();
+    pulseDynamicIsland(state.theme === 'dark' ? 'Dark Mode On' : 'Light Mode On', '#7d5cff', 1500);
+  });
+  document.getElementById('cc-torch').addEventListener('click', () => {
+    state.torch = !state.torch;
+    syncSystemUI();
+    pulseDynamicIsland(state.torch ? 'Flashlight On' : 'Flashlight Off', '#ffd60a', 1500);
+  });
+  document.getElementById('cc-lowpower').addEventListener('click', () => {
+    state.lowPower = !state.lowPower;
+    syncSystemUI();
+    pulseDynamicIsland(state.lowPower ? 'Low Power Mode' : 'Normal Power', '#ffd60a', 1500);
+  });
+  document.getElementById('cc-silent').addEventListener('click', () => {
+    state.silent = !state.silent;
+    syncSystemUI();
+    pulseDynamicIsland(state.silent ? 'Silent Mode' : 'Ring Mode', '#ff9f0a', 1500);
+  });
+  document.getElementById('cc-brightness').addEventListener('input', (e) => {
+    state.brightness = Number(e.target.value);
+    syncSystemUI();
+  });
+  document.getElementById('cc-volume').addEventListener('input', (e) => {
+    state.volume = Number(e.target.value);
+    syncSystemUI();
+  });
+  document.getElementById('cc-play-btn').addEventListener('click', () => {
+    state.musicPlaying = !state.musicPlaying;
+    syncSystemUI();
+    const tr = TRACKS[state.trackIndex];
+    pulseDynamicIsland(state.musicPlaying ? `Playing · ${tr.title}` : 'Music Paused', tr.accent, 1800);
+  });
+  document.getElementById('cc-next-btn').addEventListener('click', () => {
+    state.trackIndex = (state.trackIndex + 1) % TRACKS.length;
+    state.musicPlaying = true;
+    syncSystemUI();
+    pulseDynamicIsland(`Playing · ${TRACKS[state.trackIndex].title}`, TRACKS[state.trackIndex].accent, 1800);
+  });
+  document.getElementById('cc-send-notif').addEventListener('click', () => {
+    toggleControlCenter(false);
+    pushFakeNotification();
+  });
+  document.getElementById('cc-lock-btn').addEventListener('click', () => lockPhone());
+
+  // Lock screen & hardware side buttons
+  document.getElementById('btn-unlock').addEventListener('click', unlockPhone);
+  document.getElementById('lock-torch-btn').addEventListener('click', () => {
+    state.torch = !state.torch;
+    syncSystemUI();
+    pulseDynamicIsland(state.torch ? 'Flashlight On' : 'Flashlight Off', '#ffd60a', 1500);
+  });
+  document.getElementById('lock-cam-btn').addEventListener('click', () => {
+    unlockPhone();
+    openApp('camera');
+  });
+  document.getElementById('hw-power').addEventListener('click', () => {
+    if (state.locked) unlockPhone(); else lockPhone();
+  });
+  document.getElementById('hw-action').addEventListener('click', () => {
+    state.silent = !state.silent;
+    syncSystemUI();
+    pulseDynamicIsland(state.silent ? 'Silent Mode' : 'Ring Mode', '#ff9f0a', 1500);
+  });
+  document.getElementById('hw-vol-up').addEventListener('click', () => {
+    state.volume = Math.min(100, state.volume + 10);
+    syncSystemUI();
+    pulseDynamicIsland(`Volume ${state.volume}%`, '#64d2ff', 1400);
+  });
+  document.getElementById('hw-vol-dn').addEventListener('click', () => {
+    state.volume = Math.max(0, state.volume - 10);
+    syncSystemUI();
+    pulseDynamicIsland(`Volume ${state.volume}%`, '#64d2ff', 1400);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') {
+      goHome();
+    }
+  });
+
+  // Expose read-only inspection API for verification
+  window.__PHONE_STATE__ = {
+    getState: () => ({
+      activeApp,
+      locked: state.locked,
+      theme: state.theme,
+      ccOpen,
+      ncOpen,
+      folderOpen,
+      airplane: state.airplane,
+      wifi: state.wifi,
+      dnd: state.dnd,
+      torch: state.torch,
+      notifCount: state.notifications.length,
+      modelName: SIM_MODEL_NAME
+    })
+  };
+
+  syncSystemUI();
+  // Send a gentle welcome simulated notification shortly after initial load
+  setTimeout(() => {
+    if (!state.locked && !activeApp) {
+      pushFakeNotification(DEMO_ALERTS[0]);
+    }
+  }, 2600);
+})();
+</script>
+</body>
+</html>

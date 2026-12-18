@@ -154,6 +154,24 @@
 ### Средний уровень ($1.00 < score ≤ $10.00)
 
 <details>
+<summary><code>gemini-helium</code></summary>
+
+Тариф OpenRouter (точное совпадение модели `google/gemini-helium`, «Google: Gemini Helium»): $1.50/M вход + $7.50/M выход = $9.00 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/google/gemini-helium)).
+
+<details>
+<summary>Effort: xhigh</summary>
+
+- **18-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-helium/xhigh/aquarium/index.html)
+
+- **18-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-helium/xhigh/game/index.html)
+
+- **18-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/gemini/gemini-helium/xhigh/iphone/index.html)
+
+</details>
+
+</details>
+
+<details>
 <summary><code>hy4</code></summary>
 
 Тариф OpenRouter (точное совпадение модели `tencent/hy4`, «Tencent: Hy4»): $0.834/M вход + $2.501/M выход = $3.335 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/tencent/hy4)).

@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Phone OS Simulation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='8' y='2' width='16' height='28' rx='4' fill='%232563eb' stroke='%23e2e8f0' stroke-width='2'/><rect x='13' y='5' width='6' height='2' rx='1' fill='%230b101b'/></svg>">
+<style>
+  :root {
+    --stage-bg: #10151f;
+    --stage-glow: rgba(74, 134, 214, 0.16);
+    --frame-edge: #3d434e;
+    --frame-body: #181b22;
+    --bezel: #090a0d;
+
+    /* Dynamic theme variables (Light default / Dark toggle) */
+    --screen-text: #f8fafc;
+    --glass-bg: rgba(255, 255, 255, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.28);
+    --app-bg: #f3f5f9;
+    --app-card: #ffffff;
+    --app-text: #111827;
+    --app-muted: #64748b;
+    --app-border: rgba(15, 23, 42, 0.08);
+    --cc-bg: rgba(235, 240, 248, 0.72);
+    --cc-tile: rgba(255, 255, 255, 0.65);
+    --cc-text: #0f172a;
+    --accent: #3b82f6;
+    --dock-bg: rgba(255, 255, 255, 0.24);
+  }
+  .theme-dark {
+    --app-bg: #0c0f16;
+    --app-card: #181d27;
+    --app-text: #f1f5f9;
+    --app-muted: #94a3b8;
+    --app-border: rgba(255, 255, 255, 0.08);
+    --cc-bg: rgba(16, 22, 34, 0.78);
+    --cc-tile: rgba(255, 255, 255, 0.10);
+    --cc-text: #f8fafc;
+    --dock-bg: rgba(20, 26, 38, 0.44);
+    --glass-bg: rgba(22, 28, 42, 0.48);
+    --glass-border: rgba(255, 255, 255, 0.16);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 25% 20%, var(--stage-glow), transparent 48%),
+      radial-gradient(circle at 78% 82%, rgba(138, 92, 246, 0.14), transparent 46%),
+      linear-gradient(160deg, #0c1018 0%, #151c29 52%, #0c1018 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 16px;
+    color: #e2e8f0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle deskside simulation quick-actions on desktop */
+  .side-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 170px;
+    z-index: 5;
+  }
+  .rail-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(226, 232, 240, 0.56);
+    margin-bottom: 2px;
+  }
+  .rail-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    backdrop-filter: blur(8px);
+  }
+  .rail-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.24); }
+  .rail-btn:active { transform: scale(0.97); }
+  .rail-hint {
+    font-size: 11px;
+    line-height: 1.45;
+    color: rgba(148, 163, 184, 0.72);
+    margin-top: 6px;
+  }
+
+  /* Realistic Phone Chassis */
+  .phone-wrap {
+    position: relative;
+    height: min(92vh, 800px);
+    aspect-ratio: 393 / 820;
+    max-width: calc(100vw - 24px);
+    flex-shrink: 0;
+  }
+
+  .phone-chassis {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 52px;
+    padding: 11px;
+    background: linear-gradient(145deg, #565e6d 0%, #2b303a 22%, #1b1f27 55%, #3c4350 85%, #232832 100%);
+    box-shadow:
+      0 30px 72px rgba(0, 0, 0, 0.65),
+      0 8px 24px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+      inset 0 0 0 3px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Side Hardware Buttons */
+  .hw-btn {
+    position: absolute;
+    background: linear-gradient(180deg, #4b5260, #232831);
+    border: none;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .hw-btn:active { filter: brightness(0.8); }
+  .hw-action { left: -3px; top: 142px; width: 4px; height: 28px; border-radius: 3px 0 0 3px; }
+  .hw-vol-up { left: -3px; top: 190px; width: 4px; height: 50px; border-radius: 3px 0 0 3px; }
+  .hw-vol-dn { left: -3px; top: 252px; width: 4px; height: 50px; border-radius: 3px 0 0 3px; }
+  .hw-power  { right: -3px; top: 212px; width: 4px; height: 74px; border-radius: 0 3px 3px 0; }
+
+  /* Inner Bezel & Screen */
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    background: #080c14;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 2px #050608;
+    user-select: none;
+    container-type: inline-size;
+  }
+
+  /* Original CSS Aurora Wallpapers */
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    transition: background 0.5s ease, filter 0.4s ease;
+    z-index: 0;
+  }
+  .wp-aurora {
+    background:
+      radial-gradient(ellipse 80% 52% at 22% 18%, rgba(255, 198, 134, 0.72), transparent 65%),
+      radial-gradient(ellipse 75% 58% at 84% 26%, rgba(125, 211, 252, 0.78), transparent 62%),
+      radial-gradient(ellipse 85% 60% at 62% 84%, rgba(167, 139, 250, 0.76), transparent 65%),
+      radial-gradient(ellipse 65% 55% at 15% 76%, rgba(52, 211, 153, 0.55), transparent 64%),
+      linear-gradient(155deg, #2563eb 0%, #38bdf8 36%, #818cf8 72%, #ec4899 100%);
+  }
+  .theme-dark .wp-aurora {
+    background:
+      radial-gradient(ellipse 78% 50% at 18% 18%, rgba(56, 189, 248, 0.44), transparent 64%),
+      radial-gradient(ellipse 72% 52% at 86% 24%, rgba(168, 85, 247, 0.45), transparent 62%),
+      radial-gradient(ellipse 80% 58% at 52% 88%, rgba(20, 184, 166, 0.40), transparent 62%),
+      linear-gradient(165deg, #081226 0%, #101b38 45%, #1c1033 100%);
+  }
+  .wp-sunset {
+    background:
+      radial-gradient(circle at 75% 22%, rgba(253, 224, 71, 0.85), transparent 45%),
+      radial-gradient(ellipse 90% 60% at 20% 80%, rgba(244, 63, 94, 0.72), transparent 65%),
+      linear-gradient(168deg, #0ea5e9 0%, #fb923c 44%, #e11d48 88%, #4c1d95 100%);
+  }
+  .theme-dark .wp-sunset {
+    background:
+      radial-gradient(circle at 72% 24%, rgba(251, 146, 60, 0.55), transparent 45%),
+      radial-gradient(ellipse 88% 56% at 25% 84%, rgba(190, 24, 93, 0.5), transparent 62%),
+      linear-gradient(170deg, #0f172a 0%, #3b1932 52%, #181024 100%);
+  }
+  .wp-meadow {
+    background:
+      radial-gradient(circle at 22% 20%, rgba(217, 249, 157, 0.82), transparent 50%),
+      radial-gradient(ellipse 80% 56% at 80% 78%, rgba(14, 165, 233, 0.68), transparent 64%),
+      linear-gradient(160deg, #0d9488 0%, #34d399 42%, #0284c7 100%);
+  }
+  .theme-dark .wp-meadow {
+    background:
+      radial-gradient(circle at 22% 20%, rgba(16, 185, 129, 0.42), transparent 52%),
+      radial-gradient(ellipse 75% 58% at 78% 76%, rgba(14, 116, 144, 0.45), transparent 64%),
+      linear-gradient(165deg, #06181c 0%, #092c2a 50%, #081828 100%);
+  }
+
+  /* Subtle floating light-beam overlay when flashlight is active */
+  .flashlight-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 250, 224, 0.42), transparent 68%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    z-index: 90;
+  }
+  .flashlight-overlay.on { opacity: 1; }
+
+  /* Physical Brightness Layer */
+  .brightness-dim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 95;
+    transition: opacity 0.1s linear;
+  }
+
+  /* Status Bar + Dynamic Island */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 46px;
+    padding: 12px 22px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 60;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+  }
+  .status-bar.dark-text { color: #0f172a; text-shadow: none; }
+  .sb-left, .sb-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 10px;
+    transition: background 0.16s ease;
+  }
+  .sb-left:hover, .sb-right:hover { background: rgba(255, 255, 255, 0.12); }
+
+  /* Pure CSS signal bars */
+  .sig-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+  .sig-bars span { width: 2.5px; background: currentColor; border-radius: 1px; }
+  .sig-bars span:nth-child(1) { height: 3px; }
+  .sig-bars span:nth-child(2) { height: 5px; }
+  .sig-bars span:nth-child(3) { height: 7.5px; }
+  .sig-bars span:nth-child(4) { height: 10px; }
+  .sig-bars.off span { opacity: 0.25; }
+
+  /* Pure CSS Wi-Fi icon */
+  .wifi-icon {
+    position: relative;
+    width: 14px;
+    height: 11px;
+    display: inline-block;
+    overflow: hidden;
+  }
+  .wifi-icon i {
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    transform: translateX(-50%);
+    border: 1.7px solid currentColor;
+    border-color: currentColor transparent transparent transparent;
+    border-radius: 50%;
+  }
+  .wifi-icon i:nth-child(1) { width: 15px; height: 15px; }
+  .wifi-icon i:nth-child(2) { width: 10px; height: 10px; bottom: -2px; }
+  .wifi-icon i:nth-child(3) { width: 4px; height: 4px; bottom: 0; background: currentColor; border: none; }
+  .wifi-icon.off { opacity: 0.22; }
+
+  /* Pure CSS Battery */
+  .battery {
+    position: relative;
+    width: 22px;
+    height: 11px;
+    border: 1.4px solid currentColor;
+    border-radius: 3.5px;
+    padding: 1.2px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .battery::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 2.5px;
+    width: 2px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 0 2px 2px 0;
+  }
+  .battery-fill {
+    height: 100%;
+    width: 82%;
+    background: currentColor;
+    border-radius: 1.6px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .battery-fill.low { background: #facc15; }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 106px;
+    height: 28px;
+    border-radius: 999px;
+    background: #040507;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    z-index: 75;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: width 0.32s cubic-bezier(.22,1,.36,1), height 0.32s cubic-bezier(.22,1,.36,1), border-radius 0.32s ease, padding 0.32s ease;
+    overflow: hidden;
+  }
+  .dynamic-island .cam-lens {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b4c7a, #0a101b 65%);
+    box-shadow: inset 0 0 1px rgba(255,255,255,0.28);
+    flex-shrink: 0;
+  }
+  .dynamic-island.active { min-width: 172px; height: 30px; }
+  .dynamic-island.expanded {
+    min-width: 296px;
+    height: 68px;
+    border-radius: 26px;
+    padding: 10px 16px;
+    justify-content: space-between;
+  }
+  .di-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    flex-shrink: 0;
+  }
+  .di-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    text-align: left;
+    font-size: 11px;
+  }
+
+  /* Push Notification Banner */
+  .notif-banner {
+    position: absolute;
+    top: 46px;
+    left: 14px;
+    right: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #0f172a;
+    border-radius: 18px;
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    z-index: 80;
+    cursor: pointer;
+    transform: translateY(-130%);
+    opacity: 0;
+    transition: transform 0.34s cubic-bezier(.22,1,.36,1), opacity 0.26s ease;
+  }
+  .theme-dark .notif-banner {
+    background: rgba(28, 34, 48, 0.90);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .notif-banner.show { transform: translateY(0); opacity: 1; }
+  .notif-banner .nb-icon { width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; }
+  .notif-banner .nb-body { flex: 1; min-width: 0; }
+  .notif-banner .nb-title { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .notif-banner .nb-title span { font-size: 10px; font-weight: 500; opacity: 0.58; }
+  .notif-banner .nb-msg { font-size: 11px; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Home Screen Layout */
+  .home-screen {
+    position: absolute;
+    inset: 0;
+    padding: 58px 18px 86px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 10;
+    transition: transform 0.34s cubic-bezier(.22,1,.36,1), opacity 0.28s ease, filter 0.28s ease;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .home-screen::-webkit-scrollbar { display: none; }
+  .home-screen.blurred { transform: scale(0.92); opacity: 0; pointer-events: none; }
+
+  /* Widgets Row */
+  .widgets-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .widget {
+    border-radius: 22px;
+    padding: 13px 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    transition: transform 0.15s ease;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .widget:active { transform: scale(0.96); }
+  .w-weather {
+    background: linear-gradient(155deg, rgba(14, 165, 233, 0.58), rgba(37, 99, 235, 0.54));
+  }
+  .theme-dark .w-weather {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.68), rgba(30, 58, 138, 0.58));
+  }
+  .w-top { font-size: 11px; font-weight: 600; opacity: 0.92; display: flex; justify-content: space-between; align-items: center; }
+  .w-temp { font-size: 32px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+  .w-sub { font-size: 10.5px; opacity: 0.85; }
+  .w-sun {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+  }
+  .w-cal-day { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #be123c; background: rgba(255,255,255,0.68); display: inline-block; padding: 1px 6px; border-radius: 5px; }
+  .theme-dark .w-cal-day { color: #fda4af; background: rgba(15,23,42,0.52); }
+  .w-cal-num { font-size: 30px; font-weight: 300; line-height: 1; }
+  .w-cal-evt {
+    font-size: 10px;
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.16);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* App Grid */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px 10px;
+    align-content: start;
+  }
+  .app-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease;
+  }
+  .app-slot:active { transform: scale(0.91); }
+  .app-icon {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    overflow: visible;
+  }
+  .app-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.48);
+    max-width: 68px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 2;
+  }
+  .badge.hidden { display: none; }
+
+  /* Generic CSS-Only App Icon Artwork (No external assets, no real brand logos!) */
+  .ico-settings { background: linear-gradient(145deg, #64748b, #334155); }
+  .ico-settings .g-ring {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 6px dashed #e2e8f0;
+    box-shadow: inset 0 0 0 2px #94a3b8;
+  }
+  .ico-settings .g-core {
+    position: absolute; width: 11px; height: 11px; border-radius: 50%;
+    background: #334155; border: 2px solid #f1f5f9;
+  }
+
+  .ico-arcade { background: linear-gradient(145deg, #a855f7, #ec4899); }
+  .ico-arcade .pad {
+    width: 34px; height: 20px; border-radius: 10px;
+    background: #fff; position: relative;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+  }
+  .ico-arcade .pad::before {
+    content: ""; position: absolute; left: 7px; top: 6px;
+    width: 8px; height: 8px; background: #7e22ce; border-radius: 2px;
+  }
+  .ico-arcade .pad::after {
+    content: ""; position: absolute; right: 7px; top: 6px;
+    width: 5px; height: 5px; background: #db2777; border-radius: 50%;
+    box-shadow: 4px 4px 0 #f59e0b;
+  }
+
+  .ico-weather { background: linear-gradient(160deg, #38bdf8, #0284c7); }
+  .ico-weather .orb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(145deg, #fef08a, #f59e0b);
+    transform: translate(-5px, -5px);
+  }
+  .ico-weather .cloud {
+    position: absolute; width: 28px; height: 13px; border-radius: 9px;
+    background: #fff; transform: translate(4px, 7px);
+    box-shadow: -7px -5px 0 -1px #fff, 4px -4px 0 -2px #fff;
+  }
+
+  .ico-notes { background: linear-gradient(180deg, #fbbf24 0 26%, #fefce8 26% 100%); }
+  .ico-notes .lines {
+    width: 32px; height: 22px; margin-top: 12px;
+    background: repeating-linear-gradient(180deg, #cbd5e1 0 2px, transparent 2px 7px);
+  }
+
+  .ico-chat { background: linear-gradient(155deg, #34d399, #059669); }
+  .ico-chat .bubble {
+    width: 32px; height: 24px; border-radius: 12px; background: #fff; position: relative;
+  }
+  .ico-chat .bubble::after {
+    content: ""; position: absolute; left: 5px; bottom: -4px;
+    width: 10px; height: 10px; background: #fff; transform: rotate(35deg); border-radius: 1px;
+  }
+
+  .ico-music { background: linear-gradient(155deg, #fb7185, #e11d48); }
+  .ico-music .wave {
+    display: flex; align-items: flex-end; gap: 3.5px; height: 24px;
+  }
+  .ico-music .wave span { width: 4.5px; border-radius: 3px; background: #fff; }
+  .ico-music .wave span:nth-child(1) { height: 10px; }
+  .ico-music .wave span:nth-child(2) { height: 22px; }
+  .ico-music .wave span:nth-child(3) { height: 15px; }
+  .ico-music .wave span:nth-child(4) { height: 19px; }
+
+  .ico-calendar { background: #fff; }
+  .ico-calendar .cal-top { position: absolute; top: 0; left: 0; right: 0; height: 16px; background: #ef4444; border-radius: 15px 15px 0 0; font-size: 8px; font-weight: 800; color: #fff; display: grid; place-items: center; }
+  .ico-calendar .cal-num { margin-top: 12px; font-size: 24px; font-weight: 600; color: #0f172a; }
+
+  .ico-gallery { background: linear-gradient(145deg, #f8fafc, #e2e8f0); overflow: hidden; }
+  .ico-gallery .petal {
+    width: 28px; height: 28px; position: relative; border-radius: 50%;
+    background: conic-gradient(#f43f5e, #fb923c, #facc15, #4ade80, #38bdf8, #a855f7, #f43f5e);
+  }
+  .ico-gallery .petal::after {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #fff;
+  }
+
+  .ico-phone { background: linear-gradient(155deg, #22c55e, #15803d); }
+  .ico-phone .handset {
+    width: 24px; height: 24px; border-radius: 8px 4px 12px 12px;
+    border: 5px solid #fff; border-top-color: transparent; border-right-color: transparent;
+    transform: rotate(-18deg);
+  }
+
+  .ico-calc { background: linear-gradient(155deg, #1e293b, #0f172a); }
+  .ico-calc .grid-4 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  }
+  .ico-calc .grid-4 i { width: 13px; height: 13px; border-radius: 4px; background: #64748b; }
+  .ico-calc .grid-4 i:last-child { background: #f97316; }
+
+  .ico-clock { background: linear-gradient(155deg, #1f2937, #030712); }
+  .ico-clock .face {
+    width: 34px; height: 34px; border-radius: 50%; background: #fff; position: relative;
+  }
+  .ico-clock .face::before {
+    content: ""; position: absolute; left: 16px; top: 7px; width: 2px; height: 11px; background: #0f172a; border-radius: 2px;
+  }
+  .ico-clock .face::after {
+    content: ""; position: absolute; left: 16px; top: 16px; width: 10px; height: 2px; background: #ef4444; border-radius: 2px;
+  }
+
+  .ico-health { background: #fff; }
+  .ico-health .ring-h {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 5px solid #f43f5e;
+    border-bottom-color: #38bdf8;
+    border-left-color: #34d399;
+  }
+
+  .ico-compass { background: linear-gradient(155deg, #0f172a, #1e3a8a); }
+  .ico-compass .needle {
+    width: 0; height: 0;
+    border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 16px solid #ef4444;
+    position: relative; top: -6px;
+  }
+  .ico-compass .needle::after {
+    content: ""; position: absolute; left: -6px; top: 16px;
+    border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 16px solid #fff;
+  }
+
+  /* Folder Preview Tile */
+  .ico-folder {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 9px;
+  }
+  .mini-ico { width: 100%; height: 100%; border-radius: 5px; }
+
+  /* Home Page Indicator Dots */
+  .page-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .search-pill {
+    margin: 0 auto;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+  }
+  .search-pill:hover { background: rgba(255,255,255,0.3); }
+  .page-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.42); }
+  .page-dots span.active { background: #fff; width: 14px; border-radius: 4px; }
+
+  /* Dock */
+  .dock {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 22px;
+    height: 76px;
+    border-radius: 28px;
+    background: var(--dock-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px;
+    z-index: 15;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    transition: opacity 0.25s ease, transform 0.28s ease;
+  }
+  .dock.hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+  .dock .app-icon { width: 52px; height: 52px; border-radius: 14px; }
+  .dock .app-label { display: none; }
+
+  /* Home Indicator */
+  .home-indicator-zone {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 85;
+    cursor: pointer;
+  }
+  .home-indicator {
+    width: 122px;
+    height: 4.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: width 0.16s ease, background 0.16s ease;
+  }
+  .home-indicator.dark { background: rgba(15, 23, 42, 0.72); }
+  .home-indicator-zone:hover .home-indicator { width: 138px; }
+
+  /* Folder Modal Overlay */
+  .folder-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 20, 0.45);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .folder-overlay.open { opacity: 1; pointer-events: auto; }
+  .folder-overlay h3 { color: #fff; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .folder-card {
+    width: 82%;
+    border-radius: 30px;
+    padding: 24px 18px;
+    background: rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  /* Active App Container */
+  .app-shell {
+    position: absolute;
+    inset: 0;
+    background: var(--app-bg);
+    color: var(--app-text);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    padding-top: 48px;
+    padding-bottom: 24px;
+    transform: scale(0.88) translateY(30px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+  }
+  .app-shell.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
+  .app-header {
+    padding: 8px 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--app-border);
+    flex-shrink: 0;
+  }
+  .app-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .app-back {
+    appearance: none;
+    border: none;
+    background: rgba(59, 130, 246, 0.14);
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .theme-dark .app-back { color: #60a5fa; background: rgba(96, 165, 250, 0.16); }
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: none;
+  }
+  .app-body::-webkit-scrollbar { display: none; }
+
+  .card {
+    background: var(--app-card);
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 13.5px;
+  }
+  .row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .row:first-child { padding-top: 2px; }
+  .row small { display: block; font-size: 11px; color: var(--app-muted); margin-top: 1px; }
+
+  /* iOS-like Toggle Switch */
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+  }
+  .theme-dark .switch { background: #334155; }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.22);
+    transition: transform 0.2s cubic-bezier(.22,1,.36,1);
+  }
+  .switch.on { background: #22c55e; }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* Control Center Overlay */
+  .cc-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--cc-bg);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    color: var(--cc-text);
+    z-index: 65;
+    padding: 58px 18px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.30s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+  }
+  .cc-overlay.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .cc-top-row { display: flex; justify-content: space-between; align-items: center; }
+  .cc-top-row span { font-size: 13px; font-weight: 700; opacity: 0.72; letter-spacing: 0.04em; text-transform: uppercase; }
+  .cc-close {
+    border: none; background: var(--cc-tile); color: var(--cc-text);
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .cc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .cc-panel {
+    min-width: 0;
+    overflow: hidden;
+    background: var(--cc-tile);
+    border-radius: 22px;
+    padding: 11px;
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .cc-conn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cc-circle {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: none;
+    background: rgba(128, 138, 156, 0.28);
+    color: var(--cc-text);
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  }
+  .cc-circle:active { transform: scale(0.92); }
+  .cc-circle.on-orange { background: #f97316; color: #fff; }
+  .cc-circle.on-blue { background: #3b82f6; color: #fff; }
+  .cc-circle.on-green { background: #22c55e; color: #fff; }
+  .cc-circle.on-purple { background: #8b5cf6; color: #fff; }
+
+  .cc-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cc-slider-box {
+    background: var(--cc-tile);
+    border-radius: 22px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .cc-slider-box input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
+  .cc-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .cc-qbtn {
+    border: none;
+    border-radius: 18px;
+    padding: 14px 6px;
+    background: var(--cc-tile);
+    color: var(--cc-text);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .cc-qbtn.active { background: #fff; color: #0f172a; }
+  .theme-dark .cc-qbtn.active { background: #3b82f6; color: #fff; }
+
+  /* Notification Center Panel */
+  .nc-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 18, 30, 0.72);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    color: #fff;
+    z-index: 64;
+    padding: 58px 16px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s ease, opacity 0.22s ease;
+  }
+  .nc-overlay.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .notif-card {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+  .notif-card:hover { background: rgba(255,255,255,0.22); }
+  .notif-card strong { font-size: 12.5px; display: flex; justify-content: space-between; }
+  .notif-card strong span { font-size: 10.5px; opacity: 0.65; font-weight: 400; }
+  .notif-card p { font-size: 12px; opacity: 0.88; margin-top: 3px; }
+
+  /* Lock Screen */
+  .lock-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    padding: 66px 18px 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.42s cubic-bezier(.22,1,.36,1), opacity 0.32s ease;
+    cursor: pointer;
+  }
+  .lock-screen.unlocked { transform: translateY(-104%); opacity: 0; pointer-events: none; }
+  .lock-padlock { font-size: 15px; opacity: 0.9; margin-bottom: 6px; }
+  .lock-date { font-size: 15px; font-weight: 500; opacity: 0.92; }
+  .lock-time { font-size: 64px; font-weight: 200; letter-spacing: -0.04em; line-height: 1.05; margin-top: 2px; }
+  .lock-notifs {
+    margin-top: 26px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lock-footer {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .lock-fab {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.34);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .lock-fab.on { background: #fff; color: #0f172a; }
+  .unlock-pill {
+    border: 1px solid rgba(255,255,255,0.34);
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* Arcade Mini-Game Styles */
+  .arcade-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+  .arcade-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .arcade-stage {
+    position: relative;
+    flex: 1;
+    min-height: 360px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #0b1021 0%, #171538 65%, #231942 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    touch-action: none;
+  }
+  canvas#arcade-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .arcade-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 16, 33, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    gap: 10px;
+    text-align: center;
+    padding: 16px;
+  }
+  .arcade-overlay.hidden { display: none; }
+  .arcade-btn {
+    border: none;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
+  }
+  .arcade-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .arcade-pad-btn {
+    border: 1px solid var(--app-border);
+    background: var(--app-card);
+    color: var(--app-text);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .arcade-pad-btn:active { background: #3b82f6; color: #fff; }
+
+  /* Misc App UI */
+  .wp-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wp-swatch {
+    height: 54px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .wp-swatch.active { border-color: #3b82f6; }
+
+  .calc-display {
+    background: #0f172a; color: #fff; border-radius: 16px; padding: 18px 16px;
+    font-size: 36px; font-weight: 300; text-align: right; overflow: hidden; text-overflow: ellipsis;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .calc-btn {
+    border: none; border-radius: 14px; padding: 15px 0; font-size: 18px; font-weight: 600;
+    background: var(--app-card); color: var(--app-text); cursor: pointer; border: 1px solid var(--app-border);
+  }
+  .calc-btn.op { background: #f97316; color: #fff; border: none; }
+  .calc-btn.fn { background: #cbd5e1; color: #0f172a; border: none; }
+  .calc-btn.wide { grid-column: span 2; }
+
+  .primary-btn {
+    border: none; background: #2563eb; color: #fff; font-size: 12.5px; font-weight: 600;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  }
+  .text-input {
+    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--app-border);
+    background: var(--app-bg); color: var(--app-text); font-size: 13px; outline: none;
+  }
+  .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .art-tile { aspect-ratio: 1; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+
+  .toast {
+    position: absolute;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    z-index: 88;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    body { padding: 8px; flex-direction: column; gap: 10px; }
+    .side-rail { flex-direction: row; flex-wrap: wrap; max-width: 380px; justify-content: center; gap: 6px; }
+    .rail-title, .rail-hint { display: none; }
+    .rail-btn { padding: 6px 10px; font-size: 11px; }
+    .phone-wrap { height: min(86vh, 720px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="side-rail" aria-label="Simulation quick controls">
+  <div class="rail-title">Device Controls</div>
+  <button class="rail-btn" id="rail-lock" type="button">🔒 Lock / Unlock</button>
+  <button class="rail-btn" id="rail-cc" type="button">🎛 Control Center</button>
+  <button class="rail-btn" id="rail-notif" type="button">🔔 Send Test Alert</button>
+  <button class="rail-btn" id="rail-theme" type="button">🌗 Toggle Appearance</button>
+  <button class="rail-btn" id="rail-home" type="button">⌂ Home Screen</button>
+  <p class="rail-hint">Tip: tap the top-right status icons for Control Center, the top-left clock for Notifications, or the side Power button to lock.</p>
+</div>
+
+<div class="phone-wrap">
+  <div class="phone-chassis" id="phone-chassis">
+    <!-- Hardware Buttons -->
+    <button class="hw-btn hw-action" id="hw-action" type="button" title="Toggle Silent / Focus" aria-label="Action button"></button>
+    <button class="hw-btn hw-vol-up" id="hw-vol-up" type="button" title="Volume up" aria-label="Volume up"></button>
+    <button class="hw-btn hw-vol-dn" id="hw-vol-dn" type="button" title="Volume down" aria-label="Volume down"></button>
+    <button class="hw-btn hw-power" id="hw-power" type="button" title="Lock or wake screen" aria-label="Power button"></button>
+
+    <div class="screen" id="screen">
+      <!-- Original CSS Wallpaper -->
+      <div class="wallpaper wp-aurora" id="wallpaper"></div>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="status-bar">
+        <div class="sb-left" id="sb-left" title="Notifications">
+          <span id="sb-time">9:41</span>
+          <span id="sb-focus" style="display:none;font-size:10px" title="Focus mode">☾</span>
+        </div>
+        <div class="sb-right" id="sb-right" title="Control Center">
+          <span id="sb-airplane" style="display:none;font-size:11px">✈</span>
+          <span class="sig-bars" id="sb-sig"><span></span><span></span><span></span><span></span></span>
+          <span class="wifi-icon" id="sb-wifi"><i></i><i></i><i></i></span>
+          <span class="battery"><span class="battery-fill" id="sb-bat"></span></span>
+        </div>
+      </div>
+
+      <!-- Dynamic Island -->
+      <div class="dynamic-island" id="dynamic-island" role="button" tabindex="0" aria-label="Dynamic Island">
+        <span class="di-dot" id="di-dot" style="display:none"></span>
+        <span class="di-text" id="di-text" style="display:none"></span>
+        <span class="cam-lens"></span>
+      </div>
+
+      <!-- Live Push Notification Banner -->
+      <div class="notif-banner" id="notif-banner" role="alert">
+        <div class="nb-icon ico-chat" id="nb-icon"><div class="bubble" style="transform:scale(0.55)"></div></div>
+        <div class="nb-body">
+          <div class="nb-title"><strong id="nb-title">Chat</strong><span>now</span></div>
+          <div class="nb-msg" id="nb-msg">New message</div>
+        </div>
+      </div>
+
+      <!-- Home Screen -->
+      <div class="home-screen" id="home-screen">
+        <div class="widgets-row">
+          <div class="widget w-weather" data-open="weather" role="button" tabindex="0">
+            <div class="w-top"><span>Portside</span><span class="w-sun"></span></div>
+            <div class="w-temp" id="widget-temp">72°</div>
+            <div class="w-sub">Clear &middot; H:78° L:61°</div>
+          </div>
+          <div class="widget" data-open="calendar" role="button" tabindex="0">
+            <div>
+              <div class="w-cal-day" id="widget-day">FRI</div>
+              <div class="w-cal-num" id="widget-date">18</div>
+            </div>
+            <div class="w-cal-evt">2:00 PM Design Sync</div>
+          </div>
+        </div>
+
+        <div class="app-grid" id="app-grid">
+          <div class="app-slot" data-open="arcade">
+            <div class="app-icon ico-arcade"><div class="pad"></div></div>
+            <span class="app-label">Arcade</span>
+          </div>
+          <div class="app-slot" data-open="settings">
+            <div class="app-icon ico-settings"><div class="g-ring"></div><div class="g-core"></div></div>
+            <span class="app-label">Settings</span>
+          </div>
+          <div class="app-slot" data-open="weather">
+            <div class="app-icon ico-weather"><div class="orb"></div><div class="cloud"></div></div>
+            <span class="app-label">Weather</span>
+          </div>
+          <div class="app-slot" data-open="calendar">
+            <div class="app-icon ico-calendar"><div class="cal-top" id="ico-cal-mon">DEC</div><div class="cal-num" id="ico-cal-num">18</div></div>
+            <span class="app-label">Calendar</span>
+          </div>
+          <div class="app-slot" data-open="gallery">
+            <div class="app-icon ico-gallery"><div class="petal"></div></div>
+            <span class="app-label">Gallery</span>
+          </div>
+          <div class="app-slot" data-open="notes">
+            <div class="app-icon ico-notes"><div class="lines"></div></div>
+            <span class="app-label">Notes</span>
+          </div>
+          <div class="app-slot" id="slot-folder">
+            <div class="app-icon ico-folder">
+              <div class="mini-ico ico-calc"></div>
+              <div class="mini-ico ico-clock"></div>
+              <div class="mini-ico ico-health"></div>
+              <div class="mini-ico ico-compass"></div>
+            </div>
+            <span class="app-label">Tools</span>
+          </div>
+          <div class="app-slot" data-open="clock">
+            <div class="app-icon ico-clock"><div class="face"></div><span class="badge" id="badge-clock">1</span></div>
+            <span class="app-label">Clock</span>
+          </div>
+          <div class="app-slot" data-open="calc">
+            <div class="app-icon ico-calc"><div class="grid-4"><i></i><i></i><i></i><i></i></div></div>
+            <span class="app-label">Calculator</span>
+          </div>
+          <div class="app-slot" data-open="health">
+            <div class="app-icon ico-health"><div class="ring-h"></div></div>
+            <span class="app-label">Steps</span>
+          </div>
+          <div class="app-slot" data-open="compass">
+            <div class="app-icon ico-compass"><div class="needle"></div></div>
+            <span class="app-label">Compass</span>
+          </div>
+          <div class="app-slot" data-open="phone">
+            <div class="app-icon ico-phone"><div class="handset"></div></div>
+            <span class="app-label">Dialer</span>
+          </div>
+        </div>
+
+        <button class="search-pill" id="btn-search-pill" type="button">⌕ Search</button>
+      </div>
+
+      <!-- Dock -->
+      <div class="dock" id="dock">
+        <div class="app-slot" data-open="phone">
+          <div class="app-icon ico-phone"><div class="handset"></div><span class="badge" id="badge-phone">2</span></div>
+          <span class="app-label">Phone</span>
+        </div>
+        <div class="app-slot" data-open="chat">
+          <div class="app-icon ico-chat"><div class="bubble"></div><span class="badge" id="badge-chat">3</span></div>
+          <span class="app-label">Chat</span>
+        </div>
+        <div class="app-slot" data-open="notes">
+          <div class="app-icon ico-notes"><div class="lines"></div></div>
+          <span class="app-label">Notes</span>
+        </div>
+        <div class="app-slot" data-open="music">
+          <div class="app-icon ico-music"><div class="wave"><span></span><span></span><span></span><span></span></div></div>
+          <span class="app-label">Music</span>
+        </div>
+      </div>
+
+      <!-- Folder Overlay -->
+      <div class="folder-overlay" id="folder-overlay">
+        <h3>Tools</h3>
+        <div class="folder-card">
+          <div class="app-slot" data-open="calc">
+            <div class="app-icon ico-calc"><div class="grid-4"><i></i><i></i><i></i><i></i></div></div>
+            <span class="app-label">Calculator</span>
+          </div>
+          <div class="app-slot" data-open="clock">
+            <div class="app-icon ico-clock"><div class="face"></div></div>
+            <span class="app-label">Clock</span>
+          </div>
+          <div class="app-slot" data-open="health">
+            <div class="app-icon ico-health"><div class="ring-h"></div></div>
+            <span class="app-label">Steps</span>
+          </div>
+          <div class="app-slot" data-open="compass">
+            <div class="app-icon ico-compass"><div class="needle"></div></div>
+            <span class="app-label">Compass</span>
+          </div>
+        </div>
+        <button class="unlock-pill" id="close-folder" type="button">Close Folder</button>
+      </div>
+
+      <!-- App Shell -->
+      <div class="app-shell" id="app-shell" aria-hidden="true">
+        <div class="app-header">
+          <h2 id="app-title">App</h2>
+          <button class="app-back" id="app-back" type="button">‹ Home</button>
+        </div>
+        <div class="app-body" id="app-body"></div>
+      </div>
+
+      <!-- Control Center Overlay -->
+      <div class="cc-overlay" id="cc-overlay" aria-hidden="true">
+        <div class="cc-top-row">
+          <span>Control Center</span>
+          <button class="cc-close" id="cc-close" type="button">Done</button>
+        </div>
+        <div class="cc-grid">
+          <div class="cc-panel cc-conn">
+            <button class="cc-circle" id="cc-airplane" type="button"><span>✈</span>Air</button>
+            <button class="cc-circle on-blue" id="cc-wifi" type="button"><span>ᯤ</span>Wi-Fi</button>
+            <button class="cc-circle on-blue" id="cc-bt" type="button"><span>ᛒ</span>BT</button>
+            <button class="cc-circle on-green" id="cc-cell" type="button"><span>▲</span>5G</button>
+          </div>
+          <div class="cc-panel" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div style="font-size:11px;opacity:0.7;font-weight:700">NOW PLAYING</div>
+            <div>
+              <div id="cc-track-name" style="font-size:13px;font-weight:700">Midnight Tide</div>
+              <div style="font-size:11px;opacity:0.7">Harbor Synth</div>
+            </div>
+            <div style="display:flex;gap:5px;justify-content:center">
+              <button class="cc-close" id="cc-prev" type="button" style="padding:5px 8px">⏮</button>
+              <button class="cc-close" id="cc-play" type="button" style="padding:5px 8px">▶</button>
+              <button class="cc-close" id="cc-next" type="button" style="padding:5px 8px">⏭</button>
+            </div>
+          </div>
+        </div>
+        <div class="cc-sliders">
+          <div class="cc-slider-box">
+            <span id="cc-bright-label">☀ Brightness 100%</span>
+            <input type="range" id="cc-bright" min="35" max="100" value="100">
+          </div>
+          <div class="cc-slider-box">
+            <span id="cc-vol-label">🔊 Volume 65%</span>
+            <input type="range" id="cc-vol" min="0" max="100" value="65">
+          </div>
+        </div>
+        <div class="cc-quick-grid">
+          <button class="cc-qbtn" id="cc-dark" type="button"><span style="font-size:18px">🌗</span>Dark</button>
+          <button class="cc-qbtn" id="cc-focus" type="button"><span style="font-size:18px">☾</span>Focus</button>
+          <button class="cc-qbtn" id="cc-flash" type="button"><span style="font-size:18px">🔦</span>Light</button>
+          <button class="cc-qbtn" id="cc-lock" type="button"><span style="font-size:18px">🔒</span>Lock</button>
+        </div>
+      </div>
+
+      <!-- Notification Center Overlay -->
+      <div class="nc-overlay" id="nc-overlay" aria-hidden="true">
+        <div class="cc-top-row">
+          <span>Notifications</span>
+          <div style="display:flex;gap:6px">
+            <button class="cc-close" id="nc-clear" type="button">Clear</button>
+            <button class="cc-close" id="nc-close" type="button">Close</button>
+          </div>
+        </div>
+        <div id="nc-list" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto"></div>
+      </div>
+
+      <!-- Lock Screen -->
+      <div class="lock-screen" id="lock-screen">
+        <div class="lock-padlock">🔒 Locked</div>
+        <div class="lock-date" id="lock-date">Friday, December 18</div>
+        <div class="lock-time" id="lock-time">9:41</div>
+        <div class="lock-notifs" id="lock-notifs"></div>
+        <div class="lock-footer">
+          <button class="lock-fab" id="lock-flash" type="button" title="Flashlight">🔦</button>
+          <button class="unlock-pill" id="btn-unlock" type="button">Tap to Unlock</button>
+          <button class="lock-fab" id="lock-cam" type="button" title="Open Gallery">◐</button>
+        </div>
+      </div>
+
+      <!-- Effects Layers -->
+      <div class="flashlight-overlay" id="flashlight-overlay"></div>
+      <div class="brightness-dim" id="brightness-dim"></div>
+      <div class="toast" id="toast"></div>
+
+      <!-- Home Indicator -->
+      <div class="home-indicator-zone" id="home-indicator-zone" role="button" tabindex="0" title="Go Home / Unlock" aria-label="Home indicator">
+        <div class="home-indicator" id="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MODEL_ID = 'gemini-helium'; // From model folder in RESULT_DIR
+  const STORAGE_KEY = 'phone-os-sim-v1';
+
+  const defaultState = {
+    locked: false,
+    darkMode: false,
+    wallpaper: 'wp-aurora',
+    airplane: false,
+    wifi: true,
+    bluetooth: true,
+    cellular: true,
+    focus: false,
+    flashlight: false,
+    brightness: 100,
+    volume: 65,
+    tempUnit: 'F',
+    steps: 6420,
+    badges: { phone: 2, chat: 3, clock: 1 },
+    notes: [
+      { id: 1, title: 'Weekend Hike', body: 'Pack water, trail map, and citrus snacks for Ridge Loop.' },
+      { id: 2, title: 'Studio Ideas', body: 'Try softer pastel shadows and deeper aurora blues.' },
+    ],
+    notifications: [
+      { id: 1, app: 'chat', title: 'Maya Lin', msg: 'Are we still meeting at Portside Coffee at 4?', time: '2m ago' },
+      { id: 2, app: 'calendar', title: 'Calendar', msg: 'Design Sync starts in 45 minutes', time: '14m ago' },
+      { id: 3, app: 'phone', title: 'Missed Call', msg: 'Devon Ortiz called earlier', time: '1h ago' },
+    ],
+    arcadeBest: 0,
+  };
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...defaultState, ...parsed, badges: { ...defaultState.badges, ...(parsed.badges || {}) } };
+      }
+    } catch (_) {}
+    return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // Runtime transient state
+  let currentApp = null;
+  let ccOpen = false;
+  let ncOpen = false;
+  let folderOpen = false;
+  let musicPlaying = false;
+  let musicIdx = 0;
+  const tracks = [
+    { title: 'Midnight Tide', artist: 'Harbor Synth', len: 214 },
+    { title: 'Glass Harbor', artist: 'Northbound FM', len: 186 },
+    { title: 'Paper Sun', artist: 'Solara Trio', len: 242 },
+  ];
+  let toastTimer = null;
+  let bannerTimer = null;
+  let arcadeStopFn = null;
+  let clockInterval = null;
+  let stopwatchSec = 0;
+  let stopwatchRun = false;
+  let calcState = { cur: '0', prev: null, op: null, fresh: false };
+  let compassDeg = 42;
+  let notifSeq = 100;
+
+  // Chat demo threads
+  const chats = [
+    { name: 'Maya Lin', msgs: ['Hey! Ready for coffee?', 'Portside patio has great sun today.'] },
+    { name: 'Devon Ortiz', msgs: ['Sent the mockups over.', 'Let me know what you think of the pacing!'] },
+    { name: 'Priya Nair', msgs: ['Botany club moved to Sunday morning.'] },
+  ];
+  let activeChatIdx = 0;
+
+  // DOM refs
+  const screenEl = document.getElementById('screen');
+  const wpEl = document.getElementById('wallpaper');
+  const sbEl = document.getElementById('status-bar');
+  const sbTime = document.getElementById('sb-time');
+  const sbSig = document.getElementById('sb-sig');
+  const sbWifi = document.getElementById('sb-wifi');
+  const sbAir = document.getElementById('sb-airplane');
+  const sbFocus = document.getElementById('sb-focus');
+  const sbBat = document.getElementById('sb-bat');
+  const lockEl = document.getElementById('lock-screen');
+  const lockTime = document.getElementById('lock-time');
+  const lockDate = document.getElementById('lock-date');
+  const lockNotifs = document.getElementById('lock-notifs');
+  const homeEl = document.getElementById('home-screen');
+  const dockEl = document.getElementById('dock');
+  const appShell = document.getElementById('app-shell');
+  const appTitle = document.getElementById('app-title');
+  const appBody = document.getElementById('app-body');
+  const folderOverlay = document.getElementById('folder-overlay');
+  const ccOverlay = document.getElementById('cc-overlay');
+  const ncOverlay = document.getElementById('nc-overlay');
+  const ncList = document.getElementById('nc-list');
+  const homeInd = document.getElementById('home-indicator');
+  const flashEl = document.getElementById('flashlight-overlay');
+  const dimEl = document.getElementById('brightness-dim');
+  const diEl = document.getElementById('dynamic-island');
+  const diDot = document.getElementById('di-dot');
+  const diText = document.getElementById('di-text');
+  const toastEl = document.getElementById('toast');
+  const bannerEl = document.getElementById('notif-banner');
+  const nbTitle = document.getElementById('nb-title');
+  const nbMsg = document.getElementById('nb-msg');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function pushNotification(app, title, msg) {
+    state.notifications.unshift({ id: ++notifSeq, app, title, msg, time: 'now' });
+    if (state.notifications.length > 8) state.notifications.pop();
+    if (state.badges[app] !== undefined) state.badges[app]++;
+    saveState();
+    renderChrome();
+    if (!state.focus) {
+      nbTitle.textContent = title;
+      nbMsg.textContent = msg;
+      bannerEl.dataset.app = app;
+      bannerEl.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 3600);
+    }
+  }
+
+  function updateClockText() {
+    const now = new Date();
+    const h = now.getHours() % 12 || 12;
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const timeStr = `${h}:${m}`;
+    sbTime.textContent = timeStr;
+    lockTime.textContent = timeStr;
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const mons = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const monShort = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const dayShort = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    lockDate.textContent = `${days[now.getDay()]}, ${mons[now.getMonth()]} ${now.getDate()}`;
+    document.getElementById('widget-day').textContent = dayShort[now.getDay()];
+    document.getElementById('widget-date').textContent = now.getDate();
+    document.getElementById('ico-cal-mon').textContent = monShort[now.getMonth()];
+    document.getElementById('ico-cal-num').textContent = now.getDate();
+  }
+  updateClockText();
+  setInterval(updateClockText, 15000);
+
+  function renderDynamicIsland() {
+    if (musicPlaying) {
+      diEl.classList.add('active');
+      diDot.style.display = 'inline-block';
+      diDot.style.background = '#fb7185';
+      diText.style.display = 'inline-block';
+      diText.textContent = `♪ ${tracks[musicIdx].title}`;
+    } else if (stopwatchRun) {
+      diEl.classList.add('active');
+      diDot.style.display = 'inline-block';
+      diDot.style.background = '#f59e0b';
+      diText.style.display = 'inline-block';
+      diText.textContent = `⏱ ${formatSec(stopwatchSec)}`;
+    } else {
+      diEl.classList.remove('active', 'expanded');
+      diDot.style.display = 'none';
+      diText.style.display = 'none';
+    }
+  }
+
+  function formatSec(s) {
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(Math.floor(s % 60)).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function renderChrome() {
+    // Theme & wallpaper
+    screenEl.classList.toggle('theme-dark', !!state.darkMode);
+    wpEl.className = `wallpaper ${state.wallpaper}`;
+    const lightAppSurface = currentApp && !state.darkMode && !state.locked && !ccOpen && !ncOpen;
+    sbEl.classList.toggle('dark-text', !!lightAppSurface);
+    homeInd.classList.toggle('dark', !!lightAppSurface);
+
+    // Status indicators
+    sbAir.style.display = state.airplane ? 'inline' : 'none';
+    sbSig.classList.toggle('off', state.airplane || !state.cellular);
+    sbWifi.classList.toggle('off', state.airplane || !state.wifi);
+    sbFocus.style.display = state.focus ? 'inline' : 'none';
+    sbBat.classList.toggle('low', state.brightness >= 95 && state.flashlight);
+    flashEl.classList.toggle('on', !!state.flashlight);
+    document.getElementById('lock-flash').classList.toggle('on', !!state.flashlight);
+    dimEl.style.opacity = ((100 - state.brightness) / 100 * 0.62).toFixed(2);
+
+    // Lock screen
+    lockEl.classList.toggle('unlocked', !state.locked);
+
+    // Badges
+    ['phone', 'chat', 'clock'].forEach((k) => {
+      const b = document.getElementById(`badge-${k}`);
+      if (!b) return;
+      const n = state.badges[k] || 0;
+      b.textContent = n;
+      b.classList.toggle('hidden', n <= 0);
+    });
+
+    // Weather widget temp unit
+    document.getElementById('widget-temp').textContent = state.tempUnit === 'C' ? '22°' : '72°';
+
+    // Control Center states
+    document.getElementById('cc-airplane').classList.toggle('on-orange', !!state.airplane);
+    document.getElementById('cc-wifi').classList.toggle('on-blue', !state.airplane && !!state.wifi);
+    document.getElementById('cc-bt').classList.toggle('on-blue', !state.airplane && !!state.bluetooth);
+    document.getElementById('cc-cell').classList.toggle('on-green', !state.airplane && !!state.cellular);
+    document.getElementById('cc-dark').classList.toggle('active', !!state.darkMode);
+    document.getElementById('cc-focus').classList.toggle('active', !!state.focus);
+    document.getElementById('cc-flash').classList.toggle('active', !!state.flashlight);
+    document.getElementById('cc-bright').value = state.brightness;
+    document.getElementById('cc-bright-label').textContent = `☀ Bright ${state.brightness}%`;
+    document.getElementById('cc-vol').value = state.volume;
+    document.getElementById('cc-vol-label').textContent = `🔊 Vol ${state.volume}%`;
+    document.getElementById('cc-track-name').textContent = tracks[musicIdx].title;
+    document.getElementById('cc-play').textContent = musicPlaying ? '⏸' : '▶';
+
+    // Render Lock & Notification Center lists
+    const notifHtml = state.notifications.length === 0
+      ? '<div style="text-align:center;font-size:12px;opacity:0.6;padding:18px">No new notifications</div>'
+      : state.notifications.map((n) => `
+        <div class="notif-card" data-notif-app="${n.app}" data-notif-id="${n.id}">
+          <strong>${n.title}<span>${n.time}</span></strong>
+          <p>${n.msg}</p>
+        </div>`).join('');
+    lockNotifs.innerHTML = state.notifications.slice(0, 2).map((n) => `
+      <div class="notif-card" data-notif-app="${n.app}" data-notif-id="${n.id}">
+        <strong>${n.title}<span>${n.time}</span></strong>
+        <p>${n.msg}</p>
+      </div>`).join('');
+    ncList.innerHTML = notifHtml;
+
+    ccOverlay.classList.toggle('open', ccOpen);
+    ccOverlay.setAttribute('aria-hidden', String(!ccOpen));
+    ncOverlay.classList.toggle('open', ncOpen);
+    ncOverlay.setAttribute('aria-hidden', String(!ncOpen));
+    folderOverlay.classList.toggle('open', folderOpen);
+
+    homeEl.classList.toggle('blurred', !!currentApp);
+    dockEl.classList.toggle('hidden', !!currentApp || state.locked);
+    appShell.classList.toggle('open', !!currentApp);
+    appShell.setAttribute('aria-hidden', String(!currentApp));
+
+    renderDynamicIsland();
+  }
+
+  function closeOverlays() {
+    ccOpen = false;
+    ncOpen = false;
+    folderOpen = false;
+  }
+
+  function goHome() {
+    if (arcadeStopFn) { arcadeStopFn(); arcadeStopFn = null; }
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+    currentApp = null;
+    closeOverlays();
+    renderChrome();
+  }
+
+  function setLocked(val) {
+    state.locked = val;
+    if (val) {
+      closeOverlays();
+      if (arcadeStopFn) { arcadeStopFn(); arcadeStopFn = null; }
+    }
+    saveState();
+    renderChrome();
+  }
+
+  // Open individual apps
+  function openApp(id) {
+    if (state.locked) state.locked = false;
+    if (arcadeStopFn) { arcadeStopFn(); arcadeStopFn = null; }
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+    closeOverlays();
+    currentApp = id;
+    if (state.badges[id]) {
+      state.badges[id] = 0;
+      saveState();
+    }
+
+    const titles = {
+      search: 'Search',
+      settings: 'Settings',
+      arcade: 'Arcade',
+      weather: 'Weather',
+      notes: 'Notes',
+      chat: 'Chat',
+      music: 'Music',
+      calendar: 'Calendar',
+      gallery: 'Gallery',
+      phone: 'Phone',
+      calc: 'Calculator',
+      clock: 'Clock',
+      health: 'Daily Steps',
+      compass: 'Compass',
+    };
+    appTitle.textContent = titles[id] || id;
+    renderApp(id);
+    renderChrome();
+  }
+
+  function renderApp(id) {
+    if (id === 'search') {
+      const allApps = [
+        { id: 'arcade', label: 'Arcade', sub: 'Pulse Dodge mini-game' },
+        { id: 'settings', label: 'Settings', sub: 'Theme, toggles & About' },
+        { id: 'weather', label: 'Weather', sub: 'Forecast & °F / °C' },
+        { id: 'calendar', label: 'Calendar', sub: 'Schedule & events' },
+        { id: 'gallery', label: 'Gallery', sub: 'Generative studies' },
+        { id: 'notes', label: 'Notes', sub: 'Saved demo notes' },
+        { id: 'chat', label: 'Chat', sub: 'Messages & replies' },
+        { id: 'music', label: 'Music', sub: 'Synth player & Island' },
+        { id: 'phone', label: 'Phone', sub: 'Keypad & recent calls' },
+        { id: 'calc', label: 'Calculator', sub: 'Quick arithmetic' },
+        { id: 'clock', label: 'Clock', sub: 'Stopwatch & alarms' },
+        { id: 'health', label: 'Steps', sub: 'Daily activity goal' },
+        { id: 'compass', label: 'Compass', sub: 'Heading dial' },
+      ];
+      appBody.innerHTML = `
+        <input class="text-input" id="srch-inp" placeholder="Search apps..." autofocus>
+        <div class="card" id="srch-results"></div>
+      `;
+      const renderList = (q) => {
+        const res = allApps.filter((a) => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+        const box = appBody.querySelector('#srch-results');
+        box.innerHTML = res.length
+          ? res.map((a) => `<div class="row" style="cursor:pointer" data-srch-open="${a.id}"><div><strong>${a.label}</strong><small>${a.sub}</small></div><span style="color:var(--app-muted)">›</span></div>`).join('')
+          : '<div style="text-align:center;font-size:12.5px;color:var(--app-muted);padding:12px">No matching apps</div>';
+        box.querySelectorAll('[data-srch-open]').forEach((el) => {
+          el.onclick = () => openApp(el.dataset.srchOpen);
+        });
+      };
+      renderList('');
+      appBody.querySelector('#srch-inp').oninput = (e) => renderList(e.target.value.trim().toLowerCase());
+      return;
+    }
+
+    if (id === 'settings') {
+      appBody.innerHTML = `
+        <div class="card">
+          <div class="row">
+            <div><strong>Dark Mode</strong><small>Switch system appearance</small></div>
+            <button class="switch ${state.darkMode ? 'on' : ''}" id="set-dark" type="button"></button>
+          </div>
+          <div class="row">
+            <div><strong>Airplane Mode</strong><small>Disable wireless radios</small></div>
+            <button class="switch ${state.airplane ? 'on' : ''}" id="set-air" type="button"></button>
+          </div>
+          <div class="row">
+            <div><strong>Wi-Fi</strong><small>${state.airplane ? 'Off (Airplane)' : state.wifi ? 'Connected · HarborNet' : 'Not connected'}</small></div>
+            <button class="switch ${state.wifi && !state.airplane ? 'on' : ''}" id="set-wifi" type="button"></button>
+          </div>
+          <div class="row">
+            <div><strong>Focus Mode</strong><small>Silence popup banners</small></div>
+            <button class="switch ${state.focus ? 'on' : ''}" id="set-focus" type="button"></button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;opacity:0.75">WALLPAPER</div>
+          <div class="wp-swatches">
+            <button class="wp-swatch wp-aurora ${state.wallpaper==='wp-aurora'?'active':''}" data-wp="wp-aurora" type="button">Aurora</button>
+            <button class="wp-swatch wp-sunset ${state.wallpaper==='wp-sunset'?'active':''}" data-wp="wp-sunset" type="button">Sunset</button>
+            <button class="wp-swatch wp-meadow ${state.wallpaper==='wp-meadow'?'active':''}" data-wp="wp-meadow" type="button">Meadow</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;opacity:0.75">ABOUT</div>
+          <div class="row"><span>Device Name</span><span style="color:var(--app-muted)">Aether 16</span></div>
+          <div class="row"><span>System</span><span style="color:var(--app-muted)">Kestrel OS 4.2</span></div>
+          <div class="row"><span>Model</span><span id="about-model-name" style="color:var(--app-muted);font-family:ui-monospace,monospace">${MODEL_ID}</span></div>
+          <div class="row"><span>Storage</span><span style="color:var(--app-muted)">84.2 / 256 GB</span></div>
+        </div>
+        <button class="primary-btn" id="set-reset" type="button" style="background:#ef4444">Reset Demo Data</button>
+      `;
+      appBody.querySelector('#set-dark').onclick = () => { state.darkMode = !state.darkMode; saveState(); renderApp('settings'); renderChrome(); };
+      appBody.querySelector('#set-air').onclick = () => { state.airplane = !state.airplane; saveState(); renderApp('settings'); renderChrome(); };
+      appBody.querySelector('#set-wifi').onclick = () => { state.airplane = false; state.wifi = !state.wifi; saveState(); renderApp('settings'); renderChrome(); };
+      appBody.querySelector('#set-focus').onclick = () => { state.focus = !state.focus; saveState(); renderApp('settings'); renderChrome(); };
+      appBody.querySelectorAll('[data-wp]').forEach((btn) => {
+        btn.onclick = () => { state.wallpaper = btn.dataset.wp; saveState(); renderApp('settings'); renderChrome(); showToast('Wallpaper updated'); };
+      });
+      appBody.querySelector('#set-reset').onclick = () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        state = structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+        renderApp('settings');
+        renderChrome();
+        showToast('Demo data reset');
+      };
+      return;
+    }
+
+    if (id === 'weather') {
+      const fToC = (f) => state.tempUnit === 'C' ? Math.round((f - 32) * 5 / 9) : f;
+      const cities = [
+        { name: 'Portside', cond: 'Clear Sky', t: 72, hi: 78, lo: 61 },
+        { name: 'Northbay', cond: 'Light Breeze', t: 64, hi: 68, lo: 55 },
+        { name: 'Solara', cond: 'Warm Sun', t: 84, hi: 89, lo: 70 },
+      ];
+      appBody.innerHTML = `
+        <div class="card" style="background:linear-gradient(155deg,#0284c7,#2563eb);color:#fff;border:none;text-align:center;padding:22px">
+          <div style="font-size:14px;opacity:0.9">Portside</div>
+          <div style="font-size:52px;font-weight:200;letter-spacing:-0.04em">${fToC(72)}°${state.tempUnit}</div>
+          <div style="font-size:13px;opacity:0.88">Clear Sky &middot; Wind 8 mph NW</div>
+        </div>
+        <div class="card">
+          ${cities.map((c) => `
+            <div class="row">
+              <div><strong>${c.name}</strong><small>${c.cond}</small></div>
+              <div style="font-size:20px;font-weight:300">${fToC(c.t)}°</div>
+            </div>`).join('')}
+        </div>
+        <button class="primary-btn" id="w-unit" type="button">Switch to °${state.tempUnit === 'F' ? 'C' : 'F'}</button>
+      `;
+      appBody.querySelector('#w-unit').onclick = () => {
+        state.tempUnit = state.tempUnit === 'F' ? 'C' : 'F';
+        saveState();
+        renderApp('weather');
+        renderChrome();
+      };
+      return;
+    }
+
+    if (id === 'notes') {
+      appBody.innerHTML = `
+        <div style="display:flex;gap:6px">
+          <input class="text-input" id="note-inp" placeholder="Write a quick note...">
+          <button class="primary-btn" id="note-add" type="button">Add</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="notes-list">
+          ${state.notes.map((n) => `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div><strong style="font-size:13.5px">${n.title}</strong><p style="font-size:12px;color:var(--app-muted);margin-top:3px">${n.body}</p></div>
+              <button class="app-back" data-del-note="${n.id}" type="button" style="background:rgba(239,68,68,0.14);color:#ef4444">×</button>
+            </div>`).join('')}
+        </div>
+      `;
+      const addNote = () => {
+        const val = appBody.querySelector('#note-inp').value.trim();
+        if (!val) return;
+        state.notes.unshift({ id: Date.now(), title: val.slice(0, 26), body: val });
+        saveState();
+        renderApp('notes');
+        showToast('Note saved');
+      };
+      appBody.querySelector('#note-add').onclick = addNote;
+      appBody.querySelector('#note-inp').onkeydown = (e) => { if (e.key === 'Enter') addNote(); };
+      appBody.querySelectorAll('[data-del-note]').forEach((btn) => {
+        btn.onclick = () => {
+          const nid = Number(btn.dataset.delNote);
+          state.notes = state.notes.filter((n) => n.id !== nid);
+          saveState();
+          renderApp('notes');
+        };
+      });
+      return;
+    }
+
+    if (id === 'chat') {
+      const ch = chats[activeChatIdx];
+      appBody.innerHTML = `
+        <div style="display:flex;gap:6px;overflow-x:auto">
+          ${chats.map((c, i) => `<button class="app-back" data-chat-i="${i}" style="${i===activeChatIdx?'background:#2563eb;color:#fff':''}" type="button">${c.name.split(' ')[0]}</button>`).join('')}
+        </div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto">
+          <div style="font-size:12px;font-weight:700;color:var(--app-muted)">${ch.name}</div>
+          ${ch.msgs.map((m, i) => `
+            <div style="align-self:${m.startsWith('You: ') ? 'flex-end' : 'flex-start'};background:${m.startsWith('You: ') ? '#2563eb' : 'var(--app-bg)'};color:${m.startsWith('You: ') ? '#fff' : 'var(--app-text)'};padding:8px 12px;border-radius:14px;font-size:12.5px;max-width:82%">
+              ${m.replace(/^You: /, '')}
+            </div>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px">
+          <input class="text-input" id="chat-inp" placeholder="Message ${ch.name.split(' ')[0]}...">
+          <button class="primary-btn" id="chat-send" type="button">Send</button>
+        </div>
+      `;
+      appBody.querySelectorAll('[data-chat-i]').forEach((b) => {
+        b.onclick = () => { activeChatIdx = Number(b.dataset.chatI); renderApp('chat'); };
+      });
+      const sendMsg = () => {
+        const val = appBody.querySelector('#chat-inp').value.trim();
+        if (!val) return;
+        chats[activeChatIdx].msgs.push(`You: ${val}`);
+        renderApp('chat');
+      };
+      appBody.querySelector('#chat-send').onclick = sendMsg;
+      appBody.querySelector('#chat-inp').onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
+      return;
+    }
+
+    if (id === 'music') {
+      const tr = tracks[musicIdx];
+      appBody.innerHTML = `
+        <div class="card" style="background:linear-gradient(155deg,#be123c,#7e22ce);color:#fff;border:none;padding:28px 18px;text-align:center">
+          <div style="width:110px;height:110px;border-radius:22px;margin:0 auto 14px;background:radial-gradient(circle at 30% 30%,#fda4af,#6d28d9);box-shadow:0 12px 26px rgba(0,0,0,0.3)"></div>
+          <div style="font-size:18px;font-weight:700">${tr.title}</div>
+          <div style="font-size:12.5px;opacity:0.82;margin-top:2px">${tr.artist}</div>
+          <div style="display:flex;justify-content:center;gap:14px;margin-top:18px">
+            <button class="cc-close" id="mus-prev" type="button" style="color:#fff;background:rgba(255,255,255,0.2)">⏮</button>
+            <button class="cc-close" id="mus-play" type="button" style="color:#0f172a;background:#fff;padding:8px 20px">${musicPlaying ? 'Pause' : 'Play'}</button>
+            <button class="cc-close" id="mus-next" type="button" style="color:#fff;background:rgba(255,255,255,0.2)">⏭</button>
+          </div>
+        </div>
+        <div class="card">
+          ${tracks.map((t, i) => `
+            <div class="row" style="cursor:pointer" data-tr="${i}">
+              <div><strong>${t.title}</strong><small>${t.artist}</small></div>
+              <span>${i===musicIdx && musicPlaying ? '♪' : formatSec(t.len)}</span>
+            </div>`).join('')}
+        </div>
+      `;
+      appBody.querySelector('#mus-prev').onclick = () => { musicIdx = (musicIdx + tracks.length - 1) % tracks.length; renderApp('music'); renderChrome(); };
+      appBody.querySelector('#mus-next').onclick = () => { musicIdx = (musicIdx + 1) % tracks.length; renderApp('music'); renderChrome(); };
+      appBody.querySelector('#mus-play').onclick = () => { musicPlaying = !musicPlaying; renderApp('music'); renderChrome(); showToast(musicPlaying ? `Playing ${tr.title}` : 'Paused'); };
+      appBody.querySelectorAll('[data-tr]').forEach((r) => {
+        r.onclick = () => { musicIdx = Number(r.dataset.tr); musicPlaying = true; renderApp('music'); renderChrome(); };
+      });
+      return;
+    }
+
+    if (id === 'calendar') {
+      const evts = [
+        { t: '10:00 AM', name: 'Morning Walk', place: 'Harbor Path' },
+        { t: '2:00 PM', name: 'Design Sync', place: 'Studio B' },
+        { t: '7:30 PM', name: 'Movie Night', place: 'Cinema 4' },
+      ];
+      appBody.innerHTML = `
+        <div class="card">
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px">December</div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px">
+            ${Array.from({ length: 28 }, (_, i) => i + 1).map((d) => `
+              <div style="padding:6px 0;border-radius:8px;${d===new Date().getDate()?'background:#ef4444;color:#fff;font-weight:700':''}">${d}</div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          ${evts.map((e) => `<div class="row"><div><strong>${e.name}</strong><small>${e.place}</small></div><span style="font-size:12px;color:var(--app-muted)">${e.t}</span></div>`).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    if (id === 'gallery') {
+      const arts = [
+        'linear-gradient(135deg,#06b6d4,#6366f1)',
+        'linear-gradient(135deg,#f43f5e,#fb923c)',
+        'linear-gradient(135deg,#10b981,#0284c7)',
+        'linear-gradient(135deg,#a855f7,#ec4899)',
+        'radial-gradient(circle at 30% 30%,#fde047,#e11d48)',
+        'radial-gradient(circle at 70% 25%,#38bdf8,#1e3a8a)',
+      ];
+      appBody.innerHTML = `<div class="gallery-grid">${arts.map((g, i) => `<div class="art-tile" data-art="${i}" style="background:${g}"></div>`).join('')}</div>`;
+      appBody.querySelectorAll('[data-art]').forEach((t) => {
+        t.onclick = () => showToast(`Opened Study #${Number(t.dataset.art) + 1}`);
+      });
+      return;
+    }
+
+    if (id === 'phone') {
+      appBody.innerHTML = `
+        <div class="card" style="text-align:center">
+          <div id="dial-out" style="font-size:24px;min-height:32px;font-weight:500;letter-spacing:0.06em">555-0148</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+            ${['1','2','3','4','5','6','7','8','9','*','0','#'].map((k) => `<button class="calc-btn" data-key="${k}" type="button" style="padding:12px 0">${k}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="primary-btn" id="dial-clear" type="button" style="flex:1;background:#64748b">Clear</button>
+            <button class="primary-btn" id="dial-call" type="button" style="flex:2;background:#22c55e">Call</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><div><strong>Maya Lin</strong><small>Mobile · 12m ago</small></div><span style="color:#22c55e">↗</span></div>
+          <div class="row"><div><strong>Devon Ortiz</strong><small>Missed · 1h ago</small></div><span style="color:#ef4444">↙</span></div>
+        </div>
+      `;
+      const out = appBody.querySelector('#dial-out');
+      appBody.querySelectorAll('[data-key]').forEach((b) => {
+        b.onclick = () => { if (out.textContent.length < 12) out.textContent += b.dataset.key; };
+      });
+      appBody.querySelector('#dial-clear').onclick = () => { out.textContent = ''; };
+      appBody.querySelector('#dial-call').onclick = () => showToast(`Demo call to ${out.textContent || 'Contact'}...`);
+      return;
+    }
+
+    if (id === 'calc') {
+      const renderCalc = () => {
+        appBody.innerHTML = `
+          <div class="calc-display" id="c-disp">${calcState.cur}</div>
+          <div class="calc-grid">
+            <button class="calc-btn fn" data-c="C" type="button">C</button>
+            <button class="calc-btn fn" data-c="neg" type="button">±</button>
+            <button class="calc-btn fn" data-c="%" type="button">%</button>
+            <button class="calc-btn op" data-c="/" type="button">÷</button>
+            <button class="calc-btn" data-c="7" type="button">7</button>
+            <button class="calc-btn" data-c="8" type="button">8</button>
+            <button class="calc-btn" data-c="9" type="button">9</button>
+            <button class="calc-btn op" data-c="*" type="button">×</button>
+            <button class="calc-btn" data-c="4" type="button">4</button>
+            <button class="calc-btn" data-c="5" type="button">5</button>
+            <button class="calc-btn" data-c="6" type="button">6</button>
+            <button class="calc-btn op" data-c="-" type="button">−</button>
+            <button class="calc-btn" data-c="1" type="button">1</button>
+            <button class="calc-btn" data-c="2" type="button">2</button>
+            <button class="calc-btn" data-c="3" type="button">3</button>
+            <button class="calc-btn op" data-c="+" type="button">+</button>
+            <button class="calc-btn wide" data-c="0" type="button">0</button>
+            <button class="calc-btn" data-c="." type="button">.</button>
+            <button class="calc-btn op" data-c="=" type="button">=</button>
+          </div>
+        `;
+        appBody.querySelectorAll('[data-c]').forEach((btn) => {
+          btn.onclick = () => {
+            const k = btn.dataset.c;
+            if (k === 'C') calcState = { cur: '0', prev: null, op: null, fresh: false };
+            else if (k === 'neg') calcState.cur = String(-parseFloat(calcState.cur || '0'));
+            else if (k === '%') calcState.cur = String(parseFloat(calcState.cur || '0') / 100);
+            else if (['+','-','*','/'].includes(k)) { calcState.prev = parseFloat(calcState.cur); calcState.op = k; calcState.fresh = true; }
+            else if (k === '=') {
+              if (calcState.op && calcState.prev !== null) {
+                const b = parseFloat(calcState.cur);
+                const r = calcState.op === '+' ? calcState.prev + b : calcState.op === '-' ? calcState.prev - b : calcState.op === '*' ? calcState.prev * b : (b === 0 ? 0 : calcState.prev / b);
+                calcState.cur = String(Number(r.toFixed(6)));
+                calcState.prev = null; calcState.op = null; calcState.fresh = true;
+              }
+            } else {
+              if (calcState.fresh || calcState.cur === '0') { calcState.cur = k === '.' ? '0.' : k; calcState.fresh = false; }
+              else if (!(k === '.' && calcState.cur.includes('.'))) calcState.cur += k;
+            }
+            appBody.querySelector('#c-disp').textContent = calcState.cur;
+          };
+        });
+      };
+      renderCalc();
+      return;
+    }
+
+    if (id === 'clock') {
+      appBody.innerHTML = `
+        <div class="card" style="text-align:center;padding:24px 12px">
+          <div style="font-size:11px;font-weight:700;color:var(--app-muted);letter-spacing:0.12em">STOPWATCH</div>
+          <div id="sw-readout" style="font-size:48px;font-family:ui-monospace,monospace;font-weight:300;margin:8px 0">${formatSec(stopwatchSec)}</div>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="primary-btn" id="sw-toggle" type="button">${stopwatchRun ? 'Pause' : 'Start'}</button>
+            <button class="primary-btn" id="sw-reset" type="button" style="background:#64748b">Reset</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><div><strong>Morning Alarm</strong><small>Weekdays</small></div><span>7:00 AM</span></div>
+          <div class="row"><div><strong>Stretch Break</strong><small>Daily</small></div><span>3:30 PM</span></div>
+        </div>
+      `;
+      const updateSW = () => {
+        const el = appBody.querySelector('#sw-readout');
+        if (el) el.textContent = formatSec(stopwatchSec);
+        renderDynamicIsland();
+      };
+      clockInterval = setInterval(() => {
+        if (stopwatchRun) { stopwatchSec++; updateSW(); }
+      }, 1000);
+      appBody.querySelector('#sw-toggle').onclick = () => {
+        stopwatchRun = !stopwatchRun;
+        appBody.querySelector('#sw-toggle').textContent = stopwatchRun ? 'Pause' : 'Start';
+        renderDynamicIsland();
+      };
+      appBody.querySelector('#sw-reset').onclick = () => {
+        stopwatchRun = false; stopwatchSec = 0;
+        appBody.querySelector('#sw-toggle').textContent = 'Start';
+        updateSW();
+      };
+      return;
+    }
+
+    if (id === 'health') {
+      const pct = Math.min(100, Math.round((state.steps / 10000) * 100));
+      appBody.innerHTML = `
+        <div class="card" style="text-align:center;padding:24px 12px">
+          <div style="font-size:12px;color:var(--app-muted);font-weight:700">TODAY'S STEPS</div>
+          <div style="font-size:44px;font-weight:700;color:#10b981;margin:6px 0">${state.steps.toLocaleString()}</div>
+          <div style="height:10px;border-radius:99px;background:var(--app-border);overflow:hidden;margin:10px 0">
+            <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#34d399,#3b82f6)"></div>
+          </div>
+          <div style="font-size:12px;color:var(--app-muted)">${pct}% of 10,000 goal</div>
+        </div>
+        <button class="primary-btn" id="health-add" type="button">+ Add 500 Demo Steps</button>
+      `;
+      appBody.querySelector('#health-add').onclick = () => { state.steps += 500; saveState(); renderApp('health'); };
+      return;
+    }
+
+    if (id === 'compass') {
+      const dirName = (d) => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
+      appBody.innerHTML = `
+        <div class="card" style="text-align:center;padding:28px 12px">
+          <div style="width:140px;height:140px;border-radius:50%;margin:0 auto;border:4px solid var(--app-border);position:relative;display:grid;place-items:center">
+            <div style="position:absolute;top:8px;font-size:11px;font-weight:700;color:#ef4444">N</div>
+            <div id="cmp-needle" style="width:6px;height:96px;background:linear-gradient(180deg,#ef4444 0 50%,#64748b 50% 100%);border-radius:4px;transform:rotate(${compassDeg}deg);transition:transform 0.25s ease"></div>
+          </div>
+          <div id="cmp-deg" style="font-size:32px;font-weight:300;margin-top:16px">${compassDeg}° ${dirName(compassDeg)}</div>
+          <input type="range" id="cmp-slider" min="0" max="359" value="${compassDeg}" style="width:85%;margin-top:14px">
+        </div>
+      `;
+      appBody.querySelector('#cmp-slider').oninput = (e) => {
+        compassDeg = Number(e.target.value);
+        appBody.querySelector('#cmp-needle').style.transform = `rotate(${compassDeg}deg)`;
+        appBody.querySelector('#cmp-deg').textContent = `${compassDeg}° ${dirName(compassDeg)}`;
+      };
+      return;
+    }
+
+    if (id === 'arcade') {
+      appBody.innerHTML = `
+        <div class="arcade-wrap">
+          <div class="arcade-stats">
+            <span>Score: <strong id="arc-score">0</strong></span>
+            <span>Best: <strong id="arc-best">${state.arcadeBest}</strong></span>
+          </div>
+          <div class="arcade-stage" id="arc-stage">
+            <canvas id="arcade-canvas" width="320" height="440"></canvas>
+            <div class="arcade-overlay" id="arc-over">
+              <h3 id="arc-over-title" style="font-size:20px;font-weight:800">Pulse Dodge</h3>
+              <p id="arc-over-sub" style="font-size:12px;opacity:0.8">Dodge falling neon blocks! Tap lanes, buttons, or use ← / → keys.</p>
+              <button class="arcade-btn" id="arc-start" type="button">Start Game</button>
+            </div>
+          </div>
+          <div class="arcade-controls">
+            <button class="arcade-pad-btn" id="arc-left" type="button">◀ Left</button>
+            <button class="arcade-pad-btn" id="arc-right" type="button">Right ▶</button>
+          </div>
+        </div>
+      `;
+      initArcadeGame();
+    }
+  }
+
+  // =========================================================================
+  // Playable Tap-to-Dodge Arcade Mini-Game (Touch, Click & Keyboard!)
+  // =========================================================================
+  function initArcadeGame() {
+    const canvas = appBody.querySelector('#arcade-canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = appBody.querySelector('#arc-score');
+    const bestEl = appBody.querySelector('#arc-best');
+    const overEl = appBody.querySelector('#arc-over');
+    const overTitle = appBody.querySelector('#arc-over-title');
+    const overSub = appBody.querySelector('#arc-over-sub');
+    const startBtn = appBody.querySelector('#arc-start');
+    const btnL = appBody.querySelector('#arc-left');
+    const btnR = appBody.querySelector('#arc-right');
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const LANES = 4;
+    const LANE_W = W / LANES;
+
+    let running = false;
+    let gameOver = false;
+    let lane = 1;
+    let playerX = (lane + 0.5) * LANE_W;
+    let blocks = [];
+    let score = 0;
+    let speed = 210;
+    let spawnTimer = 0.55;
+    let rafId = 0;
+    let lastT = performance.now();
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      // Lane dividers
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 2;
+      for (let i = 1; i < LANES; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * LANE_W, 0);
+        ctx.lineTo(i * LANE_W, H);
+        ctx.stroke();
+      }
+      // Player orb/pod
+      const py = H - 54;
+      ctx.save();
+      ctx.translate(playerX, py);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(18, 16);
+      ctx.lineTo(0, 8);
+      ctx.lineTo(-18, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Falling neon barriers
+      for (const b of blocks) {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(b.lane * LANE_W + 10, b.y, LANE_W - 20, b.h, 10);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillRect(b.lane * LANE_W + 16, b.y + 4, LANE_W - 32, 4);
+      }
+    }
+
+    function step(now) {
+      if (!running) return;
+      const dt = Math.min((now - lastT) * 0.001, 0.05);
+      lastT = now;
+
+      const targetX = (lane + 0.5) * LANE_W;
+      playerX += (targetX - playerX) * Math.min(1, dt * 18);
+
+      speed = Math.min(460, 215 + score * 4.2);
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        const bLane = Math.floor(Math.random() * LANES);
+        const palette = ['#f43f5e', '#f97316', '#a855f7', '#ec4899'];
+        blocks.push({ lane: bLane, y: -32, h: 28, color: palette[Math.floor(Math.random() * palette.length)] });
+        spawnTimer = Math.max(0.32, 0.78 - score * 0.008);
+      }
+
+      const py = H - 54;
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+        b.y += speed * dt;
+        const bxCenter = (b.lane + 0.5) * LANE_W;
+        if (Math.abs(playerX - bxCenter) < LANE_W * 0.36 && b.y + b.h > py - 14 && b.y < py + 14) {
+          running = false;
+          gameOver = true;
+          if (score > state.arcadeBest) {
+            state.arcadeBest = score;
+            saveState();
+            bestEl.textContent = score;
+          }
+          overTitle.textContent = 'Crash!';
+          overSub.textContent = `Score: ${score} · Best: ${state.arcadeBest}`;
+          startBtn.textContent = 'Restart';
+          overEl.classList.remove('hidden');
+          draw();
+          return;
+        }
+        if (b.y > H + 30) {
+          blocks.splice(i, 1);
+          score++;
+          scoreEl.textContent = score;
+        }
+      }
+      draw();
+      rafId = requestAnimationFrame(step);
+    }
+
+    function startGame() {
+      lane = 1;
+      playerX = (lane + 0.5) * LANE_W;
+      blocks = [];
+      score = 0;
+      speed = 215;
+      spawnTimer = 0.48;
+      gameOver = false;
+      running = true;
+      scoreEl.textContent = '0';
+      overEl.classList.add('hidden');
+      lastT = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(step);
+    }
+
+    function moveLane(delta) {
+      if (!running) {
+        if (gameOver) return;
+        startGame();
+      }
+      lane = Math.max(0, Math.min(LANES - 1, lane + delta));
+    }
+
+    startBtn.onclick = startGame;
+    btnL.onclick = () => moveLane(-1);
+    btnR.onclick = () => moveLane(1);
+    canvas.onclick = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      const tappedLane = Math.max(0, Math.min(LANES - 1, Math.floor(x / LANE_W)));
+      if (!running) { startGame(); return; }
+      lane = tappedLane;
+    };
+
+    const keyHandler = (e) => {
+      if (currentApp !== 'arcade') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveLane(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveLane(1); }
+      else if ((e.key === ' ' || e.key === 'Enter') && !running) { e.preventDefault(); startGame(); }
+    };
+    window.addEventListener('keydown', keyHandler);
+
+    draw();
+    arcadeStopFn = () => {
+      running = false;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', keyHandler);
+    };
+  }
+
+  // =========================================================================
+  // Event Wiring (Home, Lock, Control Center, Notifications, Hardware)
+  // =========================================================================
+  document.querySelectorAll('[data-open]').forEach((el) => {
+    el.addEventListener('click', () => openApp(el.dataset.open));
+  });
+  document.getElementById('slot-folder').addEventListener('click', () => {
+    folderOpen = true;
+    renderChrome();
+  });
+  document.getElementById('close-folder').addEventListener('click', () => {
+    folderOpen = false;
+    renderChrome();
+  });
+  folderOverlay.addEventListener('click', (e) => {
+    if (e.target === folderOverlay) { folderOpen = false; renderChrome(); }
+  });
+
+  document.getElementById('app-back').addEventListener('click', goHome);
+  document.getElementById('home-indicator-zone').addEventListener('click', () => {
+    if (state.locked) setLocked(false);
+    else goHome();
+  });
+
+  // Status bar opens Notifications (left) or Control Center (right)
+  document.getElementById('sb-left').addEventListener('click', () => {
+    ccOpen = false;
+    ncOpen = !ncOpen;
+    renderChrome();
+  });
+  document.getElementById('sb-right').addEventListener('click', () => {
+    ncOpen = false;
+    ccOpen = !ccOpen;
+    renderChrome();
+  });
+  document.getElementById('cc-close').addEventListener('click', () => { ccOpen = false; renderChrome(); });
+  document.getElementById('nc-close').addEventListener('click', () => { ncOpen = false; renderChrome(); });
+  document.getElementById('nc-clear').addEventListener('click', () => {
+    state.notifications = [];
+    saveState();
+    renderChrome();
+    showToast('Notifications cleared');
+  });
+
+  // Click notifications in Banner / Lock / NC to jump straight into app
+  bannerEl.addEventListener('click', () => {
+    bannerEl.classList.remove('show');
+    if (bannerEl.dataset.app) openApp(bannerEl.dataset.app);
+  });
+  [lockNotifs, ncList].forEach((container) => {
+    container.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-notif-app]');
+      if (!card) return;
+      e.stopPropagation();
+      const app = card.dataset.notifApp;
+      const nid = Number(card.dataset.notifId);
+      state.notifications = state.notifications.filter((n) => n.id !== nid);
+      saveState();
+      openApp(app);
+    });
+  });
+
+  // Lock screen interactions
+  document.getElementById('btn-unlock').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLocked(false);
+  });
+  lockEl.addEventListener('click', (e) => {
+    if (e.target === lockEl || e.target.classList.contains('lock-time') || e.target.classList.contains('lock-date')) {
+      setLocked(false);
+    }
+  });
+  document.getElementById('lock-flash').addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.flashlight = !state.flashlight;
+    saveState();
+    renderChrome();
+  });
+  document.getElementById('lock-cam').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openApp('gallery');
+  });
+
+  // Control Center Toggles
+  document.getElementById('cc-airplane').onclick = () => { state.airplane = !state.airplane; saveState(); renderChrome(); showToast(state.airplane ? 'Airplane Mode On' : 'Airplane Mode Off'); };
+  document.getElementById('cc-wifi').onclick = () => { state.airplane = false; state.wifi = !state.wifi; saveState(); renderChrome(); showToast(state.wifi ? 'Wi-Fi On' : 'Wi-Fi Off'); };
+  document.getElementById('cc-bt').onclick = () => { state.airplane = false; state.bluetooth = !state.bluetooth; saveState(); renderChrome(); showToast(state.bluetooth ? 'Bluetooth On' : 'Bluetooth Off'); };
+  document.getElementById('cc-cell').onclick = () => { state.airplane = false; state.cellular = !state.cellular; saveState(); renderChrome(); showToast(state.cellular ? '5G Data On' : '5G Data Off'); };
+  document.getElementById('cc-dark').onclick = () => { state.darkMode = !state.darkMode; saveState(); renderChrome(); showToast(state.darkMode ? 'Dark Mode' : 'Light Mode'); };
+  document.getElementById('cc-focus').onclick = () => { state.focus = !state.focus; saveState(); renderChrome(); showToast(state.focus ? 'Focus On' : 'Focus Off'); };
+  document.getElementById('cc-flash').onclick = () => { state.flashlight = !state.flashlight; saveState(); renderChrome(); showToast(state.flashlight ? 'Flashlight On' : 'Flashlight Off'); };
+  document.getElementById('cc-lock').onclick = () => { setLocked(true); };
+  document.getElementById('cc-bright').oninput = (e) => { state.brightness = Number(e.target.value); saveState(); renderChrome(); };
+  document.getElementById('cc-vol').oninput = (e) => { state.volume = Number(e.target.value); saveState(); renderChrome(); };
+  document.getElementById('cc-play').onclick = () => { musicPlaying = !musicPlaying; renderChrome(); };
+  document.getElementById('cc-prev').onclick = () => { musicIdx = (musicIdx + tracks.length - 1) % tracks.length; renderChrome(); };
+  document.getElementById('cc-next').onclick = () => { musicIdx = (musicIdx + 1) % tracks.length; renderChrome(); };
+
+  // Dynamic Island tap toggles expanded pill or jumps to music/clock
+  diEl.addEventListener('click', () => {
+    if (musicPlaying) openApp('music');
+    else if (stopwatchRun) openApp('clock');
+    else showToast('Dynamic Island · Ready');
+  });
+
+  // Side Hardware Buttons
+  document.getElementById('hw-power').onclick = () => setLocked(!state.locked);
+  document.getElementById('hw-action').onclick = () => { state.focus = !state.focus; saveState(); renderChrome(); showToast(state.focus ? 'Focus On' : 'Focus Off'); };
+  document.getElementById('hw-vol-up').onclick = () => { state.volume = Math.min(100, state.volume + 10); saveState(); renderChrome(); showToast(`Volume ${state.volume}%`); };
+  document.getElementById('hw-vol-dn').onclick = () => { state.volume = Math.max(0, state.volume - 10); saveState(); renderChrome(); showToast(`Volume ${state.volume}%`); };
+
+  // Deskside quick controls
+  document.getElementById('rail-lock').onclick = () => setLocked(!state.locked);
+  document.getElementById('rail-cc').onclick = () => { if (state.locked) setLocked(false); ncOpen = false; ccOpen = !ccOpen; renderChrome(); };
+  document.getElementById('rail-theme').onclick = () => { state.darkMode = !state.darkMode; saveState(); renderChrome(); showToast(state.darkMode ? 'Dark Mode' : 'Light Mode'); };
+  document.getElementById('rail-home').onclick = goHome;
+  document.getElementById('btn-search-pill').onclick = () => openApp('search');
+  document.getElementById('rail-notif').onclick = () => {
+    const samples = [
+      { app: 'chat', title: 'Priya Nair', msg: 'Just finished the botanical sketches!' },
+      { app: 'weather', title: 'Weather', msg: 'Golden hour sunset starts at 5:42 PM' },
+      { app: 'notes', title: 'Reminder', msg: 'Check Studio Ideas note before Friday' },
+    ];
+    const s = samples[Math.floor(Math.random() * samples.length)];
+    pushNotification(s.app, s.title, s.msg);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (ccOpen || ncOpen || folderOpen) { closeOverlays(); renderChrome(); }
+      else if (currentApp) goHome();
+    }
+  });
+
+  renderChrome();
+})();
+</script>
+</body>
+</html>

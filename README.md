@@ -262,24 +262,6 @@
 
 </details>
 
-<details>
-<summary><code>nemotron-3-ultra</code></summary>
-
-Тариф OpenRouter (точное совпадение модели `nvidia/nemotron-3-ultra-550b-a55b`, «NVIDIA: Nemotron 3 Ultra»): $0.25/M вход + $2.00/M выход = $2.25 за 1 млн входных + 1 млн выходных токенов ([карточка модели](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b)).
-
-<details>
-<summary>Effort: high</summary>
-
-- **08-12-2026 · Аквариум** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron/nemotron-3-ultra/high/aquarium/index.html)
-
-- **08-12-2026 · Chrome Dino** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron/nemotron-3-ultra/high/game/index.html)
-
-- **08-12-2026 · iPhone** — [открыть](https://podmoskovnykh.github.io/ai-tests/nemotron/nemotron-3-ultra/high/iphone/index.html)
-
-</details>
-
-</details>
-
 ### Премиум-уровень (> $10.00)
 
 <details>
